@@ -1,0 +1,46 @@
+.enquiry-shade{position:fixed;inset:0;background:#0b193357;z-index:90}
+.enquiry-sheet{
+  position:fixed;z-index:91;left:50%;top:50%;translate:-50% -50%;padding:clamp(19px,3vw,32px);
+  width:min(534px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow-y:auto;
+  overscroll-behavior:contain;background:linear-gradient(162deg,#e3f6fd,#faf8f3 36%);color:#10234b;
+  font:480 15px/1.36 Instrument,Arial,sans-serif;letter-spacing:-.015em;
+  border-radius:22px;box-shadow:0 18px 75px #17365b38;
+}
+.enquiry-sheet h2{font:500 clamp(30px,5vw,43px)/1 OrbitNews,Georgia,serif;letter-spacing:-.04em;margin:5px 28px 12px 0}
+.enquiry-sheet p{font-size:14px;color:#425574}
+.enquiry-close{position:absolute;top:13px;right:13px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#ffffffbb}
+.enquiry-sheet fieldset{display:grid;gap:12px;min-width:0;padding:0;border:none;margin:18px 0 0}
+.enquiry-fields,.enquiry-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.enquiry-types{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border-radius:13px;background:#10234b0d}
+.enquiry-types button{padding:9px 0;border-radius:10px}
+.enquiry-types [aria-pressed=true]{background:#fff;box-shadow:0 2px 5px #10234b14}
+.enquiry-sheet label{display:block;min-width:0;font-size:14px}
+.enquiry-sheet :is(input:not([type=checkbox],[hidden]),select,textarea){
+  appearance:auto;display:block;width:100%;min-width:0;min-height:41px;background:#fff;
+  border:1px solid #10234b30;border-radius:9px;padding:8px 9px;font:450 16px/1.25 Instrument,Arial,sans-serif;margin-top:4px;
+}
+.enquiry-sheet textarea{resize:vertical}
+.enquiry-sheet .enquiry-consent{display:flex;gap:9px;align-items:center}
+.enquiry-consent input{appearance:auto;accent-color:#184cc1;width:17px;height:17px;flex:none}
+.enquiry-submit{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;
+  background:#dcf662;border-radius:12px;font-weight:600;color:#111b16}
+.enquiry-sheet>button:last-child{margin-top:18px}
+.enquiry-sheet :disabled{cursor:wait}
+.enquiry-sheet [role=alert]{color:#952d34}
+.enquiry-sheet a{text-decoration:underline}
+.enquiry-sheet :focus-visible{outline:2px solid #164aba;outline-offset:2px}
+.enquiry-sheet [role=status]{font-size:14px}
+@media(max-width:440px){
+  .enquiry-sheet h2{margin-top:12px}
+  .enquiry-sheet fieldset,.enquiry-fields{gap:9px}
+  .enquiry-sheet label{font-size:13px}
+  .enquiry-sheet :is(input[type=date],select){padding-inline:5px}
+}
+@media(max-width:374px){.enquiry-fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+  .enquiry-sheet{animation:show-enquiry .33s cubic-bezier(.2,.8,.25,1)}
+  @keyframes show-enquiry{from{opacity:.4;transform:translateY(18px)}}
+}
+
+.enquiry-sheet p[role=status],.enquiry-sheet .receipt-note{margin-top:14px}
+.enquiry-sheet [role=alert] button{text-decoration:underline}

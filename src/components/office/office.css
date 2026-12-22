@@ -1,0 +1,67 @@
+.office{color:#142443;background:#faf8f3;min-height:100svh;padding:22px max(5vw,(100vw - 1120px)/2) 80px;font:400 16px/1.5 OrbitInter,Arial,sans-serif;letter-spacing:-.023em;overflow-wrap:anywhere}
+.office header,.office-tools,.office-toolbar,.office-time,.office-job{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.office header{border-bottom:1px solid #18294625;padding-bottom:18px}
+.office button,.office a{display:inline-flex;align-items:center;gap:8px;text-align:left;transition:background-color .15s}
+.office button:disabled{cursor:default;opacity:.5}
+.office .office-brand{color:#08090b;letter-spacing:-.06em;font-weight:600;font-size:23px;gap:2px}
+.office-brand svg{width:35px}
+.office h1,.office h2{font:500 clamp(43px,5.8vw,82px)/1 OrbitNews,Georgia,serif;letter-spacing:-.048em;margin:34px 0 18px}
+.office h2{font-size:clamp(28px,3vw,39px);margin:32px 0 14px}
+.office p{color:#435577;margin:8px 0}
+.office a:not(header a),.office-job button{text-decoration:underline;text-underline-offset:3px}
+.office :focus-visible{outline:2px solid #1547db;outline-offset:3px}
+.office input,.office textarea,.office select{display:block;font:400 16px/1.35 OrbitInter,Arial,sans-serif;color:#12244a;background:white;border:1px solid #10265525;padding:12px;width:100%;border-radius:10px;margin-top:5px;min-width:0}
+.office label{display:block;font-size:14px;margin:20px 0 10px}
+.office .office-primary{width:100%;padding:14px;background:#cdf22b;color:#081330;border-radius:11px;justify-content:center;font-weight:600;margin-top:12px}
+.office .office-primary:hover{background:#bfe021}
+.office-login{background:radial-gradient(ellipse at 50% 30%,#fff 9%,#e7f2ff 54%,#a0ccff)}
+.office-login section{max-width:410px;margin:clamp(16px,6svh,90px) auto 0;text-align:center}
+.office-login h1{margin-top:8px;font-size:clamp(44px,5vw,68px)}
+.office-login em{color:#2159f5}
+.office-login form{text-align:left;margin:30px auto}
+.office-login img,.office-empty img{height:160px;margin:-18px auto}
+.office [role=alert],.office .office-warning{color:#7e3915;background:#ffeddb;padding:12px 16px;border-radius:11px;font-size:14px}
+.office [role=alert]{color:#8a2430;background:#ffe0de}
+.office-text{max-width:690px;margin:72px auto}
+.office-text>a:last-child{margin-top:50px}
+.office-tabs{display:flex;gap:6px;align-items:center;margin:22px 0}
+.office-tabs button,.office-tools button,.office-time button{padding:10px 15px;border-radius:9px}
+.office-tabs button:last-child{margin-left:auto}
+.office button:not(.office-primary,[aria-pressed=true]):hover{background:#ddeaf8}
+.office-tabs [aria-pressed=true]{background:#cdf22b;color:#08090b}
+.office-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:25px 0}
+.office-counts button{border-left:1px solid #18294633;padding:0 16px;display:grid;gap:3px;color:#46577b;font-size:14px}
+.office-counts strong{font-size:32px;font-weight:500;letter-spacing:-.055em;color:#174bcc}
+.office-toolbar{margin:28px 0 16px}
+.office-toolbar label{display:flex;align-items:center;position:relative;flex:1;margin:0}
+.office-toolbar label svg{position:absolute;left:12px}
+.office-toolbar input,.office-toolbar select{margin:0}
+.office-toolbar label input{padding-left:39px}
+.office-toolbar select,.office-toolbar>input{max-width:225px}
+.office .office-row{display:grid;width:100%;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.65fr) auto;padding:18px 10px;border-top:1px solid #18294625;gap:14px}
+.office-row strong,.office-row small{display:block}
+.office-row small{font-size:13px;color:#586681}
+.office-empty{padding:40px 12px;text-align:center}
+.office-empty h2{margin-top:8px}
+.office-record{display:grid;grid-template-columns:1.25fr 1fr;gap:6vw}
+.office-record h1{font-size:clamp(39px,4.6vw,64px)}
+.office-record a{width:fit-content;max-width:100%;display:block;margin-top:8px}
+.office-record p svg{display:inline}
+.office-record .office-message{padding:20px;background:#e6f1ff;white-space:pre-wrap;color:#142443;border-radius:12px;margin:20px 0}
+.office-record form p,.office-job p{font-size:14px}
+.office .office-time{padding:9px 0;width:100%;border-bottom:1px solid #18294625;min-height:45px}
+.office-time button{margin-left:auto;color:#1942b5}
+@media(max-width:690px){
+  .office{padding:18px 17px 60px;font-size:15px}
+  .office-tabs{gap:1px}
+  .office-tabs button{padding:9px 10px;font-size:14px}
+  .office-counts{grid-template-columns:1fr 1fr;row-gap:18px}
+  .office-toolbar{align-items:stretch;flex-direction:column;gap:10px}
+  .office-toolbar select,.office-toolbar>input{max-width:none}
+  .office-record{grid-template-columns:minmax(0,1fr)}
+  .office .office-row{grid-template-columns:1fr 1fr;gap:8px}
+  .office-row svg{justify-self:end}
+  .office header{font-size:14px}
+  .office .office-brand{font-size:19px}
+  .office .office-brand svg{width:30px}
+}

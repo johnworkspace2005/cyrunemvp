@@ -1,0 +1,89 @@
+.intro-stage { position: relative; overflow: clip; min-height:100svh; background:var(--paper); }
+.intro-film {
+  position: absolute; inset: 0; background:var(--paper);
+  z-index:10;overflow:hidden;
+  transition:transform .91s cubic-bezier(.76,0,.2,1),border-radius .68s cubic-bezier(.4,0,.2,1);
+}
+.intro-film.fading {
+  transform:translate3d(0,-101%,0);
+  border-radius:0 0 50% 50% / 0 0 32% 32%;
+}
+@media(prefers-reduced-motion:no-preference){
+  .intro-stage:has(.intro-film.fading) .cookie-journey{
+    animation:hero-arrive .91s cubic-bezier(.65,0,.22,1) both;
+  }
+}
+@keyframes hero-arrive{from{transform:translateY(9svh) scale(1.035)}}
+.intro-film.playing { inset:clamp(8px,1.3vw,20px);border-radius:18px;background:var(--paper);contain:paint }
+.title-reveal {
+  position:absolute; inset:0; display:grid; place-items:center;
+  color:var(--ink); animation:title-flight 3.15s both;
+  z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,#faf8f3 0%,#faf8f3f0 33%,transparent 70%);
+}
+.intro-film .intro-terminal {
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  opacity:.24;transition:opacity .55s ease;
+  mix-blend-mode:screen;
+  background:radial-gradient(ellipse at center,transparent 40%,#a7ef9e0a);
+}
+.intro-film.playing .intro-terminal{
+  opacity:.42;
+  mask-image:radial-gradient(ellipse at center,transparent 28%,#000 86%);
+}
+@media(max-aspect-ratio:5/4){
+  .intro-film.playing .intro-terminal{
+    filter:invert(1) hue-rotate(22deg);mix-blend-mode:multiply;opacity:.18;
+    mask-image:linear-gradient(#000,transparent calc(50% - 33vw),transparent calc(50% + 33vw),#000);
+  }
+}
+.signature {position:relative;width:min(81vw,88svh,870px);text-align:center}
+.intro-brand {display:flex;align-items:center;gap:2%}
+.intro-brand svg {width:82%}
+.intro-brand svg:not(.orbit-logo) path {stroke-dasharray:180;animation:etch 1.2s .18s cubic-bezier(.2,.68,.25,1) both}
+.intro-brand .orbit-logo {width:16%;overflow:visible;animation:orbit-open 1s cubic-bezier(.2,.75,.24,1) both}
+.intro-brand circle {transform-origin:100px 100px;animation:orbit-dock 1.35s cubic-bezier(.28,.65,.24,1) both}
+@keyframes orbit-open {
+  from {opacity:0;transform:rotate(-120deg) scale(.4)}
+  to {opacity:1;transform:none}
+}
+@keyframes orbit-dock {
+  0% {transform:rotate(-290deg) translateX(80px);opacity:0}
+  30% {opacity:1;filter:drop-shadow(0 0 9px var(--lime))}
+  70% {transform:rotate(0deg) translateX(42px)}
+  100% {transform:none;filter:drop-shadow(0 0 2px var(--lime))}
+}
+.signature p {
+  position:absolute; top:calc(100% + clamp(22px,5svh,54px));width:100%;
+  font-size:clamp(15px,1.6vw,24px);letter-spacing:-.03em;
+  animation:signature-copy .62s .64s both;
+}
+.beacons {position:absolute;bottom:calc(100% + 6svh);width:100%;display:flex;justify-content:center;gap:12px}
+.beacons i {width:6px;height:6px;border-radius:100%;background:var(--lime);box-shadow:0 0 12px #cdf22b99;animation:signature-copy .45s both}
+.beacons i:nth-child(2){animation-delay:.1s}
+.beacons i:nth-child(3){animation-delay:.2s}
+.beacons i:nth-child(4){animation-delay:.3s}
+.beacons i:nth-child(5){animation-delay:.4s}
+@keyframes signature-copy {from{opacity:0;transform:translateY(10px)}}
+@keyframes etch {from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
+@keyframes title-flight {
+  0%{opacity:0;transform:scale(.88)}
+  18%{opacity:1}
+  72%{transform:scale(1);opacity:1;animation-timing-function:cubic-bezier(.65,0,1,.35)}
+  100%{transform:scale(2.2);opacity:0}
+}
+
+
+
+.intro-film video { width:100%;height:100%;object-fit:cover }
+@media (max-aspect-ratio: 5/4), (min-aspect-ratio: 21/9) {
+  .intro-film video { object-fit:contain }
+}
+@media (max-aspect-ratio: 5/4) {
+  .intro-film video {
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    max-width:none;width:124%;height:auto;aspect-ratio:16/9;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)
+  }
+}
+
+.intro-film:not(.playing) .intro-terminal{filter:invert(1) hue-rotate(10deg);mix-blend-mode:multiply}

@@ -1,0 +1,57 @@
+.crt-room {
+  position:absolute;inset:0;overflow:hidden;background:var(--ink);
+  --unit:min(30vw,49svh);
+}
+.crt-room::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse,transparent 33%,#08090b55 68%,#08090bf7 100%);
+}
+.crt-wall {
+  position:absolute;left:50%;top:50%;width:calc(var(--unit)*5);
+  font-size:var(--unit);transform-origin:50% 62.5%;
+  transform:translate(-50%,-50%);
+}
+.crt-row {display:flex;justify-content:center;height:.8em}
+.crt-unit {
+  position:relative;width:1em;height:.8em;flex:none;
+  padding:.048em .049em .082em;border-radius:.062em;
+  background:linear-gradient(135deg,#55554f,#252523 36%,#161616 82%,#373732);
+  box-shadow:inset 0 .006em .004em #faf8f352,inset .004em 0 .006em #faf8f32a,inset 0 -.01em .01em #08090b,0 0 0 .007em var(--ink);
+}
+.crt-glass {
+  position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;
+  display:grid;place-items:center;background:var(--ink);
+  border-radius:10% / 14%;box-shadow:0 0 0 .012em #08090b,0 .006em 0 .012em #faf8f340;
+}
+.crt-glass::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 2px,#08090b21 2px 3px),linear-gradient(154deg,#faf8f32e,transparent 24%);
+  box-shadow:inset 0 0 .065em .014em #08090b9c;border-radius:inherit;
+}
+.crt-feed {
+  position:absolute;inset:0;background:radial-gradient(ellipse,var(--paper) 20%,#d6d5cc 85%,#999990);
+  animation:crt-power .48s var(--boot) both;
+}
+.crt-feed img {height:111%;width:100%;object-fit:contain;position:absolute;top:-13%;}
+.crt-feed strong {position:absolute;bottom:6%;left:0;right:0;font:600 .052em OrbitInter,Arial,sans-serif;text-transform:uppercase;text-align:center;letter-spacing:.09em;color:var(--ink)}
+.crt-bars {width:84%;height:58%;background:repeating-linear-gradient(90deg,#cdf22b55 0 7%,#cdf22b19 7% 14%)}
+.crt-wave {width:100%;fill:none;stroke:var(--lime);stroke-width:3;opacity:.4}
+.crt-console {position:absolute;bottom:.024em;left:9%;width:82%;display:flex;align-items:center;gap:.016em}
+.crt-console i {width:.025em;height:.025em;border-radius:50%;background:#08090b;box-shadow:0 1px #faf8f355}
+.crt-console b {margin-left:auto;width:.032em;height:.009em;background:var(--lime);box-shadow:0 0 .018em var(--lime)}
+.crt-centre .crt-feed {animation:crt-power .48s var(--boot) both,crt-off .35s 2.87s forwards}
+@keyframes crt-power {0%{transform:scale(.01,.005)}35%{transform:scale(1,.014)}100%{transform:scale(1)}}
+@keyframes crt-off {to{opacity:0}}
+@media(max-aspect-ratio:1/1){
+ .crt-room{--unit:34vw}
+ .crt-room::after{background:linear-gradient(transparent 0%,#08090b 0%,transparent 34% 66%,#08090b),radial-gradient(ellipse,transparent 40%,#08090b99)}
+}
+/* Expand the centre screen without upscaling the entire TV wall. */
+.crt-room::before {
+  content:"";position:absolute;inset:0;z-index:1;background:var(--ink);
+  animation:crt-flight .8s 3.05s both cubic-bezier(.55,0,.65,.4);transform-origin:50% calc(50% + var(--unit)*.4);
+}
+@keyframes crt-flight {
+  from {transform:scale(0)}
+  to {transform:scale(1.65)}
+}

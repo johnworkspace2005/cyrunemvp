@@ -4,7 +4,10 @@
 const firstStop=1.5;
 const stopTolerance=.01;
 
-export function bindDialSteps(position:()=>number, stops:()=>number[], last:number){
+export function bindDialSteps(position:()=>number, stops:()=>number[], last:number, entrance:{
+  play:(top:number)=>boolean;
+  isPlaying:()=>boolean;
+}){
   const exempt=(e:Event)=>e.target instanceof Element &&
     !!e.target.closest('[data-lenis-prevent],.chat-dock,[role="dialog"],input,textarea,select');
   function destination(direction:number,swiping=false){
@@ -24,6 +27,7 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     if(next)return window.scrollY+next.getBoundingClientRect().top;
   }
   function move(top:number){
+    if(position()<firstStop-stopTolerance && top===stops()[0] && entrance.play(top))return;
     // CookieJourney already interpolates the rotation, including reduced motion.
     window.scrollTo({top,behavior:'instant'});
   }
@@ -40,7 +44,7 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     lastWheel=e.timeStamp;
     direction=sign;
     if(sign<0)entranceUntil=-Infinity;
-    if(sign>0 && e.timeStamp<entranceUntil && position()>=firstStop-stopTolerance)stepped=true;
+    if(sign>0 && (entrance.isPlaying() || (e.timeStamp<entranceUntil && position()>=firstStop-stopTolerance)))stepped=true;
     // Inertial trackpad events belong to the same gesture, even on the last stop.
     if(stepped){e.preventDefault();return}
     const top=destination(sign);
@@ -64,6 +68,11 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     if(!finger || e.touches.length!==1 || !e.cancelable || e.defaultPrevented)return;
     if(finger.stepped){e.preventDefault();return}
     const t=e.touches[0],dy=finger.y-t.clientY;
+    if(dy>0 && entrance.isPlaying()){
+      e.preventDefault();
+      finger.stepped=true;
+      return;
+    }
     const top=destination(Math.sign(dy),true);
     if(top===undefined || Math.abs(dy)<=Math.abs(finger.x-t.clientX)){
       finger=undefined;

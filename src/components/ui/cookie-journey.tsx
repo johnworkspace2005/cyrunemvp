@@ -21,6 +21,7 @@ export function CookieJourney({ready}:{ready:boolean}){
     if(!ready)return;
     const root=track.current!;
     const stage=root.querySelector<HTMLElement>('.journey-stage')!;
+    const film=stage.querySelector<HTMLVideoElement>('.entry-film')!;
     const skyline=root.querySelector<HTMLElement>('.skyline')!;
     const tower=root.querySelector<HTMLElement>('.hq')!;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,14 +40,111 @@ export function CookieJourney({ready}:{ready:boolean}){
     let x=0,y=0,previousEntry=-1,previousIndex=-1,previousTurn=-1;
     let frame=0,travel=1,top=0,displayY=window.scrollY,last=0;
     let stops:number[]=[];
-    const gestures=bindDialSteps(()=>((window.scrollY-top)/travel)*distanceMax,()=>stops,distanceMax);
+    let entrance:{target:number;start:number;animations:Animation[];film?:true}|null=null;
+    let filmWatchdog=0;
+    let filmSource:string|null=null;
+    let filmLoadLimit=0;
+    const gestures=bindDialSteps(()=>((window.scrollY-top)/travel)*distanceMax,()=>stops,distanceMax,{
+      play:playEntrance,isPlaying:()=>entrance!==null,
+    });
+
+    function towerTransform(entry:number,scale:number){
+      const pan=between(entry,.02,.65);
+      return 'translate3d(calc(-51% + '+x*pan+'px),calc(-9% + '+y*pan+'px),0) scale('+scale+')';
+    }
+    function roomTransform(entry:number){
+      const arrival=between(entry,.46,.97);
+      return 'translate3d('+shiftX*(1-arrival)+'px,'+shiftY*(1-arrival)+'px,0) scale('+(.19+.81*arrival)+') rotate('+(-21*(1-arrival))+'deg)';
+    }
+    const portalTransform=(aperture:number)=>'scale('+aperture+') rotate('+(aperture*56)+'deg)';
+    const apertureClip=(aperture:number)=>'circle('+(aperture*73)+'% at 50% 50%)';
+
+    function stopEntrance(settle:boolean){
+      const current=entrance;
+      if(!current)return;
+      entrance=null;
+      const progress=current.film
+        ?clamp(film.currentTime/Math.max(.01,film.duration||.9))
+        :current.animations[0]?.effect?.getComputedTiming().progress??0;
+      if(current.film){
+        clearTimeout(filmWatchdog);
+        film.pause();
+        delete film.dataset.playing;
+      }
+      for(const animation of current.animations)animation.cancel();
+      previousEntry=-1;
+      displayY=settle?window.scrollY:top+(current.start+(1-current.start)*progress)*travel/distanceMax;
+      draw(clamp((displayY-top)/travel));
+    }
+    function playEntrance(target:number,allowFilm=true){
+      const start=clamp(((displayY-top)/travel)*distanceMax);
+      if(reduce.matches || start>=.94)return false;
+      cancelAnimationFrame(frame);
+      frame=0;last=0;
+      if(allowFilm && start<.08 && film.readyState>=2 && !film.error){
+        const current={target,start,animations:[] as Animation[],film:true as const};
+        entrance=current;
+        setInside(true);
+        film.currentTime=0;
+        window.scrollTo({top:target,behavior:'instant'});
+        const recover=()=>{
+          if(entrance!==current)return;
+          stopEntrance(false);
+          if(!playEntrance(target,false))stopAtTarget();
+        };
+        filmWatchdog=window.setTimeout(recover,1800);
+        film.play().then(()=>{
+          if(entrance===current)film.dataset.playing='true';
+        }).catch(recover);
+        return true;
+      }
+      if(!tower.animate)return false;
+      const card=exterior.querySelector<HTMLElement>('.telemetry');
+      // Put the dial into its exact landing state before playing the shot.
+      // The browser animates the separate layers without running scroll code per frame.
+      draw(clamp((target-top)/travel));
+      exterior.style.visibility='';
+      const samples=Array.from({length:25},(_,i)=>{
+        const offset=i/24;
+        const entry=start+(1-start)*offset;
+        return {offset,entry,aperture:between(entry,.36,.91)};
+      });
+      const options:KeyframeAnimationOptions={duration:760,easing:'cubic-bezier(.4,0,.22,1)',fill:'both'};
+      const animate=(node:HTMLElement,make:(entry:number,aperture:number)=>Keyframe)=>
+        node.animate(samples.map(({offset,entry,aperture})=>({offset,...make(entry,aperture)})),options);
+      const animations=[
+        animate(tower,entry=>({transform:towerTransform(entry,1+4.5*ease(entry*entry))})),
+        // Keep the portal's silhouette on its own layer and dissolve through it.
+        // An animated clip of the full gallery forces expensive raster work.
+        animate(interior,entry=>({opacity:between(entry,.53,.91)})),
+        animate(portal,(entry,aperture)=>({
+          transform:portalTransform(aperture),
+          opacity:between(entry,.31,.43)*(1-between(entry,.69,.94)),
+        })),
+        animate(room,entry=>({transform:roomTransform(entry),opacity:between(entry,.39,.52)})),
+        animate(copy,entry=>({opacity:between(entry,.63,.94)})),
+        ...[...fading,...(card?[card]:[])].map(node=>animate(node,entry=>({opacity:1-ease(entry/.35)}))),
+      ];
+      entrance={target,start,animations};
+      animations[0].onfinish=()=>{
+        if(entrance?.animations!==animations)return;
+        stopEntrance(true);
+      };
+      window.scrollTo({top:target,behavior:'instant'});
+      return true;
+    }
+    function stopAtTarget(){
+      displayY=window.scrollY;
+      draw(clamp((displayY-top)/travel));
+    }
+    const finishFilm=()=>{if(entrance?.film)stopEntrance(true)};
+    film.addEventListener('ended',finishFilm);
 
     function draw(progress:number){
       const distance=progress*distanceMax;
       const entry=clamp(distance);
       const reduced=reduce.matches;
       if(entry!==previousEntry){
-        const pan=between(entry,.02,.65);
         const scale=reduced?1:1+4.5*ease(entry*entry);
         const aperture=between(entry,.36,.91);
         if(entry<.35||previousEntry<.35){
@@ -59,14 +157,13 @@ export function CookieJourney({ready}:{ready:boolean}){
         interior.style.visibility=entry<=.36?'hidden':'visible';
         interior.style.opacity=String(reduced?aperture:between(entry,.36,.45));
         const through=entry>=.91||reduced;
-        interior.style.clipPath=through?'none':'circle('+(aperture*73)+'% at 50% 50%)';
-        portal.style.opacity=through?'0':String(1-between(entry,.65,.91));
-        portal.style.transform='scale('+(aperture)+') rotate('+(aperture*56)+'deg)';
-        const arrival=between(entry,.46,.97);
+        interior.style.clipPath=through?'none':apertureClip(aperture);
+        portal.style.opacity=through?'0':String(between(entry,.36,.45)*(1-between(entry,.65,.91)));
+        portal.style.transform=portalTransform(aperture);
         room.style.opacity=String(reduced?1:between(entry,.39,.52));
         copy.style.opacity=String(reduced?1:between(entry,.63,.94));
-        room.style.transform=entry===1||reduced?'none':'translate3d('+shiftX*(1-arrival)+'px,'+shiftY*(1-arrival)+'px,0) scale('+(.19+.81*arrival)+') rotate('+(-21*(1-arrival))+'deg)';
-        tower.style.transform='translate3d(calc(-51% + '+x*pan+'px),calc(-9% + '+y*pan+'px),0) scale('+scale+')';
+        room.style.transform=entry===1||reduced?'none':roomTransform(entry);
+        tower.style.transform=towerTransform(entry,scale);
         if((entry>.02)!==(previousEntry>.02))setInside(entry>.02);
         previousEntry=entry;
       }
@@ -111,8 +208,18 @@ export function CookieJourney({ready}:{ready:boolean}){
       draw(clamp((displayY-top)/travel));
     };
     const queue=()=>{if(!frame)frame=requestAnimationFrame(update)};
+    function prepareFilm(){
+      if(filmSource && !film.hasAttribute('src') && window.scrollY<filmLoadLimit){
+        film.src=filmSource;
+      }
+    }
     const onScroll=()=>{
       const target=window.scrollY;
+      prepareFilm();
+      if(entrance){
+        if(Math.abs(target-entrance.target)<2)return;
+        stopEntrance(false);
+      }
       if(target>=top+travel && displayY>=top+travel && previousTurn>=agents.length-1){
         displayY=target;
         return;
@@ -120,9 +227,21 @@ export function CookieJourney({ready}:{ready:boolean}){
       queue();
     };
     const resize=()=>{
+      stopEntrance(true);
       const scene=skyline.getBoundingClientRect(),view=stage.getBoundingClientRect();
       top=root.getBoundingClientRect().top+window.scrollY;
       travel=Math.max(1,root.offsetHeight-stage.clientHeight);
+      filmLoadLimit=top+view.height*.9;
+      const ratio=view.width/view.height;
+      const format=ratio>=.38&&ratio<=.57&&view.width<720?'tall'
+        :ratio>=1.43&&ratio<=2.21&&view.width>960?'wide':null;
+      const dataSaver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+      filmSource=format&&!reduce.matches&&!dataSaver?'/assets/cookies-gloss/entry-'+format+'.mp4':null;
+      if(film.hasAttribute('src') && film.getAttribute('src')!==filmSource){
+        film.removeAttribute('src');
+        film.load();
+      }
+      prepareFilm();
       stops=Array.from(root.querySelectorAll<HTMLElement>('.dial-anchor'),a=>top+a.offsetTop);
       gestures.sync();
       x=view.width/2-(scene.left-view.left+tower.offsetLeft-.06*tower.offsetWidth);
@@ -143,6 +262,11 @@ export function CookieJourney({ready}:{ready:boolean}){
     resize();
     return()=>{
       gestures.dispose();
+      clearTimeout(filmWatchdog);
+      film.removeEventListener('ended',finishFilm);
+      film.pause();
+      entrance?.animations.forEach(animation=>animation.cancel());
+      entrance=null;
       window.removeEventListener('scroll',onScroll);
       reduce.removeEventListener('change',resize);
       observer.disconnect();
@@ -188,8 +312,9 @@ export function CookieJourney({ready}:{ready:boolean}){
           </div>
         </div>
         </div>
-        <div className="lens-rings" aria-hidden="true"><i/><i/><i/></div>
       </section>
+      <div className="lens-rings" aria-hidden="true"><i/><i/><i/></div>
+      <video className="entry-film" preload="auto" muted playsInline disablePictureInPicture aria-hidden="true"/>
     </div>
   </div>
   {ready && <Suspense fallback={null}><Chapters dialIndex={index}/></Suspense>}

@@ -28,18 +28,24 @@ const {chromium,expect}=require('@playwright/test');
   };
   await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
   await expect(p.locator('.exterior')).toBeVisible();
+  await expect.poll(()=>p.locator('.entry-film').evaluate(video=>video.readyState)).toBeGreaterThanOrEqual(2);
   const reveal=p.evaluate(()=>new Promise(resolve=>{
     const room=document.querySelector('.cookie-interior');
+    const portal=document.querySelector('.lens-rings');
+    const film=document.querySelector('.entry-film');
     let sawOpening=false;
-    const observer=new MutationObserver(()=>{
-      if(room.style.clipPath.startsWith('circle(') && room.style.visibility==='visible')sawOpening=true;
-      if(sawOpening && room.style.clipPath==='none'){
-        observer.disconnect();
+    const end=performance.now()+2200;
+    function sample(){
+      const style=getComputedStyle(room);
+      const progress=Number(style.opacity);
+      if((film.currentTime>.10 && film.hasAttribute('data-playing')) ||
+        (Number(getComputedStyle(portal).opacity)>.15 && progress<.96))sawOpening=true;
+      if(sawOpening && progress>.99 && document.querySelector('.exterior').style.visibility==='hidden'){
         resolve(true);
-      }
-    });
-    observer.observe(room,{attributes:true,attributeFilter:['style']});
-    setTimeout(()=>{observer.disconnect();resolve(false)},2000);
+      }else if(performance.now()>end)resolve(false);
+      else requestAnimationFrame(sample);
+    }
+    sample();
   }));
   await step(1);
   await expectCookie('Nila');
@@ -65,6 +71,7 @@ const {chromium,expect}=require('@playwright/test');
     await p.waitForTimeout(260);
     await step(1);
     await expectCookie('Nila');
+    await expect(p.locator('.exterior')).toBeHidden();
   }
   for(const name of ['Ori','Milo','Luma','Tavi']){
     await step(1);await expectCookie(name);

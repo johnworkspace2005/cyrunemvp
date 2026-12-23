@@ -236,7 +236,7 @@ export function CookieJourney({ready}:{ready:boolean}){
       const format=ratio>=.38&&ratio<=.57&&view.width<720?'tall'
         :ratio>=1.43&&ratio<=2.21&&view.width>960?'wide':null;
       const dataSaver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
-      filmSource=format&&!reduce.matches&&!dataSaver?'/assets/cookies-gloss/entry-'+format+'.mp4':null;
+      filmSource=format&&!reduce.matches&&!dataSaver?'/assets/cookies-gloss/entry-'+format+'-v2.mp4':null;
       if(film.hasAttribute('src') && film.getAttribute('src')!==filmSource){
         film.removeAttribute('src');
         film.load();

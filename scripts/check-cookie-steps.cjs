@@ -6,14 +6,13 @@ const {chromium,expect}=require('@playwright/test');
  for(const mobile of [false,true]){
   const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},hasTouch:mobile,isMobile:mobile});
   const errors=[];p.on('pageerror',err=>errors.push(err.message));
-  await p.goto(url+'#nila');
+  await p.goto(url+'#home');
   const active=p.locator('.cookie-story[aria-hidden=false] h2');
   const expectCookie=async name=>{
     await expect(active).toHaveText(name,{timeout:2000});
     await expect(p.locator('.dock-agent[aria-current]')).toHaveAttribute('href','#'+name.toLowerCase());
     await expect(p.locator('.cookie-story[aria-hidden=false]')).toHaveCSS('opacity','1',{timeout:1500});
   };
-  await expectCookie('Nila');
   const cdp=await p.context().newCDPSession(p);
   const step=async dir=>{
     if(mobile){
@@ -27,6 +26,46 @@ const {chromium,expect}=require('@playwright/test');
     }
     await p.waitForTimeout(290);
   };
+  await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
+  await expect(p.locator('.exterior')).toBeVisible();
+  const reveal=p.evaluate(()=>new Promise(resolve=>{
+    const room=document.querySelector('.cookie-interior');
+    let sawOpening=false;
+    const observer=new MutationObserver(()=>{
+      if(room.style.clipPath.startsWith('circle(') && room.style.visibility==='visible')sawOpening=true;
+      if(sawOpening && room.style.clipPath==='none'){
+        observer.disconnect();
+        resolve(true);
+      }
+    });
+    observer.observe(room,{attributes:true,attributeFilter:['style']});
+    setTimeout(()=>{observer.disconnect();resolve(false)},2000);
+  }));
+  await step(1);
+  await expectCookie('Nila');
+  await expect(p.locator('.exterior')).toBeHidden();
+  await expect(p.locator('.cookie-interior')).toHaveCSS('clip-path','none');
+  expect(await reveal).toBe(true);
+  if(!mobile){
+    await p.locator('.chapter-logo').click();
+    await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
+    await p.waitForTimeout(200);
+    // All of these packets represent one trackpad gesture, including its tail.
+    await p.evaluate(()=>{
+      const stage=document.querySelector('.journey-stage');
+      for(const deltaY of [3,8,29,58,82,46,23,11,5,2]){
+        stage.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY}));
+      }
+    });
+    await expectCookie('Nila');
+    await expect(p.locator('.exterior')).toBeHidden();
+    await p.locator('.chapter-logo').click();
+    await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
+    await p.evaluate(()=>scrollTo({top:innerHeight*.7,behavior:'instant'}));
+    await p.waitForTimeout(260);
+    await step(1);
+    await expectCookie('Nila');
+  }
   for(const name of ['Ori','Milo','Luma','Tavi']){
     await step(1);await expectCookie(name);
   }

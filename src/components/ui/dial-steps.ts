@@ -1,5 +1,9 @@
 // Keep scroll position as the single source of truth for the dial and the dock.
-// Native wheel scrolling resumes at the ends. Swipes land on the adjacent section.
+// A forward gesture from the tower completes the entrance. In the dial, each
+// gesture lands on the adjacent Cookie. Native wheel scrolling resumes at the ends.
+const firstStop=1.5;
+const stopTolerance=.01;
+
 export function bindDialSteps(position:()=>number, stops:()=>number[], last:number){
   const exempt=(e:Event)=>e.target instanceof Element &&
     !!e.target.closest('[data-lenis-prevent],.chat-dock,[role="dialog"],input,textarea,select');
@@ -7,9 +11,10 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     const distance=position();
     if(distance>last+.01 || document.body.hasAttribute('data-scroll-locked'))return;
     const anchors=stops();
-    // A single phone swipe from the tower must stop at Nila, even on a fast fling.
-    if(distance<.94)return swiping && direction>0 && distance>=0 ? anchors[0] : undefined;
-    const index=Math.max(0, Math.min(anchors.length-1, Math.round(distance-1.5)));
+    // The first stop is at 1.5, with tolerance for the browser rounding scrollY.
+    // A visitor already partway through the reveal should finish it too.
+    if(distance<firstStop-stopTolerance)return direction>0 && distance>=-stopTolerance ? anchors[0] : undefined;
+    const index=Math.max(0, Math.min(anchors.length-1, Math.round(distance-firstStop)));
     const target=anchors[index+direction];
     if(target!==undefined || !swiping)return target;
     // A fast touch fling out of the sticky section would carry on past the
@@ -23,7 +28,7 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     window.scrollTo({top,behavior:'instant'});
   }
 
-  let lastWheel=-Infinity, direction=0, amount=0, stepped=false;
+  let lastWheel=-Infinity, direction=0, amount=0, stepped=false, entranceUntil=-Infinity;
   function wheel(e:WheelEvent){
     if(!e.cancelable || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || exempt(e) ||
       Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
@@ -34,6 +39,8 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     }
     lastWheel=e.timeStamp;
     direction=sign;
+    if(sign<0)entranceUntil=-Infinity;
+    if(sign>0 && e.timeStamp<entranceUntil && position()>=firstStop-stopTolerance)stepped=true;
     // Inertial trackpad events belong to the same gesture, even on the last stop.
     if(stepped){e.preventDefault();return}
     const top=destination(sign);
@@ -42,6 +49,9 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     amount+=Math.abs(e.deltaY)*(e.deltaMode===0?1:16);
     if(amount<6)return;
     stepped=true;
+    // The entrance still plays after the scroll position jumps to Nila.
+    // Leave room for slower trackpads to finish delivering the first gesture.
+    if(sign>0 && position()<firstStop-stopTolerance)entranceUntil=e.timeStamp+350;
     move(top);
   }
 
@@ -75,10 +85,11 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     listening=false;
     finger=undefined;
     lastWheel=-Infinity;
+    entranceUntil=-Infinity;
   }
   function sync(){
     const at=position();
-    const active=(at>=.88 || (at>=0 && navigator.maxTouchPoints>0)) && at<=last+.01;
+    const active=at>=-stopTolerance && at<=last+stopTolerance;
     if(active===listening)return;
     if(!active){detach();return}
     window.addEventListener('wheel',wheel,{passive:false});

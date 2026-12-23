@@ -15,6 +15,14 @@
 }
 @keyframes hero-arrive{from{transform:translateY(9svh) scale(1.035)}}
 .intro-film.playing { inset:clamp(8px,1.3vw,20px);border-radius:18px;background:#090a0b;contain:paint }
+.skip-intro {
+  position:absolute;z-index:12;left:50%;bottom:max(8px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);min-width:70px;min-height:44px;padding:0 12px;
+  border-radius:22px;background:#fffdf3;color:#171915;cursor:pointer;
+  font:500 11px/1 OrbitInter,Arial,sans-serif;
+}
+.skip-intro:hover{background:#e0f785}
+.skip-intro:focus-visible{outline:2px solid #6b46d1;outline-offset:2px}
 .title-reveal {
   position:absolute; inset:0; display:grid; place-items:center;
   color:var(--ink); animation:title-flight 3.15s both;

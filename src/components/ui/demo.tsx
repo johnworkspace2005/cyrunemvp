@@ -19,6 +19,7 @@ function CrtFallback(){
 
 export default function Home() {
   const film = useRef<HTMLVideoElement>(null);
+  const skipped = useRef(false);
 
   const [phase, setPhase] = useState<Phase>(() =>
     matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || location.pathname!=='/' ? 'done' : 'playing'
@@ -29,6 +30,16 @@ export default function Home() {
   });
   const [started,setStarted]=useState(false);
   const showingWall=phase==='playing'||phase==='fallback';
+
+  function skipIntro(){
+    skipped.current=true;
+    film.current?.pause();
+    setPhase('done');
+  }
+  useEffect(()=>{
+    if(phase!=='done' || !skipped.current)return;
+    window.scrollTo({top:0,behavior:'instant'});
+  },[phase]);
 
   useEffect(()=>{
     if (showingWall) {
@@ -86,6 +97,7 @@ export default function Home() {
       <section className={'intro-film ' + (phase==='fallback'?'playing fallback':phase)}
         aria-label="CYRUNE introduces Nila, Ori, Milo, Luma and Tavi"
         onTransitionEnd={e => { if(e.target===e.currentTarget && e.propertyName==='transform') setPhase('done') }}>
+        <button type="button" className="skip-intro" onClick={skipIntro}>Skip intro</button>
         {/* Let the phone decode the film alone. Start the terminal at the logo cut. */}
         {(!compact || !showingWall)&&<FaultyTerminal className="intro-terminal" aria-hidden="true"
           tint="#A7EF9E" glyphs="blocks" scale={1.5} digitSize={1.2}

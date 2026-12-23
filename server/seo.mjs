@@ -105,11 +105,10 @@ export function seoResponse(req,readIndex){
  const canonical=['/cyrune','/home'].includes(path)?'/':path;
  const structured=path==='/'?{'@context':'https://schema.org','@graph':[organization,{'@type':'WebSite','@id':origin+'/#website',url:origin,name:brand,publisher:{'@id':origin+'/#organization'}}]}:null;
  let html=readIndex().replace(/<title>[\s\S]*?<\/title>/i,'').replace(/<meta\s+name="description"[^>]*>/i,'');
- html=html.replace('</head>',head(title,desc,canonical,noindex,structured)+(path==='/'?'<style>.seo-links{background:#faf8f3;color:#161817;font:15px/1.5 system-ui,sans-serif;border-top:1px solid #d9d8d0;padding:24px}.seo-links nav{display:flex;gap:10px 18px;flex-wrap:wrap;max-width:1100px;margin:auto}.seo-links a{color:inherit;text-underline-offset:.2em}</style>':'')+'</head>');
+ html=html.replace('</head>',head(title,desc,canonical,noindex,structured)+'</head>');
  if(path==='/'){
   const fallback='<main class="seo-page"><h1>CYRUNE AI agents for business</h1><p>'+escape(desc)+'</p>'+navigation()+'</main>';
   html=html.replace(/<div id="root">[\s\S]*?<\/div>/,'<div id="root">'+fallback+'</div>');
-  html=html.replace('</body>','<footer class="seo-links">'+navigation()+'</footer></body>');
  }
  return result(200,html,'text/html; charset=utf-8',noindex?{'X-Robots-Tag':'noindex','Cache-Control':'no-cache'}:{'Cache-Control':'no-cache'});
 }

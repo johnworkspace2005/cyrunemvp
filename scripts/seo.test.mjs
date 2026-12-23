@@ -7,6 +7,8 @@ test('homepage provides searchable content and canonical metadata',()=>{
   const r=get('/');assert.equal(r.status,200);
   assert.match(r.body,/<h1>CYRUNE AI agents for business/);
   assert.match(r.body,/rel="canonical" href="https:\/\/cyrunecreative.com\//);
+  assert.match(r.body,/<div id="root"><main[\s\S]*?href="\/cookies\/nila"/);
+  assert.doesNotMatch(r.body,/class="seo-links"/);
 });
 test('sitemap and robots expose only public canonical pages',()=>{
   const r=get('/sitemap.xml');assert.equal(r.status,200);

@@ -8,9 +8,16 @@ ScrollTrigger.config({ignoreMobileResize:true});
 
 export function setupTransitions(root:HTMLElement){
   const media=gsap.matchMedia();
-  media.add('(prefers-reduced-motion: no-preference)',()=>{
+  media.add({
+    motion:'(prefers-reduced-motion: no-preference)',
+    touch:'(pointer: coarse)',
+  },({conditions})=>{
+    if(!conditions?.motion)return;
     const q=gsap.utils.selector(root);
     const portrait=matchMedia('(max-width:960px)');
+    const nativeScroll=conditions.touch && CSS.supports('view-timeline-name: --scene-entry') &&
+      CSS.supports('animation-range: cover 0px cover 73dvh');
+    root.toggleAttribute('data-native-handoffs',nativeScroll);
     // Measure the stationary leaves. Scroll can always reverse or stop mid-scene.
     function reveal(id:string,end=30){
       return gsap.timeline({
@@ -28,11 +35,13 @@ export function setupTransitions(root:HTMLElement){
       }});
     }
     handoff('#how-it-works',{rotationX:-18,transformPerspective:1300,transformOrigin:'50% 0%',scale:.86});
-    handoff('#industries',{clipPath:'polygon(0% 0%,12% 0%,0% 100%,0% 100%)'});
-    handoff('#pricing',{rotation:5,xPercent:-12,transformOrigin:'90% 0%'});
-    handoff('#about',{clipPath:'inset(0% 33% 0% 33% round 70px)'});
-    handoff('#questions',{scaleY:.56,transformOrigin:'top'});
-    handoff('#book-demo',{scale:.76,rotation:-3,transformOrigin:'50% 10%'});
+    if(!nativeScroll){
+      handoff('#industries',{clipPath:'polygon(0% 0%,12% 0%,0% 100%,0% 100%)'});
+      handoff('#pricing',{rotation:5,xPercent:-12,transformOrigin:'90% 0%'});
+      handoff('#about',{clipPath:'inset(0% 33% 0% 33% round 70px)'});
+      handoff('#questions',{scaleY:.56,transformOrigin:'top'});
+      handoff('#book-demo',{scale:.76,rotation:-3,transformOrigin:'50% 10%'});
+    }
 
     // The dial drops into the distance as the demo screen tilts upright.
     const dial=document.querySelector('.dial-depth');
@@ -45,8 +54,10 @@ export function setupTransitions(root:HTMLElement){
     reveal('.workbench',54)
       .from(q('.machine'),{transformPerspective:1350,rotationX:32,rotationY:-20,scale:.68,transformOrigin:'50% 90%'},0)
       .from(q('.approval'),{xPercent:12,opacity:.45},.15);
-    gsap.fromTo(q('.ribbons'),{yPercent:16},{yPercent:-16,ease:'none',
-      scrollTrigger:{trigger:q('#how-it-works')[0],start:'top bottom',end:'bottom top',scrub:true}});
+    if(!nativeScroll){
+      gsap.fromTo(q('.ribbons'),{yPercent:16},{yPercent:-16,ease:'none',
+        scrollTrigger:{trigger:q('#how-it-works')[0],start:'top bottom',end:'bottom top',scrub:true}});
+    }
 
     // A photo print slides across the page as the index lines fan out.
     reveal('#industries')
@@ -95,6 +106,7 @@ export function setupTransitions(root:HTMLElement){
     },{rootMargin:'180px 0px'});
     decorations.forEach(surface=>layers.observe(surface));
     return ()=>{
+      root.removeAttribute('data-native-handoffs');
       observer.disconnect();
       layers.disconnect();
       decorations.forEach(surface=>surface.removeAttribute('data-motion-near'));

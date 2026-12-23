@@ -111,6 +111,14 @@ export function CookieJourney({ready}:{ready:boolean}){
       draw(clamp((displayY-top)/travel));
     };
     const queue=()=>{if(!frame)frame=requestAnimationFrame(update)};
+    const onScroll=()=>{
+      const target=window.scrollY;
+      if(target>=top+travel && displayY>=top+travel && previousTurn>=agents.length-1){
+        displayY=target;
+        return;
+      }
+      queue();
+    };
     const resize=()=>{
       const scene=skyline.getBoundingClientRect(),view=stage.getBoundingClientRect();
       top=root.getBoundingClientRect().top+window.scrollY;
@@ -130,12 +138,12 @@ export function CookieJourney({ready}:{ready:boolean}){
     const observer=new ResizeObserver(resize);
     observer.observe(stage);
     observer.observe(skyline);
-    window.addEventListener('scroll',queue,{passive:true});
+    window.addEventListener('scroll',onScroll,{passive:true});
     reduce.addEventListener('change',resize);
     resize();
     return()=>{
       gestures.dispose();
-      window.removeEventListener('scroll',queue);
+      window.removeEventListener('scroll',onScroll);
       reduce.removeEventListener('change',resize);
       observer.disconnect();
       cancelAnimationFrame(frame);

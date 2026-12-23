@@ -247,6 +247,48 @@
 .surface,.end{position:relative;border-radius:18px;overflow:clip}
 .surface{min-height:calc(100svh - 2 * var(--gutter))}
 .leaf+.leaf{padding-top:var(--gutter)}
+
+/* The paper moves over the first 73% of the viewport, with the same cubic
+   ease as the GSAP timeline. Keep the measuring leaf stationary. */
+.chapters[data-native-handoffs] .leaf{
+  view-timeline-name:--scene-entry;
+  view-timeline-inset:0;
+}
+.chapters[data-native-handoffs] .leaf > :is(.industry,.plans,.about,.questions,.booking){
+  animation-duration:auto;
+  animation-timing-function:cubic-bezier(.333333,1,.666667,1);
+  animation-fill-mode:both;
+  animation-timeline:--scene-entry;
+  animation-range:cover 0px cover 73dvh;
+}
+.chapters[data-native-handoffs] .industry{animation-name:chapter-photo-wipe}
+.chapters[data-native-handoffs] .plans{animation-name:chapter-plans-slide;transform-origin:90% 0%}
+.chapters[data-native-handoffs] .about{animation-name:chapter-sunset-wipe}
+.chapters[data-native-handoffs] .questions{animation-name:chapter-faq-fold;transform-origin:top}
+.chapters[data-native-handoffs] .booking{animation-name:chapter-booking-tilt;transform-origin:50% 10%}
+.chapters[data-native-handoffs] .ribbons{
+  animation:chapter-ribbon-drift auto linear both;
+  animation-timeline:--scene-entry;
+  animation-range:cover 0% cover 100%;
+}
+@keyframes chapter-photo-wipe{
+  from{clip-path:polygon(0% 0%,12% 0%,0% 100%,0% 100%)}
+  to{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}
+}
+@keyframes chapter-plans-slide{
+  from{transform:translateX(-12%) rotate(5deg)}
+  to{transform:translateX(0%) rotate(0deg)}
+}
+@keyframes chapter-sunset-wipe{
+  from{clip-path:inset(0% 33% 0% 33% round 70px)}
+  to{clip-path:inset(0% 0% 0% 0% round 0px)}
+}
+@keyframes chapter-faq-fold{from{transform:scaleY(.56)}to{transform:scaleY(1)}}
+@keyframes chapter-booking-tilt{
+  from{transform:rotate(-3deg) scale(.76)}
+  to{transform:rotate(0deg) scale(1)}
+}
+@keyframes chapter-ribbon-drift{from{transform:translateY(16%)}to{transform:translateY(-16%)}}
 .end{margin:var(--gutter)}
 .night{isolation:isolate;background:radial-gradient(ellipse at 23% 78%,#a4bcff,transparent 55%),linear-gradient(141deg,#e2edff 15%,#efeaff 53%,#d0c7fc);color:#252654;padding-bottom:48px}
 .ribbons{position:absolute;inset:0;width:100%;height:100%;opacity:.56;pointer-events:none;z-index:-1}

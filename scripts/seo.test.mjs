@@ -12,9 +12,23 @@ test('homepage provides searchable content and canonical metadata',()=>{
 });
 test('sitemap and robots expose only public canonical pages',()=>{
   const r=get('/sitemap.xml');assert.equal(r.status,200);
-  assert.equal((r.body.match(/<url>/g)||[]).length,13);
+  assert.equal((r.body.match(/<url>/g)||[]).length,17);
   assert.ok(!r.body.includes('/owner'));
   assert.match(get('/robots.txt').body,/Sitemap: https:\/\/cyrunecreative.com\/sitemap.xml/);
+});
+test('blog routes return complete readable content and legal routes keep their existing shell',()=>{
+  for(const path of ['/blog','/blog/after-hours-enquiries','/blog/appointment-confirmations','/blog/customer-care-handoffs']){
+    const r=get(path);
+    assert.equal(r.status,200);
+    assert.ok(r.body.includes('https://cyrunecreative.com'+path));
+    assert.match(r.body,/<h2>/);
+  }
+  assert.equal(get('/blog/missing'),null);
+  assert.equal(get('/blogs').headers.Location,'/blog');
+  for(const path of ['/privacy','/terms']){
+    assert.match(get(path).body,/<div id="root">Loading<\/div>/);
+    assert.doesNotMatch(get(path).body,/Draft for review/);
+  }
 });
 test('cookie pages have unique content and canonical URLs',()=>{
   for(const slug of ['nila','ori','milo','luma','tavi']){

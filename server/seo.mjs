@@ -1,3 +1,5 @@
+import { articles, blogDescription } from '../src/data/editorial.js';
+
 const origin='https://cyrunecreative.com';
 const brand='CYRUNE';
 const cookies=[
@@ -46,7 +48,8 @@ const cookiePath=c=>'/cookies/'+c[0];
 const link=(p,t)=>'<a href="'+escape(p)+'">'+escape(t)+'</a>';
 const navigation=()=>'<nav aria-label="Explore CYRUNE">'+cookies.map(c=>link(cookiePath(c),c[1])).join(' ')+
  ' '+link('/how-it-works','How it works')+' '+link('/industries','Industries')+' '+link('/pricing','Pricing')+' '+link('/about','About')+' '+link('/questions','Questions')+' '+link('/book-demo','Book a demo')+' '+link('/contact','Contact')+'</nav>';
-const paths=['/',...cookies.map(cookiePath),...Object.keys(pages)];
+const articlePath=article=>'/blog/'+article.slug;
+const paths=['/',...cookies.map(cookiePath),...Object.keys(pages),'/blog',...articles.map(articlePath)];
 const jsonLd=data=>'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>';
 const organization={'@type':'Organization','@id':origin+'/#organization',name:brand,url:origin,email:'info@cyrunecreative.com'};
 const head=(title,description,path,noindex=false,structured=null)=>
@@ -96,12 +99,17 @@ export function seoResponse(req,readIndex){
   if(noindex)body=body.replace('content="index,follow"','content="noindex,follow"');
   return result(200,body,'text/html; charset=utf-8',noindex?{'X-Robots-Tag':'noindex'}:{});
  }
- if(!['/','/owner','/privacy','/terms','/cyrune','/home'].includes(path))return null;
+ if(path==='/blogs')return result(301,'','text/plain; charset=utf-8',{Location:'/blog'});
+ const article=articles.find(post=>articlePath(post)===path);
+ const blog=path==='/blog';
+ if(!(article||blog||['/','/privacy','/terms','/owner','/cyrune','/home'].includes(path)))return null;
  let title='CYRUNE | AI Agents for Business Operations';
  let desc='Meet CYRUNE’s five AI agents, called Cookies, for enquiries, scheduling, follow-ups, customer care and daily operations.';
  if(path==='/owner'){title='Owner Dashboard | CYRUNE';desc='Private CYRUNE owner dashboard.'}
  if(path==='/privacy'){title='Privacy Policy | CYRUNE';desc='How CYRUNE handles information shared through website enquiries and demo requests.'}
  if(path==='/terms'){title='Terms of Service | CYRUNE';desc='Read the CYRUNE website terms of service.'}
+ if(article){title=article.title+' | CYRUNE';desc=article.description;}
+ if(blog){title='Blog | CYRUNE';desc=blogDescription;}
  const canonical=['/cyrune','/home'].includes(path)?'/':path;
  const structured=path==='/'?{'@context':'https://schema.org','@graph':[organization,{'@type':'WebSite','@id':origin+'/#website',url:origin,name:brand,publisher:{'@id':origin+'/#organization'}}]}:null;
  let html=readIndex().replace(/<title>[\s\S]*?<\/title>/i,'').replace(/<meta\s+name="description"[^>]*>/i,'');
@@ -109,6 +117,15 @@ export function seoResponse(req,readIndex){
  if(path==='/'){
   const fallback='<main class="seo-page"><h1>CYRUNE AI agents for business</h1><p>'+escape(desc)+'</p>'+navigation()+'</main>';
   html=html.replace(/<div id="root">[\s\S]*?<\/div>/,'<div id="root">'+fallback+'</div>');
+ }
+ if(article||blog){
+  const content=article;
+  const sections=content
+    ? content.sections.map(([h,p])=>'<section><h2>'+escape(h)+'</h2><p>'+escape(p)+'</p></section>').join('')
+    : articles.map(post=>'<article><h2>'+link(articlePath(post),post.title)+'</h2><p>'+escape(post.description)+'</p></article>').join('');
+  // Replace the complete loading root, including its nested markup.
+  const fallback='<main><h1>'+escape(content?.title||'CYRUNE Blog')+'</h1><p>'+escape(desc)+'</p>'+sections+'</main>';
+  html=html.replace(/<div id="root">[\s\S]*?(?=\s*<script\b|\s*<\/body>)/,'<div id="root">'+fallback+'</div>');
  }
  return result(200,html,'text/html; charset=utf-8',noindex?{'X-Robots-Tag':'noindex','Cache-Control':'no-cache'}:{'Cache-Control':'no-cache'});
 }

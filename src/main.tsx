@@ -2,8 +2,10 @@ import { Component, StrictMode, lazy, Suspense, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 const branded = location.pathname === '/cyrune';
-const extra=['/privacy','/terms','/owner'].includes(location.pathname);
-const Hero = extra ? lazy(()=>import('./components/office/office')) : branded ? lazy(() => import('@/components/ui/cyrune-hero')) : lazy(() => import('@/components/ui/demo'));
+const editorial=/^\/blog(?:\/.*)?$/.test(location.pathname);
+const Hero = editorial ? lazy(()=>import('./components/editorial/editorial'))
+  : ['/owner','/privacy','/terms'].includes(location.pathname) ? lazy(()=>import('./components/office/office'))
+  : branded ? lazy(() => import('@/components/ui/cyrune-hero')) : lazy(() => import('@/components/ui/demo'));
 if (branded) document.title = 'CYRUNE  -  Your business. In brilliant company.';
 
 // A failed lazy import should leave a way back in, even on intermittent mobile data.

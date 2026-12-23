@@ -137,6 +137,7 @@ export function MainDock({children,dialIndex,onDemo}:{children:ReactNode;dialInd
       {links.map(([id,label],i)=><a key={id} href={'#'+id} aria-current={id===current?'location':undefined}>
         <sup>0{i+1}</sup>{label}<ArrowUpRight size={18}/></a>)}
       <a href="/owner"><sup>10</sup>Owner login<ArrowUpRight size={18}/></a>
+      <a href="/blog"><sup>11</sup>Blog<ArrowUpRight size={18}/></a>
     </div>
   </nav>
   <DockContext.Provider value={{section:current,element}}>{children}</DockContext.Provider>

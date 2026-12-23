@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "build:hostinger:node": "npm run build && node hosting/hostinger/prepare-node.mjs",
-    "test:seo": "node --permission --allow-fs-read=./server/seo.mjs --allow-fs-read=./scripts/seo.test.mjs scripts/seo.test.mjs",
+    "test:seo": "node --permission --allow-fs-read=./server/seo.mjs --allow-fs-read=./src/data/editorial.js --allow-fs-read=./scripts/seo.test.mjs scripts/seo.test.mjs",
     "build:hostinger": "npm run build && node -e \"require('node:fs').copyFileSync('hosting/hostinger/.htaccess','dist/.htaccess')\"",
     "preview": "vite preview --host 127.0.0.1",
     "test:browser": "node scripts/check-hero.cjs",

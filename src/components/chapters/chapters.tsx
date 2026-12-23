@@ -160,7 +160,7 @@ export default function Chapters({dialIndex}:{dialIndex:number}){
       </DockContent>
       <div className="end-info"><a href={'mailto:'+email}>{email}</a><button onClick={()=>setRequest('Enquiry')}>Send an enquiry <ArrowUpRight size={16}/></button><a href={phone}>+91 99082 21370</a><a href="#home">Back to top <ArrowUp size={16}/></a></div>
       <Wordmark/>
-      <div className="end-info"><span>© 2026 Cyrune Creative</span><a href="/owner">Owner login</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div>
+      <div className="end-info"><span>© 2026 Cyrune Creative</span><a href="/blog">Blog</a><a href="/owner">Owner login</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div>
     </footer>
     </MainDock>
     {request&&<Enquiry initial={request} team={selection??(request==='Demo'?['Nila','Ori']:[])} industries={industries.map(([label])=>label)} close={()=>setRequest(null)}/>}

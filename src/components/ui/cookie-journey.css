@@ -7,7 +7,6 @@
 @property --cookie-orb-a{syntax:"<color>";inherits:true;initial-value:#ecfaff}
 @property --cookie-orb-b{syntax:"<color>";inherits:true;initial-value:#98cbff}
 @property --cookie-orb-c{syntax:"<color>";inherits:true;initial-value:#689aff}
-@property --cookie-filter{syntax:"<angle>";inherits:true;initial-value:140deg}
 .intro-stage:has(.cookie-journey[data-ready=true]){background:var(--paper)}
 .cookie-journey{position:relative;background:var(--paper)}
 .dial-anchor{position:absolute;left:0;width:1px;height:1px;pointer-events:none;outline:0}
@@ -38,31 +37,30 @@
   --cookie-orb-a:#ecfaff;
   --cookie-orb-b:#98cbff;
   --cookie-orb-c:#689aff;
-  --cookie-filter:140deg;
   position:absolute;inset:var(--gutter);border-radius:18px;z-index:6;pointer-events:none;overflow:hidden;
   color:var(--cookie-ink);visibility:hidden;opacity:0;
   background:radial-gradient(circle at 30% 52%,var(--cookie-wash-a),var(--cookie-wash-b) 59%,var(--cookie-wash-c));
-  transition:--cookie-accent .7s ease, --cookie-ink .7s ease, --cookie-wash-a .7s ease, --cookie-wash-b .7s ease, --cookie-wash-c .7s ease, --cookie-orb-a .7s ease, --cookie-orb-b .7s ease, --cookie-orb-c .7s ease, --cookie-filter .7s ease;
+  transition:--cookie-accent .7s ease, --cookie-ink .7s ease, --cookie-wash-a .7s ease, --cookie-wash-b .7s ease, --cookie-wash-c .7s ease, --cookie-orb-a .7s ease, --cookie-orb-b .7s ease, --cookie-orb-c .7s ease;
 }
-.cookie-interior[data-agent="ori"]{
+:is(.cookie-interior,.dial-wash,.dial-orb)[data-agent="ori"]{
   --cookie-accent:#008f83;--cookie-ink:#073b39;
   --cookie-wash-a:#f3fffd;--cookie-wash-b:#d3f5ee;--cookie-wash-c:#78d8cc;
-  --cookie-orb-a:#e9fffb;--cookie-orb-b:#8ee0d3;--cookie-orb-c:#20aa9e;--cookie-filter:42deg;
+  --cookie-orb-a:#e9fffb;--cookie-orb-b:#8ee0d3;--cookie-orb-c:#20aa9e;
 }
-.cookie-interior[data-agent="milo"]{
+:is(.cookie-interior,.dial-wash,.dial-orb)[data-agent="milo"]{
   --cookie-accent:#c45b28;--cookie-ink:#542a1c;
   --cookie-wash-a:#fffaf5;--cookie-wash-b:#ffe5d0;--cookie-wash-c:#ffb585;
-  --cookie-orb-a:#fff6eb;--cookie-orb-b:#ffc393;--cookie-orb-c:#f18450;--cookie-filter:205deg;
+  --cookie-orb-a:#fff6eb;--cookie-orb-b:#ffc393;--cookie-orb-c:#f18450;
 }
-.cookie-interior[data-agent="luma"]{
+:is(.cookie-interior,.dial-wash,.dial-orb)[data-agent="luma"]{
   --cookie-accent:#9146ce;--cookie-ink:#351b4a;
   --cookie-wash-a:#fdf9ff;--cookie-wash-b:#efdefa;--cookie-wash-c:#cf9fe9;
-  --cookie-orb-a:#fff8ff;--cookie-orb-b:#dfb5f1;--cookie-orb-c:#a966d2;--cookie-filter:278deg;
+  --cookie-orb-a:#fff8ff;--cookie-orb-b:#dfb5f1;--cookie-orb-c:#a966d2;
 }
-.cookie-interior[data-agent="tavi"]{
+:is(.cookie-interior,.dial-wash,.dial-orb)[data-agent="tavi"]{
   --cookie-accent:#087653;--cookie-ink:#103d30;
   --cookie-wash-a:#f5fff9;--cookie-wash-b:#d7f4e2;--cookie-wash-c:#91d9b2;
-  --cookie-orb-a:#f1fff7;--cookie-orb-b:#a1e3bb;--cookie-orb-c:#43b37d;--cookie-filter:88deg;
+  --cookie-orb-a:#f1fff7;--cookie-orb-b:#a1e3bb;--cookie-orb-c:#43b37d;
 }
 
 .dial-room{position:absolute;inset:0}
@@ -87,7 +85,7 @@
 .dial-stop[data-active=true]{background:var(--cookie-accent);box-shadow:0 10px 28px color-mix(in srgb,var(--cookie-accent) 35%,transparent)}
 .dial-portrait,.dial-stop img{
   position:absolute;inset:-11.5%;width:123%;height:123%;max-width:none;object-fit:contain;
-  filter:hue-rotate(var(--cookie-filter));user-select:none;
+  user-select:none;
 }
 .dial-portrait{opacity:0}
 .dial-copy{position:absolute;left:60.9%;top:28.9%;width:37%;height:51%}
@@ -128,3 +126,32 @@
   .cookie-story p:last-child{font-size:clamp(14px,2.6svh,17px);width:95%}
 }
 @media(max-width:360px){.gallery-count{letter-spacing:0}}
+
+.mobile-dial-colors{display:none}
+@media(max-width:960px),(pointer:coarse){
+  .cookie-interior{background:none;transition:none}
+  .dial-center{background:none}
+  .mobile-dial-colors{display:block;position:absolute;inset:0;pointer-events:none}
+  .dial-wash,.dial-orb{
+    position:absolute;inset:0;opacity:0;transition:opacity .7s ease;
+  }
+  .dial-wash{
+    isolation:isolate;
+    background:radial-gradient(circle at 30% 52%,var(--cookie-wash-a,#fff),var(--cookie-wash-b,#dfedff) 59%,var(--cookie-wash-c,#8bc3ff));
+  }
+  .dial-orb{
+    border-radius:50%;
+    background:radial-gradient(circle at 32% 21%,var(--cookie-orb-a,#ecfaff),var(--cookie-orb-b,#98cbff) 46%,var(--cookie-orb-c,#689aff) 79%,var(--cookie-wash-b,#dfedff));
+    box-shadow:inset 0 2px 5px #fff;
+  }
+  .dial-wash[data-agent="nila"]{--cookie-wash-a:#fff;--cookie-wash-b:#dfedff;--cookie-wash-c:#8bc3ff}
+  .dial-orb[data-agent="nila"]{--cookie-orb-a:#ecfaff;--cookie-orb-b:#98cbff;--cookie-orb-c:#689aff;--cookie-wash-b:#dfedff}
+  :is(.dial-wash,.dial-orb)[data-current="true"]{opacity:1}
+  .lens-rings i{
+    background:none;mask:none;box-shadow:none;
+    border-color:#d5e6ff;border-left-color:#f4fcff;border-bottom-color:#abcaff;
+  }
+  @media(prefers-reduced-motion:reduce){
+    .cookie-interior,.dial-wash,.dial-orb{transition:none}
+  }
+}

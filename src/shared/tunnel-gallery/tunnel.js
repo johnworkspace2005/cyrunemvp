@@ -425,8 +425,7 @@
       content:"";position:absolute;inset:86% 23% 5%;border-radius:100%;
       background:radial-gradient(ellipse,#10234b42,transparent 68%);z-index:-1;
     }
-    :host(.cyrune-gallery) .picture img{transform:scale(1.34) translateY(-2%);filter:hue-rotate(140deg)}
-    :host(.cyrune-gallery) img.echo{filter:hue-rotate(140deg)}
+    :host(.cyrune-gallery) .picture img{transform:scale(1.34) translateY(-2%)}
     :host(.cyrune-gallery) .picture cy-tunnel-frame::before{
       content:"";position:absolute;inset:30% -12%;transform:rotate(-18deg);
       border-radius:50%;border:1.4px solid #2159f54a;

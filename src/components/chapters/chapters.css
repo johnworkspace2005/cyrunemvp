@@ -126,7 +126,7 @@
 .callback{display:block;margin:22px auto 0;font-size:16px;width:fit-content}
 .book-ring{position:absolute;width:min(85vw,1550px);height:min(85vw,1550px);top:50%;left:50%;border:1px solid #2159f54d;border-radius:50%;z-index:-1;transform:translate(-50%,-50%) scaleY(.51)}
 .book-ring div{position:absolute;inset:0}
-.book-ring img{position:absolute;width:16%;top:50%;left:100%;translate:-50% -50%;scale:1 1.96;filter:hue-rotate(140deg)}
+.book-ring img{position:absolute;width:16%;top:50%;left:100%;translate:-50% -50%;scale:1 1.96}
 .end{background:#f4f6df;color:#252c15;padding:55px var(--pad) 42px}
 .end>svg{width:100%;margin:6vw 0}
 .end-info{gap:25px;font-size:16px;flex-wrap:wrap}

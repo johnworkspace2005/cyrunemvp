@@ -35,6 +35,9 @@ export function OwnerPhone({s,open}:{s:Case;open:()=>void}){
   const message=updateFor(s);
   useEffect(()=>{
     const device=shell.current!, panel=screen.current!;
+    // The touch layout already uses the Blender render and moving HTML notification.
+    // Load the WebGL version on devices that can actually use its pointer tilt.
+    if (!matchMedia('(any-hover:hover) and (any-pointer:fine)').matches) return;
     const lifecycle=new AbortController();
     const observer=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting)return;

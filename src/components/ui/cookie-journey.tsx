@@ -150,10 +150,16 @@ export function CookieJourney({ready}:{ready:boolean}){
         <div className="enter-hint" aria-hidden="true">Scroll to enter <span>↓</span></div>
       </div>
       <section className="cookie-interior" data-agent={agents[index].name.toLowerCase()} aria-label="Meet the Cookies" aria-hidden={!inside}>
+        <div className="mobile-dial-colors" aria-hidden="true">
+          {agents.map((a,i)=><div key={a.name} className="dial-wash" data-agent={a.name.toLowerCase()} data-current={i===index}/>)}
+        </div>
         <div className="dial-depth"><div className="dial-room">
           <div className="gallery-count">The Cookies &nbsp; / &nbsp; {agents[index].symbol} — 05</div>
           <div className="orbital-dial" aria-hidden="true">
             <div className="dial-center">
+              <div className="mobile-dial-colors" aria-hidden="true">
+                {agents.map((a,i)=><div key={a.name} className="dial-orb" data-agent={a.name.toLowerCase()} data-current={i===index}/>)}
+              </div>
               {agents.map(a=><img className="dial-portrait" key={a.name} src={a.image} decoding="async" alt=""/>)}
             </div>
             <div className="dial-track">

@@ -1,6 +1,6 @@
 import { checkRequest, contactEmail, halfHour, indiaDate, slotStamp } from '../src/data/enquiries.js';
 import { availability, dateOK, hoursFor } from './availability.mjs';
-import { drain, workflowReady } from './delivery.mjs';
+import { drain, mailReady, workflowReady } from './delivery.mjs';
 import { orbitReply, orbitSections } from '../src/data/orbit.js';
 
 const msDay=86400000;
@@ -69,7 +69,7 @@ async function saveLead(db,request,ip,env,schedule){
     if(row.withdrawn)fail(409,'Contact permission was withdrawn for this request.');
     if(row.fingerprint!==fingerprint)fail(409,'This request ID is already in use. Review the details and submit again.');
     return json({state:'queued',request_id:key,reference:row.id.slice(0,8).toUpperCase(),
-      notification:env.RESEND_API_KEY?'queued':'waiting'},202);
+      notification:mailReady(env)?'queued':'waiting'},202);
   };
   const prev=await existing();
   if(prev)return receipt(prev);
@@ -89,7 +89,7 @@ async function saveLead(db,request,ip,env,schedule){
     if(retry)return receipt(retry);
     fail(409,'That time is no longer available. Please choose another slot.');
   }
-  if(env.RESEND_API_KEY || workflowReady(env))schedule(drain(db,env));
+  if(mailReady(env) || workflowReady(env))schedule(drain(db,env));
   return receipt({id,fingerprint});
 }
 
@@ -129,7 +129,7 @@ async function inbox(db,env,url){
     new Date(Date.now()+330*60000).toISOString().slice(0,16),Date.now()-msDay);
   const issues=await db.first("SELECT COUNT(*) AS failed FROM jobs WHERE state='failed'");
   return json({items:items.slice(0,25).map(row=>({...row,details:JSON.parse(row.details)})),more:items.length>25,stats,
-    recipient:contactEmail,mailConfigured:!!env.RESEND_API_KEY,workflow:workflowReady(env),failed:issues.failed});
+    recipient:contactEmail,mailConfigured:mailReady(env),workflow:workflowReady(env),failed:issues.failed});
 }
 
 async function owner(db,env,request,url,ip,schedule){
@@ -197,7 +197,7 @@ async function owner(db,env,request,url,ip,schedule){
     const jobs=await db.all('SELECT id,channel,event,state,error,attempts,started,due FROM jobs WHERE lead_id=? ORDER BY id DESC',id);
     return json({...row,details:JSON.parse(row.details),activity,jobs:jobs.map(j=>({...j,
       retryable:j.state==='failed' && (!j.started||j.started>Date.now()-23*3600000)
-        && (j.channel==='workflow'?workflowReady(env):!!env.RESEND_API_KEY)
+        && (j.channel==='workflow'?workflowReady(env):mailReady(env))
         && (j.event!=='reminder'||(row.status==='confirmed'&&slotStamp(row.slot)>Date.now()))}))});
   }
   if(method==='POST'&&action==='retry'){
@@ -209,7 +209,7 @@ async function owner(db,env,request,url,ip,schedule){
       AND ((channel='workflow' AND ?=1) OR (channel='email' AND ?=1))
       AND EXISTS(SELECT 1 FROM leads WHERE leads.id=jobs.lead_id AND json_extract(details,'$.withdrawnAt') IS NULL
         AND (jobs.event<>'reminder' OR (status='confirmed' AND unixepoch(slot || ':00+05:30')*1000>?)))`,
-      now,job,id,now-23*3600000,workflowReady(env)?1:0,env.RESEND_API_KEY?1:0,now);
+      now,job,id,now-23*3600000,workflowReady(env)?1:0,mailReady(env)?1:0,now);
     if(!changed)fail(409,'Check the provider before resending an old or accepted notification.');
     schedule(drain(db,env,fetch,job));
     return json({ok:true},202);
@@ -255,7 +255,7 @@ export async function api(request,{db,env,ip,schedule}){
     if(path==='/api/enquiries'){
       if(method==='GET'){
         await requireSchema(db);
-        return json({delivery:'inbox',email:!!env.RESEND_API_KEY});
+        return json({delivery:'inbox',email:mailReady(env)});
       }
       if(method==='POST')return await saveLead(db,request,ip,env,schedule);
     }

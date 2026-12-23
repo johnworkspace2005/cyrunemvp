@@ -4,59 +4,106 @@ import './intro.css';
 import FaultyTerminal from './FaultyTerminal';
 
 
-const CookieJourney = lazy(() => import('./cookie-journey').then(m => ({ default: m.CookieJourney })));
+const loadJourney = () => import('./cookie-journey').then(m => ({ default: m.CookieJourney }));
+const CookieJourney = lazy(loadJourney);
+type Phase = 'playing' | 'fallback' | 'title' | 'fading' | 'done';
+
+// The five shutters follow the actual screens in a frame of the original film.
+// This sequence can play even when a browser refuses all media playback.
+function CrtFallback(){
+  return <div className="crt-fallback" aria-hidden="true">
+    <img src="/assets/crt-wall.webp" alt="" fetchPriority="high"/>
+    <i/><i/><i/><i/><i/>
+  </div>;
+}
 
 export default function Home() {
   const film = useRef<HTMLVideoElement>(null);
 
-  const [phase, setPhase] = useState(() =>
+  const [phase, setPhase] = useState<Phase>(() =>
     matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || location.pathname!=='/' ? 'done' : 'playing'
   );
-  const [source] = useState(() => {
+  const [compact] = useState(() => {
     const connection = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection;
-    return connection?.saveData || matchMedia('(max-width: 760px)').matches
-      ? '/assets/boot-small.mp4' : '/assets/boot-hd.mp4';
+    return !!connection?.saveData || matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   });
+  const [started,setStarted]=useState(false);
+  const showingWall=phase==='playing'||phase==='fallback';
+
+  useEffect(()=>{
+    if (showingWall) {
+      // Fetch the next scene while the film plays, without mounting its canvas work.
+      const timer=window.setTimeout(()=>void loadJourney().catch(()=>{}),350);
+      return ()=>clearTimeout(timer);
+    }
+  },[showingWall]);
 
   useEffect(() => {
     if (phase === 'done') return;
     if (phase !== 'playing') {
-      const timer = window.setTimeout(() => setPhase('done'), phase === 'title' ? 4400 : 1100);
+      const next = {fallback:'title', title:'fading', fading:'done'} as const;
+      const timer = window.setTimeout(() => setPhase(next[phase]), {fallback:4150,title:3400,fading:1050}[phase]);
       return () => clearTimeout(timer);
     }
     const video = film.current!;
     let active = true;
     let lastTime = 0;
     let lastAdvance = performance.now();
-    const finish = () => { if (active) setPhase('title'); };
+    const recover = () => {
+      if (active) setPhase(current=>current==='playing' ? (video.currentTime>=3.5?'title':'fallback') : current);
+    };
+    video.defaultMuted=true;
+    video.muted=true;
+    video.playsInline=true;
+    const play = () => {
+      if (!document.hidden && video.paused && !video.ended) video.play()?.catch(recover);
+    };
+    const resume=()=>{lastAdvance=performance.now();play()};
+    document.addEventListener('visibilitychange',resume);
+    video.addEventListener('error',recover);
     const watchdog = window.setInterval(() => {
       const now = performance.now();
       if (document.hidden || video.currentTime > lastTime) {
         lastAdvance = now;
         lastTime = video.currentTime;
-      } else if (now - lastAdvance > 1800) finish();
+      } else if (now - lastAdvance > (lastTime ? 1800 : 2800)) recover();
     }, 250);
-    video.play().catch(finish);
-    return () => { active = false; clearInterval(watchdog); };
+    if (video.error) recover();
+    else play();
+    return () => {
+      active = false;
+      clearInterval(watchdog);
+      document.removeEventListener('visibilitychange',resume);
+      video.removeEventListener('error',recover);
+    };
   }, [phase]);
 
   return <div className="intro-stage">
-    {phase !== 'playing' && (
-      <Suspense fallback={null}><CookieJourney ready={phase === 'done'}/></Suspense>
+    {!showingWall && (
+      <Suspense fallback={<div className="site-loading" role="status">CYRUNE</div>}><CookieJourney ready={phase === 'done'}/></Suspense>
     )}
     {phase !== 'done' && (
-      <section className={'intro-film ' + phase}
+      <section className={'intro-film ' + (phase==='fallback'?'playing fallback':phase)}
         aria-label="CYRUNE introduces Nila, Ori, Milo, Luma and Tavi"
         onTransitionEnd={e => { if(e.target===e.currentTarget && e.propertyName==='transform') setPhase('done') }}>
-        <FaultyTerminal className="intro-terminal" aria-hidden="true"
+        {/* Let the phone decode the film alone. Start the terminal at the logo cut. */}
+        {(!compact || !showingWall)&&<FaultyTerminal className="intro-terminal" aria-hidden="true"
           tint="#A7EF9E" glyphs="blocks" scale={1.5} digitSize={1.2}
           timeScale={0.5} brightness={0.75} glow={0.5} persistence={0.5}
           mouseStrength={0.5} mouseGlow={0.6} curvature={0.1} vignette={0.25}
-          clickEffect="glitch" dpr={1} variation={0.42} pause={phase==='fading'}/>
-        {phase === 'playing' ? (
-          <video ref={film} autoPlay muted playsInline preload="auto" src={source}
-            onEnded={() => setPhase('title')} onError={() => setPhase('title')} />
-        ) : (
+          clickEffect="glitch" dpr={compact ? 0.8 : 1} pageLoadAnimation={!compact}
+          variation={0.42} pause={phase==='fading'}/>}
+        {showingWall ? <>
+          <div className="crt-frame" aria-hidden="true">
+            {phase==='fallback'?<CrtFallback/>:
+              <video ref={film} autoPlay muted playsInline preload="auto" disablePictureInPicture
+                poster="/assets/crt-wall.webp" data-started={started}
+                src={compact?'/assets/boot-small.mp4':'/assets/boot-hd.mp4'}
+                onPlaying={()=>setStarted(true)} onEnded={()=>setPhase('title')}/>}
+          </div>
+          <div className="film-mark" aria-hidden="true"><OrbitLogo/></div>
+          <div className="film-signal" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+        </> : (
           <div className="title-reveal" onAnimationEnd={e=>{
             if(e.animationName==='title-flight') setPhase('fading');
           }}>

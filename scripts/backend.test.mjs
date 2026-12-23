@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { api } from '../server/api.mjs';
-import { openDatabase } from '../server/node.mjs';
+import { openDatabase, websiteOrigin } from '../server/node.mjs';
+import { runtime, privateDirectory, managedMailSettings } from '../server/hostinger-node.mjs';
+import { spacemailSender } from '../server/spacemail.mjs';
+import { createTransport } from 'nodemailer';
 import { drain, maintain } from '../server/delivery.mjs';
 import { indiaDate } from '../src/data/enquiries.js';
 import { validOrbitReply } from '../src/data/orbit.js';
@@ -18,7 +21,35 @@ const date=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
 const demo={name:'Demo Visitor',kind:'Demo',phone:'+91 90000 00000',business:'Studio % Test',
   industry:'Travel',email:'demo@example.invalid',date,time:'12:30',message:'Need a demo',team:'Nila, Ori',consent:true};
 const env={OWNER_PASSWORD:password};
+const mailbox='info@cyrunecreative.com';
+const smtpConfig={CYRUNE_EMAIL_ENABLED:'true',SPACEMAIL_PASSWORD:'offline fixture'};
+const accepted=()=>({accepted:[mailbox],rejected:[],response:'250 2.0.0 queued'});
+const mockedMail=sendMail=>({sendOwnerEmail:spacemailSender(smtpConfig,()=>({sendMail}))});
 const origin='http://localhost';
+test('Hostinger aliases share storage but accept writes only from the matching HTTPS origin', async t=>{
+  const aliases=['example.invalid','www.example.invalid'];
+  const config=runtime('preview.invalid','test-data',{},aliases);
+  assert.equal(config.OWNER_SETUP_PENDING,true);
+  assert.equal(config.OWNER_PASSWORD,undefined);
+  assert.equal(config.sendOwnerEmail,undefined);
+  assert.equal(privateDirectory('preview.invalid','/home/test'),privateDirectory('preview.invalid','/home/test/domains/preview.invalid'));
+  assert.throws(()=>runtime('preview.invalid','test-data',{},['example.invalid/other']));
+  for(const host of ['example.invalid.evil.invalid','untrusted.invalid','example.invalid:4000',undefined])
+    assert.equal(websiteOrigin(config,host),null);
+  assert.equal(websiteOrigin(config,'WWW.EXAMPLE.INVALID:443'),'https://www.example.invalid');
+  const {db,close}=openDatabase(':memory:');
+  t.after(close);
+  for(const host of ['preview.invalid', ...aliases]){
+    const expected='https://'+host;
+    const base=websiteOrigin(config,host);
+    assert.equal(base,expected);
+    for(const originHeader of [expected,'http://'+host,host===aliases[0]?'https://preview.invalid':'https://example.invalid']){
+      const req=new Request(base+'/api/orbit',{method:'POST',headers:{Origin:originHeader,'Content-Type':'application/json'},body:JSON.stringify({question:'What is CYRUNE?'})});
+      const res=await api(req,{db,env:config,ip:'test'});
+      assert.equal(res.status,originHeader===expected?200:403);
+    }
+  }
+});
 function setup(t){
   const {db,close}=openDatabase(':memory:');
   t.after(close);
@@ -136,31 +167,116 @@ test('callbacks, support, follow-ups and monthly totals',async t=>{
   await get('owner/requests?filter=invalid',400);
 });
 
+test('Hostinger requires owner access, a mailbox secret and explicit opt-in to send',async t=>{
+  const {call}=setup(t);
+  const host=vars=>runtime('example.invalid','test-data',vars);
+  for(const vars of [smtpConfig,{...env,SPACEMAIL_PASSWORD:'test'},{...env,CYRUNE_EMAIL_ENABLED:'true'},
+    {...env,...smtpConfig,CYRUNE_EMAIL_ENABLED:'false'}, {...env,...smtpConfig,SPACEMAIL_PASSWORD:' '}]){
+    const config=host(vars);
+    assert.equal(config.sendOwnerEmail,undefined);
+    assert.equal(config.SPACEMAIL_PASSWORD,undefined);
+  }
+  const config=host({...env,...smtpConfig});
+  assert.equal(typeof config.sendOwnerEmail,'function');
+  assert.equal(config.SPACEMAIL_PASSWORD,undefined);
+  assert.equal((await call('enquiries',null,{env:config,expect:200})).result.email,true);
+});
+
+test('Hostinger processes use the same saved sending flag even with stale environment variables',async t=>{
+  const {call}=setup(t);
+  const run=async (saved,processFlag,expected)=>{
+    const settings=managedMailSettings('/site/cyrune-private',file=>{
+      assert.equal(file.replaceAll('\\','/'),'/site/hbuilds/config/.env');
+      return saved+'\nOWNER_PASSWORD=unrelated\n';
+    });
+    assert.equal(settings.OWNER_PASSWORD,undefined);
+    const config=runtime('example.invalid','test-data',{...env,...smtpConfig,CYRUNE_EMAIL_ENABLED:processFlag},[],settings);
+    assert.equal(config.OWNER_PASSWORD,password);
+    assert.equal(config.SPACEMAIL_PASSWORD,undefined);
+    assert.equal((await call('enquiries',null,{env:config,expect:200})).result.email,expected);
+  };
+  await run('CYRUNE_EMAIL_ENABLED="true"\nSPACEMAIL_PASSWORD=fixture','false',true);
+  await run('CYRUNE_EMAIL_ENABLED=false\nSPACEMAIL_PASSWORD=fixture','true',false);
+  await run('CYRUNE_EMAIL_ENABLED=true','true',false);
+  t.mock.method(console,'warn',()=>{});
+  assert.deepEqual(managedMailSettings('/site/cyrune-private',()=>{throw Error('missing')}),{});
+});
+
+test('Spacemail uses TLS and composes the actual headers with an offline mail stream',async t=>{
+  const {db,call}=setup(t);
+  let raw;
+  const sendOwnerEmail=spacemailSender(smtpConfig,options=>{
+    assert.equal(options.secure,true);
+    assert.equal(options.tls.rejectUnauthorized,true);
+    assert.equal(options.host,'mail.spacemail.com');
+    assert.equal(options.port,465);
+    assert.equal(options.auth.user,mailbox);
+    assert.equal(options.auth.pass,smtpConfig.SPACEMAIL_PASSWORD);
+    assert.ok(options.disableUrlAccess && options.disableFileAccess);
+    const stream=createTransport({streamTransport:true,buffer:true});
+    return {sendMail:async message=>{
+      const built=await stream.sendMail(message);
+      assert.deepEqual(built.envelope,{from:mailbox,to:[mailbox]});
+      raw=built.message.toString();
+      return accepted();
+    }};
+  });
+  const tasks=[];
+  const receipt=await call('enquiries',{...demo,to:'elsewhere@example.invalid',message:'Hello\nBcc: nobody@example.invalid'},
+    {env:{...env,sendOwnerEmail},schedule:p=>tasks.push(p),expect:202});
+  assert.equal(receipt.result.notification,'queued');
+  await Promise.all(tasks);
+  assert.equal(db.first('SELECT state FROM jobs').state,'accepted');
+  const head=raw.split('\r\n\r\n')[0];
+  assert.match(head,/^From: CYRUNE Website <info@cyrunecreative\.com>/m);
+  assert.match(head,/^To: info@cyrunecreative\.com/m);
+  assert.match(head,/^Reply-To: demo@example\.invalid/m);
+  assert.doesNotMatch(head,/^Bcc:|elsewhere@/im);
+  assert.ok(!raw.includes(smtpConfig.SPACEMAIL_PASSWORD));
+});
+
 test('delivery succeeds only after acknowledgement, retries with the same ID and restricts recipients',async t=>{
   const {post,db}=setup(t);
   for(const kind of ['Demo','Enquiry','Callback'])await post({...demo,kind,to:'wrong@example.invalid'});
   const calls=[];
-  const send=async(url,init)=>{
-    calls.push({url,body:JSON.parse(init.body),key:init.headers['Idempotency-Key']});
-    return calls.length===1?new Response(null,{status:503}):Response.json({id:'test-id'});
-  };
-  await drain(db,{},send);
+  const mail=mockedMail(async message=>{
+    calls.push(message);
+    if(calls.length===1)throw Object.assign(Error('Temporary failure'),{responseCode:451});
+    return accepted();
+  });
+  await drain(db,{});
   assert.equal(calls.length,0);
-  const mail={RESEND_API_KEY:'offline-test'};
-  await Promise.all([drain(db,mail,send),drain(db,mail,send)]);
+  await Promise.all([drain(db,mail),drain(db,mail)]);
   assert.equal(calls.length,3);
   assert.equal(db.first("SELECT count(*) AS n FROM jobs WHERE state='pending'").n,1);
   db.write('UPDATE jobs SET due=0');
-  await drain(db,mail,send);
+  await drain(db,mail);
   assert.equal(calls.length,4);
-  assert.equal(calls[0].key,calls.at(-1).key);
-  for(const {url,body} of calls){
-    assert.equal(url,'https://api.resend.com/emails');
+  assert.equal(calls[0].messageId,calls.at(-1).messageId);
+  for(const body of calls){
+    assert.equal(body.from.address,mailbox);
     assert.deepEqual(body.to,['info@cyrunecreative.com']);
-    assert.equal(body.reply_to,demo.email);
+    assert.equal(body.replyTo.address,demo.email);
     assert.ok(body.text.includes(demo.business));
   }
   assert.equal(db.first("SELECT count(*) AS n FROM jobs WHERE state='accepted'").n,3);
+});
+
+test('uncertain SMTP deliveries, failed login and abandoned sends require review without leaking secrets',async t=>{
+  const {db,post}=setup(t);
+  for(const kind of ['Demo','Enquiry','Callback'])await post({...demo,kind});
+  db.write("UPDATE jobs SET state='sending',due=0 WHERE id=1");
+  let count=0;
+  const mail=mockedMail(async()=>{
+    if(++count===1)throw Object.assign(Error('sensitive SMTP response'),{code:'EAUTH'});
+    return {messageId:'generated-only',accepted:[mailbox]};
+  });
+  await maintain(db,mail);
+  db.write('UPDATE jobs SET due=0');
+  await maintain(db,mail);
+  assert.equal(count,2);
+  assert.equal(db.first("SELECT count(*) AS n FROM jobs WHERE state='failed' AND provider_id IS NULL").n,3);
+  assert.equal(db.first("SELECT count(*) AS n FROM jobs WHERE error LIKE '%sensitive%'").n,0);
 });
 
 test('automation events require opt-in at intake and omit private owner notes',async t=>{
@@ -243,11 +359,11 @@ test('expired leases and cancelled reminders cannot send obsolete notifications'
   db.write("UPDATE jobs SET due=0 WHERE event='received'");
   db.write("UPDATE jobs SET state='sending',due=1 WHERE event='reminder'");
   const sent=[];
-  await drain(db,{RESEND_API_KEY:'offline-test'},async(_,options)=>{
-    sent.push(JSON.parse(options.body).subject);
+  await drain(db,mockedMail(async message=>{
+    sent.push(message.subject);
     await change('cancelled',2);
-    return Response.json({id:'fixture'});
-  });
+    return accepted();
+  }));
   assert.equal(sent.length,1);
   assert.match(sent[0],/Demo request/);
   assert.equal(db.first("SELECT state FROM jobs WHERE event='reminder'").state,'cancelled');
@@ -260,12 +376,13 @@ test('provider errors back off, expose failed jobs and retry only the selected n
   const {db,post,login,get,call}=setup(t);
   await login();
   await post();
-  const config={...env,RESEND_API_KEY:'offline-test'};
+  const mock=t.mock.fn(async()=>accepted());
+  const config={...env,...mockedMail(mock)};
   const path='owner/requests/'+(await get('owner/requests')).items[0].id;
   for(const minutes of [1,5,15,60,180,360,0]){
     db.write('UPDATE jobs SET due=0');
     const start=Date.now();
-    await drain(db,config,async()=>Response.json({}));
+    await drain(db,mockedMail(async()=>{throw Object.assign(Error('Busy'),{responseCode:421})}));
     const job=db.first('SELECT state,due FROM jobs');
     assert.equal(job.state,minutes?'pending':'failed');
     assert.ok(job.due>=start+minutes*60000&&job.due<=Date.now()+minutes*60000);
@@ -277,7 +394,6 @@ test('provider errors back off, expose failed jobs and retry only the selected n
   await call(path+'/retry',{job},{expect:409});
   await post({...demo,kind:'Callback'});
   const tasks=[];
-  const mock=t.mock.method(globalThis,'fetch',async()=>Response.json({id:'mock'}));
   const retry=expect=>call(path+'/retry',{job},{env:config,expect,schedule:p=>tasks.push(p)});
   await retry(202);
   await Promise.all(tasks);
@@ -355,11 +471,11 @@ test('a confirmed demo sends only one simulated reminder at the 30-minute thresh
   await post();
   const path='owner/requests/'+(await get('owner/requests')).items[0].id;
   const sent=[];
-  const transport=async(url,options)=>{
-    sent.push(JSON.parse(options.body));
-    return Response.json({id:'mock'});
-  };
-  const run=()=>drain(db,{RESEND_API_KEY:'offline-test'},transport);
+  const transport=mockedMail(async message=>{
+    sent.push(message);
+    return accepted();
+  });
+  const run=()=>drain(db,transport);
   await run();
   await call(path,{version:1,status:'confirmed',note:''},{method:'PATCH',expect:200});
   const start=Date.parse(date+'T12:30:00+05:30');

@@ -1,6 +1,6 @@
 # CYRUNE website backend review
 
-**Status — local implementation reviewed, 15 offline tests passed.** Deployment, provider credentials, live delivery, public DNS and the production data store were outside this run. A previous preview or ZIP can contain older code.
+**Historical review.** This report covers the earlier backend. The managed Node app now uses [Spacemail](BACKEND.md#enable-owner-email). See the [Hostinger release instructions](hosting/hostinger/README.md#current-managed-node-deployment) for the current implementation. The original 15 offline tests passed. Deployment, provider credentials, live delivery, public DNS and the production data store were outside this run. A previous preview or ZIP can contain older code.
 
 ## Requirements and evidence
 

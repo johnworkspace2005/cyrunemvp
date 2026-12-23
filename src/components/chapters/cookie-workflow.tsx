@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, Check, ChevronDown, ClipboardList, Clock3, Pause, Play, RotateCcw, X } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { OrbitLogo } from '../ui/wordmark';
+import { OwnerPhone } from './owner-phone';
 import { ContinuousTabs, DockContent, DockPicker } from './main-dock';
 import { advance, draft, examples, nextAction, nextStep, pending, slots, start, status, type Case, type Step } from './cookie-demo';
 import '../../shared/laptop.js';
@@ -33,7 +34,7 @@ function conversation(s:Case){
   }
 }
 
-function Monitor({s}:{s:Case}){
+function Monitor({s,open}:{s:Case;open:()=>void}){
   const item=examples[s.id], agent=agents[s.agent];
   const [request,reply,detail]=conversation(s);
   const owner=s.agent===3&&s.resolved||s.agent===1&&s.manual||s.agent===2&&s.followByOwner;
@@ -55,18 +56,27 @@ function Monitor({s}:{s:Case}){
         </div>}
       </div>
     </cy-laptop>
+    <OwnerPhone s={s} open={open}/>
   </div>;
 }
 
-function OwnerView({s,onOpen}:{s:Case;onOpen:()=>void}){
+function OwnerView({s,open,onOpenChange}:{s:Case;open:boolean;onOpenChange:(value:boolean)=>void}){
   const item=examples[s.id];
   const needs=pending(s);
   const booked=s.confirmation&&!s.manual;
-  return <Dialog.Root onOpenChange={open=>{if(open)onOpen()}}>
+  const returnFocus=useRef<HTMLElement|null>(null);
+  return <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Trigger className="view-log"><ClipboardList size={17}/>Owner view <span>{s.log.length}</span></Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="case-shade"/>
-      <Dialog.Content className="case-file" data-lenis-prevent="">
+      <Dialog.Content className="case-file" data-lenis-prevent=""
+        onOpenAutoFocus={()=>{returnFocus.current=document.activeElement as HTMLElement}}
+        onCloseAutoFocus={event=>{
+          if(returnFocus.current?.classList.contains('owner-phone')){
+            event.preventDefault();
+            returnFocus.current.focus({preventScroll:true});
+          }
+        }}>
         <header><Dialog.Title>Owner view</Dialog.Title><Dialog.Close aria-label="Close owner view"><X/></Dialog.Close></header>
         <Dialog.Description>Read-only sample · {item.business} · Website enquiry</Dialog.Description>
         <div className="case-customer"><strong>{item.name}</strong><span>{status(s)}</span></div>
@@ -216,6 +226,11 @@ function Panel({s,act}:Interaction){
 
 export function Walkthrough(){
   const [runs,setRuns]=useState(()=>examples.map((_,i)=>start(i)));
+  const [showOwner,setShowOwner]=useState(false);
+  function ownerDialog(open:boolean){
+    if(open)play(false);
+    setShowOwner(open);
+  }
   const [index,setIndex]=useState(0);
   const [playing,play]=useState(false);
   const s=runs[index];
@@ -280,13 +295,13 @@ export function Walkthrough(){
     </div>
     <ContinuousTabs active={s.agent} choose={index=>act({type:'tab',index})}/>
     <div className="workbench">
-      <Monitor s={s}/>
+      <Monitor s={s} open={()=>ownerDialog(true)}/>
       <div className="approval">
         <div className="demo-step" onFocus={()=>play(false)} onPointerDown={()=>play(false)} key={index+'-'+s.agent+'-'+s.log.length} aria-live={playing?'off':'polite'}>
           <Panel s={s} act={act}/>
         </div>
         <div className="record-line">
-          <OwnerView s={s} onOpen={()=>play(false)}/>
+          <OwnerView s={s} open={showOwner} onOpenChange={ownerDialog}/>
           <span>Sample only. Nothing is sent.</span>
         </div>
       </div>

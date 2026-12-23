@@ -1,0 +1,11 @@
+# Preserve production line endings for runtime and deployment files.
+*.sh text eol=lf
+server/*.mjs text eol=lf
+hosting/hostinger/*.mjs text eol=lf
+*.sql text eol=lf
+server.js text eol=lf
+hostinger.json text eol=lf
+hosting/hostinger/node/*.json text eol=lf
+src/data/agents-data.js text eol=lf
+src/data/orbit.js text eol=lf
+public/favicon.svg text eol=lf

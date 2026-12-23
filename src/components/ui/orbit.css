@@ -89,7 +89,30 @@
  .company-intro h1{height:15svh}
  .company-intro p{font-size:13px}
  .skyline{left:45%}
- .telemetry{left:-45%;width:42vw}
+ .telemetry{left:-76%;transform:none;bottom:3%;width:39vw}
+ .journey-stage .enter-hint{display:none}
+}
+@media(max-width:610px) and (orientation:portrait){
+ .company-intro h1{width:83%}
+ .skyline .telemetry{left:12px;transform:none;width:calc(100% - 74px)}
+ .skyline .signal{font-size:10px;gap:5px;letter-spacing:.05em}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .company-intro{top:59px}
+ .company-intro h1{height:50px}
+ .skyline{top:190px;--lift:13cqh}
+ .skyline .bot,.skyline .flight-path{top:36%}
+ .skyline .hq{top:16%}
+ .skyline .telemetry{padding:8px 11px}
+ .skyline .summary{font-size:12px}
+}
+@media(max-height:370px) and (orientation:landscape){
+ .company-intro{top:57px}
+ .company-intro h1{height:12svh}
+ .company-intro p{font-size:12px}
+ .skyline .telemetry{padding:6px 12px}
+ .skyline .telemetry strong{font-size:18px}
+ .skyline .summary{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.company *{animation:none!important}}
 .agent-dialog .dialog-orbit{background:radial-gradient(circle at 30% 25%,var(--paper),var(--lime));opacity:.65}

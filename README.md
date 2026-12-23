@@ -4,7 +4,13 @@ React, TypeScript and Vite website for the five CYRUNE Cookies.
 
 ## Hostinger
 
-For a Git import of the already built site, choose the `hostinger` branch and publish its root. For a Vite build, choose `main`, Node 24, `npm run build:hostinger` and the `dist` output. Only the public files belong in the web root. See [Hostinger and Cloudflare setup](hosting/hostinger/README.md) for the booking API, owner dashboard and scheduled delivery.
+The live site uses a [managed Hostinger Node 24 app](hosting/hostinger/README.md#current-managed-node-deployment) with a private SQLite database. It serves the frontend, booking API, owner dashboard and [Spacemail notifications](BACKEND.md#enable-owner-email) together. Publishing the static `hostinger` branch or `dist` alone would disconnect the backend.
+
+Use `main` for the current site. After installing dependencies, run `npm run build:hostinger:node` to prepare a private Node release locally. This does not publish it. Hostinger keeps the database, environment variables and scheduled job separately.
+
+## Search and answer pages
+
+The Node server renders the [Cookie pages](https://cyrunecreative.com/cookies/nila), [questions and matching FAQ structured data](https://cyrunecreative.com/questions), sitemap, robots directives and [AI text index](https://cyrunecreative.com/llms.txt). Run `npm run test:seo` to check the public pages and indexing rules. The animated homepage includes the five themed Cookies and a 3D phone beside the laptop in [How it works](https://cyrunecreative.com/#how-it-works).
 
 ## Development
 

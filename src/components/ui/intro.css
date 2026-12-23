@@ -14,7 +14,7 @@
   }
 }
 @keyframes hero-arrive{from{transform:translateY(9svh) scale(1.035)}}
-.intro-film.playing { inset:clamp(8px,1.3vw,20px);border-radius:18px;background:var(--paper);contain:paint }
+.intro-film.playing { inset:clamp(8px,1.3vw,20px);border-radius:18px;background:#090a0b;contain:paint }
 .title-reveal {
   position:absolute; inset:0; display:grid; place-items:center;
   color:var(--ink); animation:title-flight 3.15s both;
@@ -30,12 +30,6 @@
 .intro-film.playing .intro-terminal{
   opacity:.42;
   mask-image:radial-gradient(ellipse at center,transparent 28%,#000 86%);
-}
-@media(max-aspect-ratio:5/4){
-  .intro-film.playing .intro-terminal{
-    filter:invert(1) hue-rotate(22deg);mix-blend-mode:multiply;opacity:.18;
-    mask-image:linear-gradient(#000,transparent calc(50% - 33vw),transparent calc(50% + 33vw),#000);
-  }
 }
 .signature {position:relative;width:min(81vw,88svh,870px);text-align:center}
 .intro-brand {display:flex;align-items:center;gap:2%}
@@ -75,15 +69,63 @@
 
 
 
-.intro-film video { width:100%;height:100%;object-fit:cover }
-@media (max-aspect-ratio: 5/4), (min-aspect-ratio: 21/9) {
-  .intro-film video { object-fit:contain }
+.crt-frame {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:clamp(100%,177.778svh,143%);aspect-ratio:16/9;
 }
-@media (max-aspect-ratio: 5/4) {
-  .intro-film video {
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    max-width:none;width:124%;height:auto;aspect-ratio:16/9;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)
+.crt-frame video,.crt-fallback,.crt-fallback img{display:block;width:100%;height:100%;max-width:none}
+.crt-frame video[data-started=false]{opacity:.62;animation:crt-wake 1.2s ease-in-out infinite alternate}
+@keyframes crt-wake{from{opacity:.22}to{opacity:.78}}
+.crt-fallback{position:relative;animation:crt-push 4.1s cubic-bezier(.48,0,.82,.36) both}
+.crt-fallback i{
+  position:absolute;background:#101112;border-radius:8%;
+  animation:crt-on .38s steps(3) both;
+}
+.crt-fallback i:nth-of-type(1){inset:50% 61.4% 25% 20.3%;rotate:-2deg;animation-delay:.25s}
+.crt-fallback i:nth-of-type(2){inset:18% 51.8% 57% 29.5%;animation-delay:.65s}
+.crt-fallback i:nth-of-type(3){inset:49% 40.5% 25% 40.7%;animation-delay:1.05s}
+.crt-fallback i:nth-of-type(4){inset:17% 30.3% 58% 51.2%;rotate:-2deg;animation-delay:1.45s}
+.crt-fallback i:nth-of-type(5){inset:48.5% 20% 27.5% 61.9%;animation-delay:1.85s}
+@keyframes crt-on{0%,56%{opacity:1}40%,100%{opacity:0}}
+@keyframes crt-push{
+  0%{transform:scale(.91)}
+  72%{transform:scale(1);opacity:1}
+  100%{transform:translateY(-37%) scale(3.8);opacity:0}
+}
+.film-mark,.film-signal{display:none}
+@media(max-aspect-ratio:5/4){
+  .intro-film.playing{
+    background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 4px),
+      radial-gradient(ellipse 80% 50% at center,#343638,#090a0b 95%);
   }
+  .crt-frame{mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+}
+@media(max-aspect-ratio: 4/5){
+  .film-mark,.film-signal{display:flex;position:absolute;left:50%;translate:-50% -50%;align-items:center}
+  .film-mark{top:16%;width:clamp(38px,10vw,60px);color:var(--paper)}
+  .film-mark svg{width:100%}
+  .film-mark circle{transform-origin:100px 100px;animation:orbit-dock 1.35s both}
+  .film-signal{top:84%;gap:8px}
+  .film-signal i{width:5px;height:5px;background:var(--lime);border-radius:50%;animation:pulse-signal 1.6s ease-in-out infinite}
+  .film-signal i:nth-child(2){animation-delay:.14s}
+  .film-signal i:nth-child(3){animation-delay:.28s}
+  .film-signal i:nth-child(4){animation-delay:.42s}
+  .film-signal i:nth-child(5){animation-delay:.56s}
+  @keyframes pulse-signal{0%,65%,100%{opacity:.2}30%{opacity:1;box-shadow:0 0 10px var(--lime)}}
 }
 
 .intro-film:not(.playing) .intro-terminal{filter:invert(1) hue-rotate(10deg);mix-blend-mode:multiply}
+/* Preserve the moving terminal on browsers that decline a WebGL context. */
+.intro-film:not(.playing) .intro-terminal:not([data-rendering])::before{
+  content:"";position:absolute;inset:-45px;background:
+    repeating-linear-gradient(#000 0 3px,transparent 3px 23px),
+    repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 23px),
+    repeating-linear-gradient(#0005 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(90deg,#0004 0 1px,transparent 1px 4px),
+    repeating-conic-gradient(from 15deg at 50% 45%,#a7ef9e 0 3%,#406440 4% 9%,#101710 11% 18%);
+  background-size:auto,auto,auto,auto,185px 240px;
+  opacity:.8;animation:terminal-sweep 3s steps(28) infinite;
+}
+@keyframes terminal-sweep{
+  to{background-position:0 23px,0 0,0 4px,0 0,23px 240px}
+}

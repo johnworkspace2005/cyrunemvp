@@ -1,4 +1,7 @@
 @import "tailwindcss";
+.site-loading{min-height:100vh;min-height:100svh;display:grid;place-content:center;text-align:center;gap:18px;background:#faf8f3;color:#08090b;font:600 clamp(32px,7vw,76px)/1 OrbitInter,Arial,sans-serif;letter-spacing:-.055em}
+.site-loading p,.site-loading button{font:500 16px/1.4 OrbitInter,Arial,sans-serif;letter-spacing:-.015em}
+.site-loading button{justify-self:center;background:#cdf22b;border-radius:10px;padding:13px 24px}
 @font-face{font-family:OrbitInter;src:url('/assets/orbit-font-0.woff2') format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:OrbitNews;src:url('/assets/orbit-font-1.woff2') format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:OrbitNews;src:url('/assets/orbit-font-2.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}

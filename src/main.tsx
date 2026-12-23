@@ -1,8 +1,26 @@
-import { StrictMode, lazy, Suspense } from 'react';
+import { Component, StrictMode, lazy, Suspense, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 const branded = location.pathname === '/cyrune';
 const extra=['/privacy','/terms','/owner'].includes(location.pathname);
 const Hero = extra ? lazy(()=>import('./components/office/office')) : branded ? lazy(() => import('@/components/ui/cyrune-hero')) : lazy(() => import('@/components/ui/demo'));
 if (branded) document.title = 'CYRUNE  -  Your business. In brilliant company.';
-createRoot(document.getElementById('root')!).render(<StrictMode><Suspense fallback={null}><Hero /></Suspense></StrictMode>);
+
+// A failed lazy import should leave a way back in, even on intermittent mobile data.
+class LoadBoundary extends Component<{children:ReactNode}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true}}
+  render(){
+    if(!this.state.failed)return this.props.children;
+    return <main className="site-loading" role="alert">
+      <h1>CYRUNE</h1>
+      <p>We couldn’t load this page.</p>
+      <button onClick={()=>location.reload()}>Try again</button>
+    </main>;
+  }
+}
+createRoot(document.getElementById('root')!).render(
+  <StrictMode><LoadBoundary>
+    <Suspense fallback={<div className="site-loading" role="status">CYRUNE</div>}><Hero /></Suspense>
+  </LoadBoundary></StrictMode>
+);

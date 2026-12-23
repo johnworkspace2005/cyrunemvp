@@ -835,9 +835,15 @@ export default function FaultyTerminal({
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
     resize();
+    // If WebGL is missing or lost, allow the host's CSS terminal to take over.
+    const lost=()=>{delete container.dataset.rendering};
+    if (!gl.isContextLost()) container.dataset.rendering='webgl';
+    canvas.addEventListener('webglcontextlost',lost);
     wakeRef.current = wake;
 
     return () => {
+      canvas.removeEventListener('webglcontextlost',lost);
+      lost();
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       resizeObserver.disconnect();

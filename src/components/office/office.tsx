@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, LogOut, RefreshCw, Search } from 'lucide-react';
 import { contactEmail, indiaDate, hours } from '@/data/enquiries';
 import { OrbitLogo } from '../ui/wordmark';
+import { requestSignal } from '@/lib/request-signal';
 import './office.css';
 
 type RequestInfo={id:string;kind:string;status:string;slot:string|null;created:number;version:number;note:string;mail:string;
@@ -74,7 +75,7 @@ function Owner(){
     setQuery('');setPage(0);setTab('Inbox');setFilter('all');
   }
   async function call(path:string,method='GET',body?:object,signal?:AbortSignal){
-    const res=await fetch(endpoint+path,{method,cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000),
+    const res=await fetch(endpoint+path,{method,cache:'no-store',signal:requestSignal(12000,signal),
       headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
     if(!res.headers.get('content-type')?.includes('application/json'))throw new Error('Owner service unavailable. Use the CYRUNE backend server.');
     const data=await res.json();

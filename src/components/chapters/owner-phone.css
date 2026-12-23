@@ -1,0 +1,76 @@
+/* Keep both devices inside the existing GSAP entrance. The laptop canvas
+   includes its own margins for the rotating lid. */
+.chapters .night.cookie-demo .machine{
+  width:109%;margin-inline:-6% -3%;max-width:none;min-width:0;
+  display:grid;grid-template-columns:76% 24%;align-items:end;
+}
+.cookie-demo .machine::before{
+  inset:86% 35% -3% 11%;
+  background:radial-gradient(ellipse,#26244870,transparent 70%);
+}
+.cookie-demo .machine cy-laptop{width:100%;min-width:0}
+.cookie-demo .owner-phone{
+  position:relative;display:block;width:100%;aspect-ratio:92/166;isolation:isolate;
+  padding:0;margin:0 0 2% -1%;border:none;border-radius:16%;background:none;
+  cursor:pointer;touch-action:pan-y pinch-zoom;user-select:none;
+}
+.owner-phone::before{
+  content:"";position:absolute;inset:90% -4% -3%;pointer-events:none;
+  background:radial-gradient(ellipse,#37356566,transparent 70%);
+}
+.phone-body,.phone-frame,.phone-body canvas{position:absolute;display:block;inset:0;width:100%;height:100%}
+.phone-body{transform:rotate(4deg);pointer-events:none}
+.phone-body canvas,.owner-phone[data-rendered] .phone-frame{visibility:hidden}
+.owner-phone[data-rendered] canvas{visibility:visible}
+.phone-screen{
+  --sky:#94dafe;--deep:#536ff8;
+  position:absolute;inset:6.0241% 13.587%;overflow:hidden;
+  display:block;border-radius:13.43% / 6.165%;text-align:center;
+  font-family:Instrument,Arial,sans-serif;letter-spacing:normal;color:#151d44;
+  background:radial-gradient(ellipse at 14% 23%,#ffffffdb,transparent 52%),
+    radial-gradient(ellipse at 100% 78%,var(--deep),transparent 60%),
+    linear-gradient(154deg,#f0f4ff,var(--sky) 48%,var(--deep) 83%,#bbcfff);
+}
+.phone-screen[data-cookie="Ori"]{--sky:#77efdf;--deep:#099093}
+.phone-screen[data-cookie="Milo"]{--sky:#ffd39a;--deep:#f57642}
+.phone-screen[data-cookie="Luma"]{--sky:#e9c0ff;--deep:#9b5ad8}
+.phone-screen[data-cookie="Tavi"]{--sky:#a2f1cd;--deep:#0d9c68}
+.phone-screen::before,.phone-screen::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:100px;background:#090c18;
+}
+.phone-screen::before{top:2.1%;width:30%;height:3.6%;background:radial-gradient(circle at 84% 50%,#304469 4%,transparent 7%),#090c18}
+.phone-screen::after{bottom:2%;width:35%;height:1.2%}
+/* Lay out the tiny display at double resolution before applying the model tilt. */
+.phone-content{
+  position:absolute;left:0;top:0;width:200%;height:200%;container-type:inline-size;
+  transform-origin:0 0;transform:scale(.5);
+}
+.phone-brand{
+  position:absolute;top:10%;width:100%;display:flex;justify-content:center;align-items:center;
+  gap:2.2cqi;font:700 11cqi/1 OrbitInter,Arial,sans-serif;letter-spacing:-.052em;
+}
+.phone-brand svg{width:14cqi;height:14cqi}
+.phone-agent{
+  position:absolute;width:148%;max-width:none;height:63%;left:-24%;top:5%;object-fit:contain;
+  filter:drop-shadow(0 4cqi 4cqi #30306e42);
+}
+.phone-notice{
+  position:absolute;inset:58% 6% 8%;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;gap:3cqi;background:#fffffff2;border-radius:13cqi;
+  box-shadow:0 3cqi 9cqi #1d1e532b;font-size:11.5cqi;font-weight:600;line-height:1;
+}
+.phone-notice>span:first-child{display:flex;align-items:center;gap:4cqi}
+.phone-notice i{width:6cqi;height:6cqi;background:var(--deep);border-radius:50%}
+.phone-notice strong{font-size:14.8cqi;line-height:1.01;letter-spacing:-.04em;font-weight:680;text-wrap:balance}
+.phone-notice>span:last-child{color:#4e5474}
+@media(max-width:960px){
+  .chapters .night.cookie-demo .machine{width:min(108%,620px,66svh);margin-inline:0;justify-self:center}
+}
+@media(prefers-reduced-motion:no-preference){
+  .phone-notice{animation:phone-notify .38s cubic-bezier(.2,.85,.32,1) both}
+  .phone-agent{animation:phone-wake .4s ease-out both}
+  .phone-body{transition:transform .3s ease}
+  .owner-phone:is(:hover,:focus-visible) .phone-body{transform:translateY(-3%) rotate(1deg)}
+}
+@keyframes phone-notify{from{opacity:0;transform:translateY(24%) scale(.94)}}
+@keyframes phone-wake{from{opacity:0;transform:translateY(4%) scale(.9)}}

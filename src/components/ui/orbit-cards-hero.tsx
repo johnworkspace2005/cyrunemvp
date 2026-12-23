@@ -51,14 +51,21 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
    const el=stage.current!;
    const buttons=Array.from(el.querySelectorAll<HTMLButtonElement>('.bot'));
    // Keep orbit positions independent of the pre-rendered 3D gesture loop.
+   const compact=matchMedia('(pointer: coarse), (max-width: 900px)').matches;
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const size=compact?128:256;
    const sheets=agents.map(agent=>{
      const image=new Image();
      image.decoding='async';
      image.fetchPriority='low';
-     image.src=agent.image.replace('.png','-motion.webp');
+     if(!reduced)image.src=agent.image.replace('.png',compact?'-motion-compact.webp':'-motion.webp');
      return image;
    });
-   const targets=buttons.map(b=>b.querySelector('canvas')!.getContext('2d')!);
+   const targets=buttons.map(b=>{
+     const canvas=b.querySelector('canvas')!;
+     canvas.width=canvas.height=size;
+     return canvas.getContext('2d');
+   });
    let ready=false;
    let frame=0,last=0,rendered=-1,current:number|null=null,disposed=false;
    function tick(now:number){
@@ -84,8 +91,9 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
      const pose=Math.floor(t*2.4*64/(2*Math.PI))%64;
      if(ready && rendered!==pose){
        targets.forEach((ctx,i)=>{
-         ctx.clearRect(0,0,256,256);
-         ctx.drawImage(sheets[i],(pose%8)*256,Math.floor(pose/8)*256,256,256,0,0,256,256);
+         if(!ctx)return;
+         ctx.clearRect(0,0,size,size);
+         ctx.drawImage(sheets[i],(pose%8)*size,Math.floor(pose/8)*size,size,size,0,0,size,size);
        });
        if(rendered<0)el.classList.add('models-ready');
      }
@@ -103,7 +111,7 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
        await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
      }
    }
-   decodeSheets().then(()=>{
+   if(!reduced&&targets.every(Boolean))decodeSheets().then(()=>{
      if(disposed)return;
      ready=true;
      rendered=-1;

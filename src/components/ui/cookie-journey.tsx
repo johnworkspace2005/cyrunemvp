@@ -149,7 +149,7 @@ export function CookieJourney({ready}:{ready:boolean}){
         <OrbitHero hiddenByIntro={!ready} inside={inside}/>
         <div className="enter-hint" aria-hidden="true">Scroll to enter <span>↓</span></div>
       </div>
-      <section className="cookie-interior" aria-label="Meet the Cookies" aria-hidden={!inside}>
+      <section className="cookie-interior" data-agent={agents[index].name.toLowerCase()} aria-label="Meet the Cookies" aria-hidden={!inside}>
         <div className="dial-depth"><div className="dial-room">
           <div className="gallery-count">The Cookies &nbsp; / &nbsp; {agents[index].symbol} — 05</div>
           <div className="orbital-dial" aria-hidden="true">

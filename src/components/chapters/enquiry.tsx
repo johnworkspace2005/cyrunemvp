@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowUpRight, X } from 'lucide-react';
+import { requestSignal } from '@/lib/request-signal';
 import { checkRequest, contactEmail, emailContent, emailDraft, hours, indiaDate, requests } from '@/data/enquiries';
 import './enquiry.css';
 
@@ -23,7 +24,7 @@ export function Enquiry({initial,team,industries,close}:Props){
   const sending=status==='sending';
   useEffect(()=>{
     const abort=new AbortController();
-    fetch(endpoint,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(3000)]),cache:'no-store'})
+    fetch(endpoint,{signal:requestSignal(3000,abort.signal),cache:'no-store'})
       .then(res=>res.ok && res.headers.get('content-type')?.includes('application/json') ? res.json() : null)
       .then(config=>setDelivery(config?.delivery==='inbox'?'inbox':'draft'))
       .catch(()=>{if(!abort.signal.aborted)setDelivery('draft')});
@@ -35,7 +36,7 @@ export function Enquiry({initial,team,industries,close}:Props){
     setTimes(null);
     if(delivery!=='inbox'||kind!=='Demo'||!date)return;
     const abort=new AbortController();
-    fetch('/api/availability?date='+encodeURIComponent(date),{cache:'no-store',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(5000)])})
+    fetch('/api/availability?date='+encodeURIComponent(date),{cache:'no-store',signal:requestSignal(5000,abort.signal)})
       .then(async res=>{
         if(!res.ok)throw new Error();
         const result=await res.json();
@@ -71,7 +72,7 @@ export function Enquiry({initial,team,industries,close}:Props){
     setStatus('sending');
     try{
       attempt.current ||= crypto.randomUUID();
-      const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(13000),
+      const res=await fetch(endpoint,{method:'POST',signal:requestSignal(13000),
         headers:{'Content-Type':'application/json','Idempotency-Key':attempt.current},body:JSON.stringify(data)});
       const payload=await res.json();
       if(res.status===202 && payload.state==='queued' && payload.request_id===attempt.current){

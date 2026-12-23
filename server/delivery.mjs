@@ -1,7 +1,20 @@
-import { contactEmail, emailContent } from '../src/data/enquiries.js';
+import { emailContent } from '../src/data/enquiries.js';
 
 const hour=3600000;
+export const mailReady=env=>typeof env.sendOwnerEmail==='function';
 export const workflowReady=env=>Boolean(env.N8N_WEBHOOK_URL?.startsWith('https://') && env.N8N_WEBHOOK_TOKEN);
+
+// Do not store raw SMTP errors, which can include credentials or customer data.
+// SMTP cannot deduplicate a retry if the final acknowledgement was lost.
+function failure(job,error){
+  if(job.channel==='workflow')return {reason:/^HTTP [0-9]{3}$/.test(error.message)?error.message:'No acknowledgement',retry:true};
+  if(error.code==='EAUTH')return {reason:'Check Spacemail login',retry:false};
+  if(Number.isInteger(error.responseCode)&&error.responseCode>=400&&error.responseCode<600)
+    return {reason:'Spacemail rejected message ('+error.responseCode+')',retry:error.responseCode<500};
+  if(error.command==='CONN'||['EDNS','ECONNECTION'].includes(error.code))
+    return {reason:'Could not connect to Spacemail',retry:true};
+  return {reason:'Delivery uncertain. Check Spacemail before retrying.',retry:false};
+}
 
 async function deliver(row,env,send) {
   const data=JSON.parse(row.details);
@@ -18,29 +31,23 @@ async function deliver(row,env,send) {
   }
   const mail=emailContent(data);
   if(row.event==='reminder')mail.subject='CYRUNE / Upcoming confirmed demo';
-  const res=await send('https://api.resend.com/emails',{...options,
-    headers:{...headers,Authorization:'Bearer '+env.RESEND_API_KEY},
-    body:JSON.stringify({from:'CYRUNE Website <website@cyrunecreative.com>',to:[contactEmail],
-      reply_to:data.email,subject:mail.subject+' / '+row.lead_id.slice(0,8),
-      text:mail.text+'\r\n\r\nRequest ID: '+row.lead_id})});
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  const {id}=await res.json();
-  if(!id)throw new Error('Invalid acknowledgement');
-  return id;
+  return env.sendOwnerEmail({requestId:row.lead_id,event:row.event,replyTo:data.email,
+    subject:mail.subject+' / '+row.lead_id.slice(0,8),
+    text:mail.text+'\r\n\r\nRequest ID: '+row.lead_id});
 }
 
 export async function drain(db,env,send=fetch,onlyJob=null) {
   const now=Date.now();
-  const jobs=await db.all(`SELECT j.id FROM jobs j
+  const jobs=await db.all(`SELECT j.id,j.state FROM jobs j
     WHERE j.state IN ('pending','sending') AND j.due<=?
     AND (? IS NULL OR j.id=?)
     AND ((j.channel='email' AND ?=1) OR (j.channel='workflow' AND ?=1))
-    ORDER BY j.due,j.id LIMIT 5`,now,onlyJob,onlyJob,env.RESEND_API_KEY?1:0,workflowReady(env)?1:0);
-  for(const {id} of jobs){
+    ORDER BY j.due,j.id LIMIT 5`,now,onlyJob,onlyJob,mailReady(env)?1:0,workflowReady(env)?1:0);
+  for(const {id,state} of jobs){
     const claim=crypto.randomUUID();
     const n=await db.write(`UPDATE jobs SET claim=?,state='sending',attempts=attempts+1,due=?,
-        started=COALESCE(started,?) WHERE id=? AND state IN ('pending','sending') AND due<=?`,
-        claim,Date.now()+60000,Date.now(),id,now);
+        started=COALESCE(started,?) WHERE id=? AND state=? AND due<=?`,
+        claim,Date.now()+90000,Date.now(),id,state,now);
     if(!n)continue;
     // A decision can change while an earlier job waits on a provider. Read the
     // current reservation and consent after claiming, including on lease recovery.
@@ -52,7 +59,11 @@ export async function drain(db,env,send=fetch,onlyJob=null) {
       await db.write("UPDATE jobs SET state='cancelled' WHERE claim=?",claim);
       continue;
     }
-    // Avoid automatic replays outside the provider's deduplication period.
+    if(state==='sending' && job.channel==='email'){
+      await db.write("UPDATE jobs SET state='failed',error='Delivery uncertain. Check Spacemail before retrying.' WHERE claim=?",claim);
+      continue;
+    }
+    // Retain the existing time limit for unattended retries.
     if(job.started && now-job.started>=23*hour){
       await db.write("UPDATE jobs SET state='failed',error='Check provider before retrying' WHERE claim=?",claim);
       continue;
@@ -61,8 +72,8 @@ export async function drain(db,env,send=fetch,onlyJob=null) {
       const provider=await deliver(job,env,send);
       await db.write("UPDATE jobs SET state='accepted',provider_id=?,error=NULL WHERE claim=?",provider,claim);
     }catch(e){
-      const reason=/^HTTP [0-9]{3}$/.test(e.message)?e.message:'No acknowledgement';
-      const delay=[1,5,15,60,180,360][job.attempts-1];
+      const {reason,retry}=failure(job,e);
+      const delay=retry&&[1,5,15,60,180,360][job.attempts-1];
       await db.write(`UPDATE jobs SET state=CASE WHEN EXISTS(SELECT 1 FROM leads WHERE id=jobs.lead_id
           AND (json_extract(details,'$.withdrawnAt') IS NOT NULL OR (jobs.event='reminder' AND status<>'confirmed')))
           THEN 'cancelled' ELSE ? END,error=?,due=? WHERE claim=?`,

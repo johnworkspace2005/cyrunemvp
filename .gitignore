@@ -14,6 +14,9 @@ public/assets/orbit-*.webp
 !public/assets/boot-small.mp4
 .taste-skill/
 .cyrune/
+.cyrune-private/
+.hostinger/
+*.pre-seo
 .dev.vars*
 .wrangler/
 *.sqlite*

@@ -10,13 +10,8 @@ if (!process.permission || ['net','child','worker','fs.write'].some(scope => pro
   throw Error('Run with restrictive Node permissions. No network or file writes allowed.');
 }
 const read = path => readFileSync(path,'utf8');
-const sends = [];
-globalThis.fetch = async (url, options) => {
-  assert.equal(url, 'https://api.resend.com/emails');
-  sends.push(JSON.parse(options.body));
-  return Response.json({id:'mock-ack'});
-};
-console.log('Offline check. Network, children, workers and writes denied. Mock email and in-memory SQLite only.');
+globalThis.fetch = async () => { throw Error('Unexpected network access'); };
+console.log('Offline check. Network, children, workers and writes denied. In-memory SQLite only.');
 const worker = (await import(pathToFileURL(resolve('api/server/hostinger-worker.mjs')))).default;
 
 test('public files, entry assets, fallback and Hostinger rewrite patterns', () => {
@@ -31,7 +26,7 @@ test('public files, entry assets, fallback and Hostinger rewrite patterns', () =
   for (const text of ['use an email draft','/api/enquiries','/api/owner','/api/availability','/api/orbit']) {
     assert.ok(code.includes(text), text);
   }
-  assert.doesNotMatch(code, /RESEND_API_KEY|OWNER_PASSWORD|N8N_WEBHOOK_TOKEN/);
+  assert.doesNotMatch(code, /SPACEMAIL_PASSWORD|OWNER_PASSWORD|N8N_WEBHOOK_TOKEN/);
   const rules = read('public/.htaccess');
   const pattern = new RegExp(rules.match(/^RewriteRule (\S+) index\.html /m)[1]);
   for (const page of ['book-demo','privacy','terms','about','owner','contact','tavi']) assert.ok(pattern.test(page));
@@ -66,7 +61,7 @@ test('API refuses other hosts, non-API paths, HTTP and incomplete setup', async 
   }
 });
 
-test('booking, slot, private owner inbox and scheduled delivery in the extracted Worker', async t => {
+test('booking, slot, private owner inbox and queued mail in the extracted Worker', async t => {
   const sqlite = new DatabaseSync(':memory:');
   t.after(()=>sqlite.close());
   for(const name of ['0001','0002']) sqlite.exec(read('api/server/migrations/'+name+'.sql'));
@@ -107,13 +102,8 @@ test('booking, slot, private owner inbox and scheduled delivery in the extracted
   assert.equal(inbox.recipient,'info@cyrunecreative.com');
   assert.equal((await call('owner/logout',{},auth)).status,200);
   assert.equal((await call('owner/requests',null,auth)).status,401);
-  assert.equal(sends.length,0);
-  for(let i=0;i<2;i++){
-    worker.scheduled(null,{...env,RESEND_API_KEY:'mock-only'},ctx);
-    await Promise.all(queue.splice(0));
-  }
-  assert.equal(sends.length,1);
-  assert.deepEqual(sends[0].to,['info@cyrunecreative.com']);
-  assert.equal(sends[0].reply_to,body.email);
-  assert.equal(sends[0].from,'CYRUNE Website <website@cyrunecreative.com>');
+  assert.equal(inbox.mailConfigured,false);
+  worker.scheduled(null,env,ctx);
+  await Promise.all(queue.splice(0));
+  assert.equal(sqlite.prepare("SELECT state FROM jobs WHERE channel='email'").get().state,'pending');
 });

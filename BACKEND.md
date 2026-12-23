@@ -38,15 +38,15 @@ After verifying a withdrawal request, use **Withdraw contact permission** on the
 
 ## Enable owner email
 
-The only destination for automatic website email is **info@cyrunecreative.com**. The sender is **website@cyrunecreative.com** and Reply-To uses the visitor's validated address. No visitor can change the recipient.
+The Hostinger Node app uses **info@cyrunecreative.com** as both the authenticated Spacemail sender and sole recipient. Reply-To uses the visitor's validated address. The site sends owner alerts only.
 
-1. Verify the sender domain `cyrunecreative.com` in [Resend](https://resend.com/docs/api-reference/emails/send-email). Create a sending key restricted to this domain.
-2. Store `RESEND_API_KEY` in a hosting secret or a local ignored `.env` file based on `.env.example`. Use server-only variables. Never include secrets in `VITE_` variables, chat or the archive.
-3. Review pending requests first. Enabling sending processes the existing queue on startup and every minute. Keep staging data and real leads separate.
-4. Restart the server. Check `/api/enquiries` for `"email":true`. This indicates key presence only. With permission, submit one test request, verify its reference in the owner inbox, confirm actual receipt at the destination and check Reply-To.
+1. Check [Spacemail SMTP settings](https://www.spaceship.com/knowledgebase/how-to-set-up-contact-form-with-spacemail/). The server uses mail.spacemail.com on port 465 with TLS. Keep Spacemail MX, SPF and the mailbox provider's domain-specific DKIM record in Cloudflare.
+2. Keep the owner password. Set `CYRUNE_EMAIL_ENABLED=false` and enter the Spacemail mailbox password privately as `SPACEMAIL_PASSWORD` in the Node app's environment. Keep it out of chat, Git, deployment archives, frontend variables and logs. Update the secret if the mailbox password changes.
+3. Review queued requests. With approval, verify SMTP sign-in without a message, then run a single approved delivery check. Only enable automatic delivery after reviewing any backlog. Setting `CYRUNE_EMAIL_ENABLED=true` starts processing eligible queued mail on startup and during scheduled maintenance.
+4. Apply changes and restart the app. Check `/api/enquiries` for `"email":true`. This shows configuration only. Confirm receipt and Reply-To in Spacemail. Set the switch back to `false` to pause delivery while continuing to save requests.
 5. A confirmed booking made more than 30 minutes ahead also schedules an owner reminder 30 minutes before the demo. Cancelling or closing before it runs cancels the pending reminder. The team contacts clients separately.
 
-A pending notification stays in the database even when no key is set. Accepted means the provider returned a message ID. Check the provider for eventual delivery or bounces. Failures retry after 1, 5, 15, 60, 180 and 360 minutes. The job uses the same [idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) on retries. Use the failed notifications filter to find affected records. An eligible failed job can be retried individually when the relevant provider is configured. After 23 hours from the first attempt, check provider history and resolve manually to avoid duplicates.
+Pending notifications remain in SQLite while sending is off. Accepted means Spacemail acknowledged the message for the intended address. Check the inbox and spam folder for delivery. Temporary connection and SMTP 4xx errors retry after 1, 5, 15, 60, 180 and 360 minutes. SMTP cannot guarantee exactly-once delivery. Each event uses a stable Message-ID. An uncertain outcome, expired send lease, rejected login or permanent refusal requires review. Check Spacemail before manually retrying an eligible failed job in the dashboard. Resolve jobs older than 23 hours from their first attempt manually.
 
 ### Release checks
 
@@ -69,12 +69,15 @@ Use a fresh private data directory. Run one persistent Node process with the web
 | DATA_DIR | Private persistent disk location outside the app and public assets |
 | HOST and PORT | Loopback and 4174 by default. For a container, set HOST to 0.0.0.0 behind an HTTPS proxy |
 | TRUST_PROXY | Set to 1 only when the server exclusively accepts traffic from a trusted proxy that overwrites X-Real-IP |
-| RESEND_API_KEY | Owner notification provider key |
+| SPACEMAIL_PASSWORD | Private mailbox password, server only |
+| CYRUNE_EMAIL_ENABLED | Set to `true` only after approving delivery of the queue |
 | N8N_WEBHOOK_URL and N8N_WEBHOOK_TOKEN | Optional private automation endpoint and bearer credential |
 
 Serve `npm start` behind HTTPS. Keep the API and site on the same origin. Forward the original Origin header and configure request limits on the proxy. Do not cache API or owner responses. Monitor `GET /api/health` and watch the inbox for notification errors. Review the website's privacy and terms copy and set a data retention policy before collecting real client data.
 
 ### Cloudflare Workers and D1
+
+This alternative deployment is inbox-only. The SMTP adapter runs in the Node app. Do not install the mailbox password on a Worker.
 
 The optional Worker uses the same routes and a [D1 database](https://developers.cloudflare.com/d1/worker-api/prepared-statements/). Start from `wrangler.example.jsonc`. Create a new database with an authorised Cloudflare account, copy the template to `wrangler.jsonc`, fill in the database ID returned by the first command, then apply migrations and set secrets.
 
@@ -82,7 +85,6 @@ The optional Worker uses the same routes and a [D1 database](https://developers.
 npx wrangler d1 create cyrune
 npx wrangler d1 migrations apply cyrune --remote
 npx wrangler secret put OWNER_PASSWORD
-npx wrangler secret put RESEND_API_KEY
 npx wrangler deploy
 ```
 

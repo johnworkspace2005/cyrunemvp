@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 
 import Avatar from './components-primitives-avatar';
+import { requestSignal } from '@/lib/request-signal';
 import { orbitReply, orbitLinks, validOrbitReply } from '@/data/orbit';
 import PromptBar from './PromptBar';
 import './visitor-chat.css';
@@ -159,7 +160,7 @@ export function VisitorChat({inside}:{inside:boolean}) {
           let answer={...orbitReply(question),action:'contact'};
           try{
             const res=await fetch('/api/orbit',{method:'POST',headers:{'Content-Type':'application/json'},
-              body:JSON.stringify({question}),signal:AbortSignal.any([current.signal,AbortSignal.timeout(4500)])});
+              body:JSON.stringify({question}),signal:requestSignal(4500,current.signal)});
             const result=res.ok?await res.json():null;
             if(validOrbitReply(result))answer={text:result.text,action:result.action};
           }catch{ /* The site's local answers work offline too. */ }

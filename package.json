@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
+    "build:hostinger:node": "npm run build && node hosting/hostinger/prepare-node.mjs",
+    "test:seo": "node --permission --allow-fs-read=./server/seo.mjs --allow-fs-read=./scripts/seo.test.mjs scripts/seo.test.mjs",
     "build:hostinger": "npm run build && node -e \"require('node:fs').copyFileSync('hosting/hostinger/.htaccess','dist/.htaccess')\"",
     "preview": "vite preview --host 127.0.0.1",
     "test:browser": "node scripts/check-hero.cjs",
     "start": "node --env-file-if-exists=.env server/node.mjs",
     "test:backend": "node --test scripts/backend.test.mjs",
-    "test:backend:offline": "node --permission --allow-fs-read=./package.json --allow-fs-read=./server --allow-fs-read=./src/data --allow-fs-read=./scripts/backend.test.mjs --allow-fs-read=./scripts/offline-backend.mjs scripts/offline-backend.mjs",
+    "test:backend:offline": "node --permission --allow-fs-read=./package.json --allow-fs-read=./node_modules/nodemailer --allow-fs-read=./server --allow-fs-read=./src/data --allow-fs-read=./scripts/backend.test.mjs --allow-fs-read=./scripts/offline-backend.mjs scripts/offline-backend.mjs",
     "test:integration": "node scripts/check-backend.cjs",
     "backup": "node --env-file-if-exists=.env server/backup.mjs",
     "test": "npm run test:backend && npm run build && npm run test:integration"
@@ -26,6 +28,7 @@
     "lenis": "^1.3.31",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
+    "nodemailer": "11.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",

@@ -1,3 +1,4 @@
+import { seoResponse } from './seo.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
@@ -8,6 +9,7 @@ import { Readable } from 'node:stream';
 import { api } from './api.mjs';
 import { localStorageAdapter } from './storage.mjs';
 import { maintain } from './delivery.mjs';
+import { spacemailSender } from './spacemail.mjs';
 
 export function openDatabase(file) {
   const sqlite=new DatabaseSync(file);
@@ -17,14 +19,29 @@ export function openDatabase(file) {
   return {db:localStorageAdapter(sqlite),close:()=>sqlite.close()};
 }
 
+// Choose only among deployment-configured names. The API still checks the
+// browser Origin against the specific hostname receiving each write.
+export function websiteOrigin(env,host){
+  if(!env.PUBLIC_ORIGIN) return /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)?'http://'+host:null;
+  const primary=new URL(env.PUBLIC_ORIGIN);
+  if(!Array.isArray(env.SITE_ALIASES)||!env.SITE_ALIASES.length) return primary.origin;
+  const name=String(host??'').toLowerCase().replace(/:443$/,'');
+  if(name===primary.host)return primary.origin;
+  return env.SITE_ALIASES.includes(name)?'https://'+name:null;
+}
+
 export function openBackend(config=process.env){
   const env={...config};
+  env.sendOwnerEmail ??= spacemailSender(config);
+  delete env.SPACEMAIL_PASSWORD;
   const local=!env.PUBLIC_ORIGIN;
-  if(!local && (env.OWNER_PASSWORD?.length<16 || !env.OWNER_PASSWORD || !/^https:\/\//.test(env.PUBLIC_ORIGIN)))
+  const locked=!local && env.OWNER_SETUP_PENDING===true && !env.OWNER_PASSWORD;
+  if(!local && (!/^https:\/\//.test(env.PUBLIC_ORIGIN) ||
+      (!locked && (!env.OWNER_PASSWORD || env.OWNER_PASSWORD.length<16))))
     throw new Error('Set an HTTPS PUBLIC_ORIGIN and an OWNER_PASSWORD of at least 16 characters.');
   const directory=resolve(env.DATA_DIR||'../.cyrune-private');
   mkdirSync(directory,{recursive:true,mode:0o700});
-  if(!env.OWNER_PASSWORD){
+  if(local && !env.OWNER_PASSWORD){
     const file=resolve(directory,'owner-password.txt');
     try{writeFileSync(file,randomBytes(24).toString('base64url'),{flag:'wx',mode:0o600})}
     catch(e){if(e.code!=='EEXIST')throw e}
@@ -39,9 +56,8 @@ export function openBackend(config=process.env){
 
   async function handle(req,res){
     try{
-      const host=req.headers.host;
-      if(local && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)){res.writeHead(403).end();return}
-      const origin=local?'http://'+host:new URL(env.PUBLIC_ORIGIN).origin;
+      const origin=websiteOrigin(env,req.headers.host);
+      if(!origin){res.writeHead(403).end();return}
       const method=req.method;
       const options={method,headers:req.headers};
       if(method!=='GET' && method!=='HEAD'){
@@ -49,6 +65,11 @@ export function openBackend(config=process.env){
         options.body=Readable.toWeb(req);options.duplex='half';
       }
       const request=new Request(origin+req.url,options);
+      if(locked && new URL(request.url).pathname==='/api/enquiries'){
+        res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+        res.end(JSON.stringify({error:'The owner inbox is awaiting setup.'}));
+        return;
+      }
       const ip=env.TRUST_PROXY==='1' && req.headers['x-real-ip'] || req.socket.remoteAddress;
       const response=await api(request,{db,env,ip,schedule});
       res.writeHead(response.status,Object.fromEntries(response.headers));
@@ -75,11 +96,14 @@ export function website(env=process.env){
     res.setHeader('X-Frame-Options','DENY');
     if(req.url.startsWith('/api/'))return void backend.handle(req,res);
     if(!['HEAD','GET'].includes(req.method)){res.writeHead(405).end();return}
+    const seo=seoResponse(req,()=>readFileSync(resolve(base,'index.html'),'utf8'));
+    if(seo){res.writeHead(seo.status,seo.headers);res.end(req.method==='HEAD'?undefined:seo.body);return}
+
     try{
       const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
       const route=routes.has(path);
       const file=resolve(base,route?'index.html':'.'+path);
-      const mime=types[extname(file)];
+      const mime=path==='/assets/InstrumentSans-OFL.txt'?'text/plain; charset=utf-8':types[extname(file)];
       if(!file.startsWith(base+sep)||!mime||(!route&&path!=='/favicon.svg'&&!path.startsWith('/assets/')))throw new Error();
       const {size}=statSync(file);
       const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);

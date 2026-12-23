@@ -5,8 +5,10 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     !!e.target.closest('[data-lenis-prevent],.chat-dock,[role="dialog"],input,textarea,select');
   function destination(direction:number,swiping=false){
     const distance=position();
-    if(distance<.94 || distance>last+.01 || document.body.hasAttribute('data-scroll-locked'))return;
+    if(distance>last+.01 || document.body.hasAttribute('data-scroll-locked'))return;
     const anchors=stops();
+    // A single phone swipe from the tower must stop at Nila, even on a fast fling.
+    if(distance<.94)return swiping && direction>0 && distance>=0 ? anchors[0] : undefined;
     const index=Math.max(0, Math.min(anchors.length-1, Math.round(distance-1.5)));
     const target=anchors[index+direction];
     if(target!==undefined || !swiping)return target;
@@ -76,7 +78,7 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
   }
   function sync(){
     const at=position();
-    const active=at>=.88 && at<=last+.01;
+    const active=(at>=.88 || (at>=0 && navigator.maxTouchPoints>0)) && at<=last+.01;
     if(active===listening)return;
     if(!active){detach();return}
     window.addEventListener('wheel',wheel,{passive:false});

@@ -34,7 +34,7 @@ const {chromium,expect}=require('@playwright/test');
  expect(copy.y+copy.height).toBeLessThan(height*.92);
  const name=['Nila','Ori','Milo','Luma','Tavi'][Math.floor(t)-1];
  await expect(p.locator('.cookie-story h2')).toHaveText(name);
- await expect(p.locator('cy-tunnel-gallery .picture:not([hidden]) img')).toHaveAttribute('src',url+'/assets/'+name.toLowerCase()+'.png');
+ await expect(p.locator('cy-tunnel-gallery .picture:not([hidden]) img')).toHaveAttribute('src',url+'/assets/cookies-gloss/'+name.toLowerCase()+'.png');
  }
  await p.screenshot({path:'review/tunnel-'+width+'-'+t+'.png'});
  }

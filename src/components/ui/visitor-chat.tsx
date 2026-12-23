@@ -143,7 +143,7 @@ export function VisitorChat({inside}:{inside:boolean}) {
       <Dialog.Overlay className="ask-shade"/>
       <Dialog.Content ref={setPanel} className="ask-panel" onOpenAutoFocus={e=>{e.preventDefault();input.current?.focus({preventScroll:true})}}>
         <Dialog.Title className="sr-only">Ask CYRUNE</Dialog.Title>
-        <Dialog.Description className="sr-only">Press Enter to ask about CYRUNE. Press Escape to close.</Dialog.Description>
+        <Dialog.Description className="sr-only">Use Send or press Enter to ask about CYRUNE. Press Escape to close.</Dialog.Description>
         <Dialog.Close className="sr-only focus:not-sr-only">Close chat</Dialog.Close>
         <div role="status" aria-live="polite">
           {reply.text && <p className="ask-reply" key={reply.id}>{reply.text}

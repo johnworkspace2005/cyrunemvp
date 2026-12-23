@@ -1,5 +1,6 @@
 // Text-only adaptation of the supplied React Bits PromptBar.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Send } from 'lucide-react';
 import './PromptBar.css';
 
 const VERTEX = `#version 300 es
@@ -146,7 +147,7 @@ export default function PromptBar({ inputRef, value, onChange, onSend, sparkBoos
   }, [reduce, sparkBoost]);
 
   return (
-    <form className="prompt-bar__field" onClick={() => inputRef.current?.focus()}
+    <form className="prompt-bar__field"
       onSubmit={event => {
         event.preventDefault();
         if (value.trim()) onSend(value.trim());
@@ -166,6 +167,9 @@ export default function PromptBar({ inputRef, value, onChange, onSend, sparkBoos
           }
         }}
       />
+      <button type="submit" className="prompt-bar__send" aria-label="Send message" disabled={!value.trim()}>
+        <Send size={19} aria-hidden="true" />
+      </button>
     </form>
   );
 }

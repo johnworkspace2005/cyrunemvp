@@ -323,10 +323,12 @@
       this.scene = root.querySelector('.scene');
       this.display = root.querySelector('.display');
       this.layers = [...root.querySelectorAll('canvas')].map(c => c.getContext('2d'));
-      this.resize = new ResizeObserver(() => this.render());
+      this.resize = new ResizeObserver(() => this.queueRender());
       this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+      this.touch = matchMedia('(hover: none) and (pointer: coarse)');
       this.x = this.y = this.tx = this.ty = 0;
       this.frame = 0;
+      this.renderFrame = 0;
       this.scene.addEventListener('pointermove', e => {
         if (this.hasAttribute('static') || this.motion.matches || e.pointerType === 'touch' && !e.buttons) return;
         const r = this.scene.getBoundingClientRect();
@@ -355,20 +357,38 @@
       this.resize.disconnect();
       this.motion.removeEventListener('change', this.reset);
       cancelAnimationFrame(this.frame);
+      cancelAnimationFrame(this.renderFrame);
       this.frame = 0;
+      this.renderFrame = 0;
     }
-    attributeChangedCallback() { if (this.isConnected) this.reset(); }
+    attributeChangedCallback(name) {
+      if (!this.isConnected) return;
+      if (name === 'label' || name.startsWith('screen-')) this.updateLabel();
+      else this.reset();
+    }
+
+    updateLabel() {
+      const lines = [this.getAttribute('screen-title'), this.getAttribute('screen-subtitle')].filter(Boolean);
+      this.display.querySelector('strong').textContent = lines.join('\n');
+      this.scene.setAttribute('aria-label', this.getAttribute('label') || ['3D laptop', ...lines].join(' · '));
+    }
 
     reset = () => {
       const fixed = this.hasAttribute('static');
       this.scene.tabIndex = fixed ? -1 : 0;
-      const lines = [this.getAttribute('screen-title'), this.getAttribute('screen-subtitle')].filter(Boolean);
-      this.display.querySelector('strong').textContent = lines.join('\n');
-      this.scene.setAttribute('aria-label', this.getAttribute('label') || ['3D laptop', ...lines].join(' · '));
+      this.updateLabel();
       this.scene.setAttribute('aria-description', fixed ? '' : 'Use arrow keys to rotate and Home to reset.');
       this.x = this.y = this.tx = this.ty = 0;
-      this.render();
+      this.queueRender();
     };
+
+    queueRender() {
+      if (this.frame || this.renderFrame) return;
+      this.renderFrame = requestAnimationFrame(() => {
+        this.renderFrame = 0;
+        if (!this.frame) this.render();
+      });
+    }
 
     aim(x, y) {
       this.tx = clamp(x, -1, 1);
@@ -405,7 +425,7 @@
       const pitch = this.number('pitch', stage ? -5 : 13, -10, 30) + this.y * (stage ? 4 : 9);
       const opening = this.number('opening', stage ? 97 : 103, 90, 122);
       const view = camera(width, height, yaw, pitch, opening, stage);
-      const ratio = Math.min(Math.max(1.5, window.devicePixelRatio), 2.5, 3200/Math.max(width,height));
+      const ratio = Math.min(Math.max(1.5, window.devicePixelRatio), this.touch.matches ? 1.5 : 2.5, 3200/Math.max(width,height));
       for (const ctx of this.layers) {
         const w = Math.round(width*ratio), h = Math.round(height*ratio);
         if (ctx.canvas.width !== w || ctx.canvas.height !== h) {

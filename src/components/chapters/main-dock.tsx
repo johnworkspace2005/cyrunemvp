@@ -60,7 +60,7 @@ function useVisibleSection(){
     const home=document.getElementById('home')!;
     const stage=home.querySelector<HTMLElement>('.journey-stage')!;
     const chapters=links.slice(2).map(([id])=>({id,el:document.getElementById(id)!}));
-    let frame=0, dialStart=0, contactStart=0;
+    let frame=0, dialStart=0, contactStart=0, previous:Section='home';
     let positions:{id:Section;top:number}[]=[];
     function update(){
       frame=0;
@@ -70,7 +70,8 @@ function useVisibleSection(){
         if(top>y+innerHeight*.42)break;
         visible=id;
       }
-      setSection(y>=contactStart?'contact':visible);
+      const next=y>=contactStart?'contact':visible;
+      if(next!==previous){previous=next;setSection(next)}
     }
     function queue(){if(!frame)frame=requestAnimationFrame(update)}
     function measure(){

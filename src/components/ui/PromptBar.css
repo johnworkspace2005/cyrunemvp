@@ -2,7 +2,10 @@
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  padding:18px 20px 26px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 12px 11px 18px;
   background:#fcfbff;
   color:#32205e;
   border-radius:22px;
@@ -12,7 +15,8 @@
 .prompt-bar__field:focus-within { outline:1px solid #b697ff80 }
 .prompt-bar__input {
   display:block;
-  width:100%;
+  flex:1;
+  min-width:0;
   padding:0;
   border:0;
   background:transparent;
@@ -25,6 +29,24 @@
   overflow-wrap:anywhere;
 }
 .prompt-bar__input::placeholder { color:#514471 }
+.prompt-bar__send {
+  flex:0 0 44px;
+  align-self:flex-end;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:#5334a0;
+  color:#fff;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.prompt-bar__send:disabled{background:#e4d9fb;color:#624b8b;cursor:default}
+.prompt-bar__send:focus-visible{outline:2px solid #392175;outline-offset:2px}
+@media(hover:hover){
+  .prompt-bar__send:not(:disabled):hover{background:#3b227b}
+}
 .prompt-bar__light {
   position:absolute;
   z-index:-1;

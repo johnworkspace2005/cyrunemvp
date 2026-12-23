@@ -12,11 +12,12 @@ import './cookie-workflow.css';
 type Interaction={s:Case; act:(step:Step)=>void};
 const unknown='Can you offer me a special discount?';
 
-function Ribbons(){
-  return <svg className="ribbons" viewBox="0 0 1500 900" preserveAspectRatio="none" fill="none" aria-hidden="true">
-    {Array.from({length:39},(_,i)=><path key={i} d={`M-20 ${760-i*7} C 470 ${75+i*20}, 760 ${1250-i*14}, 1530 ${160+i*7}`} stroke="white" strokeWidth={.6+i*.036}/>)}
-  </svg>
-}
+const ribbonLines=Array.from({length:39},(_,i)=>
+  `<path d="M-20 ${760-i*7} C 470 ${75+i*20}, 760 ${1250-i*14}, 1530 ${160+i*7}" stroke-width="${.6+i*.036}"/>`
+).join('');
+const ribbonImage='data:image/svg+xml,'+encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" preserveAspectRatio="none" fill="none" stroke="white">${ribbonLines}</svg>`
+);
 
 function conversation(s:Case){
   const item=examples[s.id];
@@ -281,7 +282,7 @@ export function Walkthrough(){
         {playing?<Pause/>:done?<RotateCcw/>:<Play/>}<span className="dock-wide">{playing?'Pause':done?'Replay':'Play'}</span>
       </button>
     </DockContent>
-    <Ribbons/>
+    <img className="ribbons" src={ribbonImage} alt="" aria-hidden="true" decoding="async"/>
     <div className="night-title">
       <h2>One enquiry.<br/><em>Five Cookies.</em></h2>
       <div className="demo-intro">

@@ -2,6 +2,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+// The chapters use stable viewport heights, so mobile browser chrome should
+// not refresh every scrubbed timeline as the address bar opens and closes.
+ScrollTrigger.config({ignoreMobileResize:true});
 
 export function setupTransitions(root:HTMLElement){
   const media=gsap.matchMedia();
@@ -83,10 +86,20 @@ export function setupTransitions(root:HTMLElement){
     let frame=0;
     const observer=new ResizeObserver(()=>{
       cancelAnimationFrame(frame);
-      frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
+      frame=requestAnimationFrame(()=>ScrollTrigger.refresh(true));
     });
     observer.observe(root);
-    return ()=>{observer.disconnect();cancelAnimationFrame(frame)};
+    const decorations=q<HTMLElement>('.night,.about');
+    const layers=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries)target.toggleAttribute('data-motion-near',isIntersecting);
+    },{rootMargin:'180px 0px'});
+    decorations.forEach(surface=>layers.observe(surface));
+    return ()=>{
+      observer.disconnect();
+      layers.disconnect();
+      decorations.forEach(surface=>surface.removeAttribute('data-motion-near'));
+      cancelAnimationFrame(frame);
+    };
   });
   return ()=>media.revert();
 }

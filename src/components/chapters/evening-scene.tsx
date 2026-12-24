@@ -3,7 +3,7 @@ import './evening-scene.css';
 export function EveningScene(){
   return <div className="evening-scene">
     <div className="evening-sun" aria-hidden="true"/>
-    <img className="evening-nila" src="/assets/cookies-classic/nila.webp"
+    <img className="evening-nila" src="/assets/cookies-premium/nila.webp"
       width={576} height={576} loading="lazy" decoding="async"
       alt="Nila waving at sunset."/>
     <svg className="evening-stars" viewBox="0 0 600 600" aria-hidden="true">

@@ -52,6 +52,7 @@ function Story({post}:{post:Post}){
         <h1>{post.title}</h1><p>{post.description}</p>
       </div><Artwork post={post}/></div>
       <div className="editorial-prose">{post.sections.map(([title,text])=><section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+        <p><a href={'/cookies/'+post.agent.toLowerCase()}>Meet {post.agent}, the Cookie featured in this guide</a></p>
         <a className="editorial-cta" href="/#how-it-works">Explore the walkthrough <ArrowUpRight size={17}/></a>
       </div>
     </article>

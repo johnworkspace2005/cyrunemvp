@@ -28,6 +28,7 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
  const [paused,setPaused]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [selected,select]=useState<number|null>(null);
  const [front,setFront]=useState<number|null>(null);
+ const [towerAgent,setTowerAgent]=useState(0);
  const startPhase=useRef(paused?0:-.46);
  const stage=useRef<HTMLElement>(null);
  const elapsed=useRef(0);
@@ -50,74 +51,39 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
  useEffect(()=>{
    const el=stage.current!;
    const buttons=Array.from(el.querySelectorAll<HTMLButtonElement>('.bot'));
-   // Keep orbit positions independent of the pre-rendered 3D gesture loop.
-   const compact=matchMedia('(pointer: coarse), (max-width: 900px)').matches;
-   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const size=compact?128:256;
-   const sheets=agents.map(agent=>{
-     const image=new Image();
-     image.decoding='async';
-     image.fetchPriority='low';
-     if(!reduced)image.src=agent.image.replace('.png',compact?'-motion-compact.webp':'-motion.webp');
-     return image;
-   });
-   const targets=buttons.map(b=>{
-     const canvas=b.querySelector('canvas')!;
-     canvas.width=canvas.height=size;
-     return canvas.getContext('2d');
-   });
-   let ready=false;
-   let frame=0,last=0,rendered=-1,current:number|null=null,disposed=false;
+   const portraits=buttons.map(button=>button.querySelector('img')!);
+   let frame=0,last=0,current:number|null=null;
    function tick(now:number){
      frame=running.current?requestAnimationFrame(tick):0;
+     if(!running.current && last)return;
      const dt=last?Math.min(.08,(now-last)/1000):0;
      last=now;
-     if(!running.current && rendered>=0)return;
      if(running.current)elapsed.current+=dt;
      const t=elapsed.current,phase=startPhase.current+t*agents.length/ringSeconds;
      const turn=phase-.84*Math.sin(phase*Math.PI*2)/(Math.PI*2);
      // The same angle drives the model and its profile. Leave the transit arc empty.
      const nearest=Math.round(turn);
      const next=Math.abs(turn-nearest)<.15 ? nearest%agents.length : null;
-     if(next!==current){current=next;setFront(next)}
+     if(next!==current){
+       current=next;
+       setFront(next);
+       if(next!==null)setTowerAgent(next);
+     }
      buttons.forEach((btn,i)=>{
        const angle=(turn-i)*step,depth=Math.cos(angle);
        const x=Math.sin(angle),y=depth*15-2*x+Math.sin(t*2+i)*.85;
        btn.style.transform='translate(-50%,-50%) translate(calc(var(--radius) * '+x+'),calc('+y+'cqh + var(--lift, 0px) * '+Math.min(depth,0)+')) scale('+( .8+.24*depth)+')';
        btn.style.zIndex=depth>=0?'3':'1';
        btn.style.pointerEvents=depth<-.94?'none':'auto';
-
+       const beat=t*2.4+i;
+       portraits[i].style.transform='rotate('+(1.3*Math.sin(beat*.68))+'deg) scale('+(1.08+.008*Math.cos(beat*.68))+')';
      });
-     const pose=Math.floor(t*2.4*64/(2*Math.PI))%64;
-     if(ready && rendered!==pose){
-       targets.forEach((ctx,i)=>{
-         if(!ctx)return;
-         ctx.clearRect(0,0,size,size);
-         ctx.drawImage(sheets[i],(pose%8)*size,Math.floor(pose/8)*size,size,size,0,0,size,size);
-       });
-       if(rendered<0)el.classList.add('models-ready');
-     }
-     rendered=pose;
    }
    wake.current=()=>{
      if(!frame){last=0;frame=requestAnimationFrame(tick)}
    };
    tick(performance.now());
-   async function decodeSheets(){
-     for(const image of sheets){
-       if(disposed)return;
-       await image.decode();
-       // Give the title animation a paint between large image decodes.
-       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
-     }
-   }
-   if(!reduced&&targets.every(Boolean))decodeSheets().then(()=>{
-     if(disposed)return;
-     ready=true;
-     rendered=-1;
-     wake.current();
-   }).catch(()=>el.classList.remove('models-ready'));
-   return()=>{disposed=true;wake.current=()=>{};cancelAnimationFrame(frame)};
+   return()=>{wake.current=()=>{};cancelAnimationFrame(frame)};
  },[ringSeconds]);
  const active=selected??front;
  const agent=agents[active??0];
@@ -136,11 +102,14 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
       </ScrambledText>
     </header>
   <section ref={stage} className="skyline" aria-label="CYRUNE headquarters and the five Cookies">
-    <LitTower paused={stopped}/>
+    <LitTower paused={stopped} theme={agents[selected??towerAgent].name.toLowerCase()}/>
     <div className="flight-path" aria-hidden="true"/>
     {agents.map((a,i)=><button key={a.name} className="bot" aria-label={'Meet '+a.name+', '+a.role}
       onClick={()=>select(i)}>
-      <img src={a.image} alt=""/><canvas width="256" height="256" aria-hidden="true"/>
+      <picture>
+        {!stopped&&<source media="(prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-v2.webp')}/>}
+        <img src={a.image} alt=""/>
+      </picture>
     </button>)}
     {focus && <button className="telemetry" onClick={()=>select(front)} aria-label={'Explore '+focus.name}>
       <span className="readout" key={front}>

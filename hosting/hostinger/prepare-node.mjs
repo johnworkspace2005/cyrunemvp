@@ -17,7 +17,7 @@ for (const file of [
   'server/api.mjs', 'server/availability.mjs', 'server/backup.mjs', 'server/delivery.mjs',
   'server/hostinger-node.mjs', 'server/node.mjs', 'server/seo.mjs', 'server/spacemail.mjs',
   'server/storage.mjs', 'server/migrations/0001.sql', 'server/migrations/0002.sql',
-  'src/data/agents-data.js', 'src/data/editorial.js', 'src/data/enquiries.js', 'src/data/orbit.js',
+  'src/data/agents-data.js', 'src/data/editorial.js', 'src/data/enquiries.js', 'src/data/orbit.js', 'src/data/website-policies.js',
 ]) {
   const target = join(out, file);
   mkdirSync(dirname(target), { recursive: true });

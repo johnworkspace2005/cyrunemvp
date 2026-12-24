@@ -12,7 +12,7 @@ type Phase = 'playing' | 'fallback' | 'title' | 'fading' | 'done';
 // This sequence can play even when a browser refuses all media playback.
 function CrtFallback(){
   return <div className="crt-fallback" aria-hidden="true">
-    <img src="/assets/cookies-gloss/crt-wall.webp" alt="" fetchPriority="high"/>
+    <img src="/assets/cookies-plush/crt-wall.webp" alt="" fetchPriority="high"/>
     <i/><i/><i/><i/><i/>
   </div>;
 }
@@ -109,8 +109,8 @@ export default function Home() {
           <div className="crt-frame" aria-hidden="true">
             {phase==='fallback'?<CrtFallback/>:
               <video ref={film} autoPlay muted playsInline preload="auto" disablePictureInPicture
-                poster="/assets/cookies-gloss/crt-wall.webp" data-started={started}
-                src={compact?'/assets/cookies-gloss/boot-small.mp4':'/assets/cookies-gloss/boot-hd.mp4'}
+                poster="/assets/cookies-plush/crt-wall.webp" data-started={started}
+                src={compact?'/assets/cookies-plush/boot-small-v2.mp4':'/assets/cookies-plush/boot-hd-v2.mp4'}
                 onPlaying={()=>setStarted(true)} onEnded={()=>setPhase('title')}/>}
           </div>
           <div className="film-mark" aria-hidden="true"><OrbitLogo/></div>

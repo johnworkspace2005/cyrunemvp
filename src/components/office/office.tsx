@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, LogOut, RefreshCw, Search } from 'lucide-react';
 import { contactEmail, indiaDate, hours } from '@/data/enquiries';
 import { OrbitLogo } from '../ui/wordmark';
+import { websitePolicies } from '@/data/website-policies.js';
 import { requestSignal } from '@/lib/request-signal';
 import './office.css';
 
@@ -28,29 +29,20 @@ function Brand(){
 }
 
 function Information(){
+  const isPrivacy=location.pathname==='/privacy';
+  const policy=websitePolicies[isPrivacy?'/privacy':'/terms'];
   return <main className="office">
     <header><Brand/><a href="/#contact">Contact us <ArrowRight size={17}/></a></header>
     <article className="office-text">
-      <h1>{officeTitle}</h1>
-      {location.pathname==='/privacy'?<>
-        <h2>When you contact us</h2>
-        <p>When you request a demo or callback, or send an enquiry, we collect your name, business, industry, contact details, Cookie selection, message, consent and any preferred time. We use these details to handle your request and follow up with you.</p>
-        <h2>Where your details go</h2>
-        <p>Requests are stored in CYRUNE’s private inbox. Website notifications go to <a href={'mailto:'+contactEmail}>{contactEmail}</a>. Our hosting, email and automation providers process information as needed to run these services. If you choose to open a draft, your own email app handles that message.</p>
-        <h2>Orbit and the walkthrough</h2>
-        <p>Orbit processes your questions to return information about CYRUNE. The walkthrough uses fictional examples. Neither creates a client record. Please keep passwords and sensitive information out of these tools.</p>
-        <h2>Access and choices</h2>
-        <p>We use a session cookie for signed-in owners and temporarily limit requests to prevent abuse. Email us to correct your details, withdraw your contact request or ask for deletion. Include your reference number if you have it.</p>
-      </>:<>
-        <h2>Using the site</h2>
-        <p>Use the site to explore CYRUNE’s Cookies, ask questions or request a conversation. Please use accurate contact details and submit information you have permission to share.</p>
-        <h2>Demo requests</h2>
-        <p>Times are in India Standard Time. A request holds a preferred time pending review. Please wait for our team to confirm before making plans. To change or cancel a request, contact us with your reference number.</p>
-        <h2>Product examples</h2>
-        <p>Example conversations, calendar entries and reports illustrate possible workflows. They do not contact real customers. Your services, integrations and pricing depend on your agreed setup.</p>
-        <h2>Contact</h2>
-        <p>For questions about the website or your request, write to <a href={'mailto:'+contactEmail}>{contactEmail}</a>.</p>
-      </>}
+      <h1>{policy.title}</h1>
+      {policy.sections.map(([heading,text])=><section key={heading}>
+        <h2>{heading}</h2>
+        <p>{text.includes(contactEmail)?<>{text.split(contactEmail)[0]}<a href={'mailto:'+contactEmail}>{contactEmail}</a>{text.split(contactEmail)[1]}</>:text}</p>
+      </section>)}
+      <nav aria-label="Related information">
+        <a href={isPrivacy?'/terms':'/privacy'}>{isPrivacy?'Terms of Service':'Privacy Policy'}</a>
+        <a href="/blog">Blog</a>
+      </nav>
       <a href="/#home"><ArrowLeft size={17}/> Back to CYRUNE</a>
     </article>
   </main>
@@ -118,7 +110,7 @@ function Owner(){
   }
   if(!signed)return <main className="office office-login">
     <header><Brand/><a href="/#home">Back to site <ArrowRight size={16}/></a></header>
-    <section><img src="/assets/cookies-gloss/tavi.png" alt=""/>
+    <section><img src="/assets/cookies-plush/tavi.webp" alt=""/>
       <h1>Owner <em>inbox.</em></h1>
       <p>Review enquiries and manage your demo calendar.</p>
       {signed===null?<p role="status">Checking session…</p>:<form onSubmit={login}>
@@ -205,7 +197,7 @@ function Owner(){
         </select>
       </div>
       {inbox.items.length===0&&<div className="office-empty">
-        <img src="/assets/cookies-gloss/nila.png" alt=""/><h2>{inbox.stats.total?'No matching requests':'Your inbox is clear'}</h2>
+        <img src="/assets/cookies-plush/nila.webp" alt=""/><h2>{inbox.stats.total?'No matching requests':'Your inbox is clear'}</h2>
         <p>{inbox.stats.total?'Try another filter or search.':'New demo requests, callbacks and enquiries will appear here.'}</p>
       </div>}
       {inbox.items.map(r=><button className="office-row" key={r.id} onClick={()=>open(r.id)}>

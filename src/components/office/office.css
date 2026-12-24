@@ -23,7 +23,8 @@
 .office [role=alert],.office .office-warning{color:#7e3915;background:#ffeddb;padding:12px 16px;border-radius:11px;font-size:14px}
 .office [role=alert]{color:#8a2430;background:#ffe0de}
 .office-text{max-width:690px;margin:72px auto}
-.office-text>a:last-child{margin-top:50px}
+.office-text nav{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:32px}
+.office-text>a:last-child{margin-top:24px}
 .office-tabs{display:flex;gap:6px;align-items:center;margin:22px 0}
 .office-tabs button,.office-tools button,.office-time button{padding:10px 15px;border-radius:9px}
 .office-tabs button:last-child{margin-left:auto}

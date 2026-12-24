@@ -107,7 +107,10 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
     {agents.map((a,i)=><button key={a.name} className="bot" aria-label={'Meet '+a.name+', '+a.role}
       onClick={()=>select(i)}>
       <picture>
-        {!stopped&&<source media="(prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-v2.webp')}/>}
+        {!stopped&&<>
+          <source media="(max-width: 900px) and (prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-small.webp')}/>
+          <source media="(prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion.webp')}/>
+        </>}
         <img src={a.image} alt=""/>
       </picture>
     </button>)}

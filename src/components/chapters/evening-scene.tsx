@@ -3,9 +3,9 @@ import './evening-scene.css';
 export function EveningScene(){
   return <div className="evening-scene">
     <div className="evening-sun" aria-hidden="true"/>
-    <img className="evening-nila" src="/assets/cookies-plush/nila.webp"
+    <img className="evening-nila" src="/assets/cookies-classic/nila.webp"
       width={576} height={576} loading="lazy" decoding="async"
-      alt="Nila at sunset."/>
+      alt="Nila waving at sunset."/>
     <svg className="evening-stars" viewBox="0 0 600 600" aria-hidden="true">
       <defs>
         <path id="evening-glint" d="M0 -23C2 -6 4 -3 17 0C4 3 2 6 0 23C-2 6 -4 3 -17 0C-4 -3 -2 -6 0 -23Z"/>

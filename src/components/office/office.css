@@ -24,6 +24,9 @@
 .office [role=alert]{color:#8a2430;background:#ffe0de}
 .office-text{max-width:690px;margin:72px auto}
 .office-text nav{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:32px}
+.office .policy-cookie-team{width:fit-content;display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:28px;padding:8px 14px;border:1px solid #18294625;border-radius:12px}
+.policy-cookie-art{display:flex;flex-wrap:wrap}
+.policy-cookie-art img{object-fit:contain}
 .office-text>a:last-child{margin-top:24px}
 .office-tabs{display:flex;gap:6px;align-items:center;margin:22px 0}
 .office-tabs button,.office-tools button,.office-time button{padding:10px 15px;border-radius:9px}

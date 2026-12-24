@@ -32,6 +32,7 @@ test('blog routes and published policies return readable content',()=>{
   for(const path of ['/privacy','/terms']){
     assert.match(get(path).body,/<div id="root"><main><h1>/);
     assert.doesNotMatch(get(path).body,/Draft for review/);
+    assert.match(get(path).body,/og:image[^>]+cookies-classic\/social-cookies[.]jpg/);
   }
 });
 test('cookie pages have unique content and canonical URLs',()=>{
@@ -40,7 +41,7 @@ test('cookie pages have unique content and canonical URLs',()=>{
     assert.ok(r.body.includes('https://cyrunecreative.com/cookies/'+slug));
     assert.ok(r.body.includes('href="/#'+slug+'"'));
     assert.match(r.body,/<h1>/);
-    assert.ok(r.body.includes('/assets/cookies-plush/'+slug+'.webp'));
+    assert.ok(r.body.includes('/assets/cookies-classic/'+slug+'.webp'));
   }
 });
 test('private and preview pages are excluded',()=>{

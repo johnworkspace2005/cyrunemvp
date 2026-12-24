@@ -1,6 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, LogOut, RefreshCw, Search } from 'lucide-react';
 import { contactEmail, indiaDate, hours } from '@/data/enquiries';
+import { agents } from '@/data/agents';
 import { OrbitLogo } from '../ui/wordmark';
 import { websitePolicies } from '@/data/website-policies.js';
 import { requestSignal } from '@/lib/request-signal';
@@ -43,6 +44,12 @@ function Information(){
         <a href={isPrivacy?'/terms':'/privacy'}>{isPrivacy?'Terms of Service':'Privacy Policy'}</a>
         <a href="/blog">Blog</a>
       </nav>
+      <a className="policy-cookie-team" href="/#nila">
+        <span className="policy-cookie-art" aria-hidden="true">
+          {agents.map(agent=><img src={agent.image} alt="" width={40} height={40} loading="lazy" key={agent.name}/>)}
+        </span>
+        Meet the Cookies <ArrowRight size={16}/>
+      </a>
       <a href="/#home"><ArrowLeft size={17}/> Back to CYRUNE</a>
     </article>
   </main>
@@ -110,7 +117,7 @@ function Owner(){
   }
   if(!signed)return <main className="office office-login">
     <header><Brand/><a href="/#home">Back to site <ArrowRight size={16}/></a></header>
-    <section><img src="/assets/cookies-plush/tavi.webp" alt=""/>
+    <section><img src="/assets/cookies-classic/tavi.webp" alt=""/>
       <h1>Owner <em>inbox.</em></h1>
       <p>Review enquiries and manage your demo calendar.</p>
       {signed===null?<p role="status">Checking session…</p>:<form onSubmit={login}>
@@ -197,7 +204,7 @@ function Owner(){
         </select>
       </div>
       {inbox.items.length===0&&<div className="office-empty">
-        <img src="/assets/cookies-plush/nila.webp" alt=""/><h2>{inbox.stats.total?'No matching requests':'Your inbox is clear'}</h2>
+        <img src="/assets/cookies-classic/nila.webp" alt=""/><h2>{inbox.stats.total?'No matching requests':'Your inbox is clear'}</h2>
         <p>{inbox.stats.total?'Try another filter or search.':'New demo requests, callbacks and enquiries will appear here.'}</p>
       </div>}
       {inbox.items.map(r=><button className="office-row" key={r.id} onClick={()=>open(r.id)}>

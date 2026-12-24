@@ -54,7 +54,7 @@ const articlePath=article=>'/blog/'+article.slug;
 const paths=['/',...cookies.map(cookiePath),...Object.keys(pages),'/blog',...articles.map(articlePath),...Object.keys(websitePolicies)];
 const jsonLd=data=>'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>';
 const organization={'@type':'Organization','@id':origin+'/#organization',name:brand,url:origin,email:'info@cyrunecreative.com'};
-const wideArt={path:'/assets/cookies-plush/social-cookies.jpg',alt:'The five CYRUNE Cookies',width:1200,height:630};
+const wideArt={path:'/assets/cookies-classic/social-cookies.jpg',alt:'The five CYRUNE Cookies',width:1200,height:630};
 const artFor=name=>{
  const agent=agents.find(item=>item.name===name);
  return agent?{path:agent.image,alt:agent.name+' from CYRUNE',width:576,height:576}:wideArt;

@@ -236,7 +236,7 @@ export function CookieJourney({ready}:{ready:boolean}){
       const format=ratio>=.38&&ratio<=.57&&view.width<720?'tall'
         :ratio>=1.43&&ratio<=2.21&&view.width>960?'wide':null;
       const dataSaver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
-      filmSource=format&&!reduce.matches&&!dataSaver?'/assets/cookies-plush/entry-'+format+'-v2.mp4':null;
+      filmSource=format&&!reduce.matches&&!dataSaver?'/assets/cookies-classic/entry-'+format+'-v2.mp4':null;
       if(film.hasAttribute('src') && film.getAttribute('src')!==filmSource){
         film.removeAttribute('src');
         film.load();
@@ -293,7 +293,7 @@ export function CookieJourney({ready}:{ready:boolean}){
                 {agents.map((a,i)=><div key={a.name} className="dial-orb" data-agent={a.name.toLowerCase()} data-current={i===index}/>)}
               </div>
               {agents.map((a,i)=><picture key={a.name}>
-                {inside&&i===index&&<source media="(prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-v2.webp')}/>}
+                {inside&&i===index&&<source media="(prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion.webp')}/>}
                 <img className="dial-portrait" src={a.image} decoding="async" alt=""/>
               </picture>)}
             </div>

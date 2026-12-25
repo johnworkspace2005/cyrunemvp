@@ -1,5 +1,5 @@
 import { articles, blogDescription } from '../src/data/editorial.js';
-import { agents } from '../src/data/agents-data.js';
+import { agents, cookieArt } from '../src/data/agents-data.js';
 import { websitePolicies } from '../src/data/website-policies.js';
 
 const origin='https://cyrunecreative.com';
@@ -54,10 +54,10 @@ const articlePath=article=>'/blog/'+article.slug;
 const paths=['/',...cookies.map(cookiePath),...Object.keys(pages),'/blog',...articles.map(articlePath),...Object.keys(websitePolicies)];
 const jsonLd=data=>'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>';
 const organization={'@type':'Organization','@id':origin+'/#organization',name:brand,url:origin,email:'info@cyrunecreative.com'};
-const wideArt={path:'/assets/cookies-premium/social-cookies.jpg',alt:'The five CYRUNE Cookies',width:1200,height:630};
+const wideArt={path:cookieArt+'/social-cookies.jpg',alt:'The five CYRUNE Cookies',width:1200,height:630};
 const artFor=name=>{
  const agent=agents.find(item=>item.name===name);
- return agent?{path:agent.image,alt:agent.name+' from CYRUNE',width:576,height:576}:wideArt;
+ return agent?{path:agent.image,alt:agent.name+' from CYRUNE',width:1024,height:1024}:wideArt;
 };
 const portrait=(art)=>'<img src="'+escape(art.path)+'" alt="'+escape(art.alt)+'" width="'+art.width+'" height="'+art.height+'" decoding="async" style="max-width:240px;height:auto">';
 const head=(title,description,path,noindex=false,structured=null,art=wideArt,type='website')=>

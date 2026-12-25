@@ -30,7 +30,7 @@ try{
  await go(j+1.5);
  const name=['Nila','Ori','Milo','Luma','Tavi'][j];
  await expect(active.locator('h2')).toHaveText(name);
- await expect(p.locator('.dial-stop[data-active=true] img')).toHaveAttribute('src','/assets/cookies-gloss/'+name.toLowerCase()+'.png');
+ await expect(p.locator('.dial-stop[data-active=true] img')).toHaveAttribute('src','/assets/cookies-studio/'+name.toLowerCase()+'.webp');
  const info=await active.locator('p:last-child').boundingBox(),head=await active.locator('h2').boundingBox();
  expect(head.y+head.height).toBeLessThanOrEqual(info.y+1);
  expect(info.y+info.height).toBeLessThanOrEqual(height);

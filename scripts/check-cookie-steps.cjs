@@ -12,6 +12,12 @@ const {chromium,expect}=require('@playwright/test');
     await expect(active).toHaveText(name,{timeout:2000});
     await expect(p.locator('.dock-agent[aria-current]')).toHaveAttribute('href','#'+name.toLowerCase());
     await expect(p.locator('.cookie-story[aria-hidden=false]')).toHaveCSS('opacity','1',{timeout:1500});
+    const still=await p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const suffix=still?'.webp':'-motion-hd.webp';
+    const portraits=p.locator('.dial-portrait');
+    await expect.poll(()=>portraits.evaluateAll(images=>images.filter(i=>i.complete&&i.style.opacity==='1')
+        .map(i=>[i.currentSrc.split('/').pop(),i.naturalWidth]))).toEqual([[name.toLowerCase()+suffix,still?1024:768]]);
+    await expect(p.locator('.dial-center source')).toHaveCount(1);
   };
   const cdp=await p.context().newCDPSession(p);
   const step=async dir=>{

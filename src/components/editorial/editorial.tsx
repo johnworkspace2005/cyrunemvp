@@ -20,7 +20,7 @@ function Navigation(){
 function Artwork({post}:{post:Post}){
   return <div className="post-art" data-theme={post.theme} aria-hidden="true">
     <div className="post-orbit"><i/><i/></div>
-    <img src={agents.find(agent=>agent.name===post.agent)?.image} alt="" width="576" height="576" decoding="async"/>
+    <img src={agents.find(agent=>agent.name===post.agent)?.image} alt="" width="1024" height="1024" decoding="async"/>
   </div>;
 }
 

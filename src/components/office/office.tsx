@@ -117,7 +117,7 @@ function Owner(){
   }
   if(!signed)return <main className="office office-login">
     <header><Brand/><a href="/#home">Back to site <ArrowRight size={16}/></a></header>
-    <section><img src="/assets/cookies-premium/tavi.webp" alt=""/>
+    <section><img src={agents[4].image} alt=""/>
       <h1>Owner <em>inbox.</em></h1>
       <p>Review enquiries and manage your demo calendar.</p>
       {signed===null?<p role="status">Checking session…</p>:<form onSubmit={login}>
@@ -204,7 +204,7 @@ function Owner(){
         </select>
       </div>
       {inbox.items.length===0&&<div className="office-empty">
-        <img src="/assets/cookies-premium/nila.webp" alt=""/><h2>{inbox.stats.total?'No matching requests':'Your inbox is clear'}</h2>
+        <img src={agents[0].image} alt=""/><h2>{inbox.stats.total?'No matching requests':'Your inbox is clear'}</h2>
         <p>{inbox.stats.total?'Try another filter or search.':'New demo requests, callbacks and enquiries will appear here.'}</p>
       </div>}
       {inbox.items.map(r=><button className="office-row" key={r.id} onClick={()=>open(r.id)}>

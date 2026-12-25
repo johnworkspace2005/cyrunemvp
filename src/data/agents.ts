@@ -1,1 +1,1 @@
-export { agents } from './agents-data.js';
+export { agents, cookieArt } from './agents-data.js';

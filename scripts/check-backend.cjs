@@ -112,7 +112,7 @@ const {mkdirSync,mkdtempSync,unlinkSync,rmdirSync,existsSync}=require('node:fs')
   expect(inbox.stats.booked).toBe(2);
   expect(inbox.items.every(i=>i.mail==='pending')).toBe(true);
   for(const path of ['/.env','/server/api.mjs','/owner-password.txt','/../cyrune.sqlite'])expect((await fetch(base+path)).status).toBe(404);
-  expect((await fetch(base+'/assets/cookies-gloss/boot-small.mp4',{headers:{Range:'bytes=0-63'}})).status).toBe(206);
+  expect((await fetch(base+'/assets/cookies-studio/boot-small-v2.mp4',{headers:{Range:'bytes=0-63'}})).status).toBe(206);
   console.log('Restart persistence, static access restrictions and intro playback range passed.');
  }finally{
   await browser?.close();

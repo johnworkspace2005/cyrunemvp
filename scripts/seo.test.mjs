@@ -73,8 +73,9 @@ test('canonical host and old cookie paths redirect',()=>{
 });
 test('FAQ markup matches the nine answers people see',()=>{
   const {body}=get('/questions');
-  const faq=JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-  assert.equal(faq['@type'],'FAQPage');
+  const graph=JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  const faq=graph['@graph'].find(n=>n['@type']==='FAQPage');
+  assert.ok(faq);
   assert.equal(faq.mainEntity.length,9);
   for(const {name,acceptedAnswer} of faq.mainEntity){
     assert.ok(body.includes('<h2>'+name+'</h2><p>'+acceptedAnswer.text+'</p>'),name);
@@ -88,4 +89,75 @@ test('AI text index links to every canonical sitemap page except the homepage',(
   const links=Array.from(r.body.matchAll(/\]\(([^)]+)\)/g),m=>m[1]);
   assert.deepEqual(links.sort(),urls.filter(url=>url!=='https://cyrunecreative.com/').sort());
   assert.equal(get('/llms.txt','preview.hostingersite.com').headers['X-Robots-Tag'],'noindex');
+});
+
+const site='https://cyrunecreative.com';
+const urls=Array.from(get('/sitemap.xml').body.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
+function graphOf(html){
+  const scripts=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)];
+  assert.equal(scripts.length,1);
+  return JSON.parse(scripts[0][1])['@graph'];
+}
+
+test('every public page identifies its publisher, canonical URL and place in the site',()=>{
+  const titles=new Set(),descriptions=new Set(),ids=new Set();
+  for(const url of urls){
+    const path=new URL(url).pathname;
+    const {body}=get(path);
+    const graph=graphOf(body);
+    const page=graph.find(n=>n['@id']===url+'#page');
+    const org=graph.find(n=>n['@type']==='Organization');
+    assert.equal(org.name,'CYRUNE');
+    assert.equal(org.founder.length,2);
+    assert.equal(page.publisher['@id'],org['@id']);
+    assert.equal(page.isPartOf['@id'],site+'/#website');
+    assert.equal(page.url,url);
+    assert.ok(page.description&&page.name);
+    titles.add(page.name);
+    descriptions.add(page.description);
+    assert.ok(body.includes('rel="canonical" href="'+url+'"'));
+    assert.ok(!body.includes('noindex'));
+    assert.ok(!body.includes('/owner'));
+    for(const n of graph)ids.add(n['@id']);
+    if(path==='/')continue;
+    const trail=graph.find(n=>n['@id']===page.breadcrumb['@id']).itemListElement;
+    assert.equal(trail[0].item,site+'/');
+    assert.equal(trail.at(-1).item,url);
+    trail.forEach((crumb,i)=>{
+      assert.equal(crumb.position,i+1);
+      assert.ok(urls.includes(crumb.item));
+    });
+  }
+  assert.equal(titles.size,urls.length);
+  assert.equal(descriptions.size,urls.length);
+  for(const url of urls){
+    const graph=graphOf(get(new URL(url).pathname).body);
+    JSON.stringify(graph,(key,value)=>{
+      if(key==='@id')assert.ok(ids.has(value),'Missing entity '+value);
+      return value;
+    });
+  }
+});
+test('directory, services and articles reference their visible subject',()=>{
+  for(const [path,count,type] of [['/cookies',5,'Service'],['/blog',3,'BlogPosting']]){
+    const dir=graphOf(get(path).body).find(n=>n['@type']==='CollectionPage');
+    assert.equal(dir.mainEntity.itemListElement.length,count);
+    for(const {name,url} of dir.mainEntity.itemListElement){
+      const {body}=get(new URL(url).pathname);
+      const node=graphOf(body).find(n=>n['@type']===type);
+      assert.equal(node.name||node.headline,name);
+      assert.equal(node.url,url);
+      assert.ok(body.includes(name));
+      assert.ok(get('/llms.txt').body.includes(name));
+    }
+  }
+  assert.ok(get('/industries').body.includes('Home services'));
+  assert.ok(get('/cookies/tavi').body.includes('A booking needs attention'));
+});
+test('preview aliases and the owner inbox stay out of public structured data',()=>{
+  for(const r of [get('/owner'),get('/about','preview.hostingersite.com'),get('/home'),get('/cyrune')]){
+    assert.equal(r.headers['X-Robots-Tag'],'noindex');
+    assert.doesNotMatch(r.body,/application\/ld\+json/);
+  }
+  assert.equal(get('/book-demo/?team=ori').headers.Location,site+'/book-demo?team=ori');
 });

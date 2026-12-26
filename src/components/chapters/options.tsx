@@ -7,15 +7,8 @@ import { DockContent, DockPicker } from './main-dock';
 import GlareHover from './GlareHover';
 import { SlideLabel } from './slide-label';
 
-export const industries=[
-  ['Clinics','Can I see the dentist tomorrow after work?','Ori checks the calendar, offers evening appointments and sends a reminder once the patient picks a time.'],
-  ['Salons','Do you have time for a cut on Saturday?','Nila asks which stylist the client prefers while your team is busy with appointments.'],
-  ['Coaching institutes','Is there a weekend class for my daughter?','Nila gathers the class and subject. Milo follows up if the parent still needs help choosing a batch.'],
-  ['Real estate','Could we see the apartment this Sunday?','Ori offers available viewing times and schedules a visit for the buyer.'],
-  ['Travel','What would a week in the Alps cost for four?','Nila collects travel dates, group size and budget so your team can prepare a quote.'],
-  ['Showrooms','Can I see this model in person?','Milo follows up on a stock enquiry and helps the customer arrange a showroom visit.'],
-  ['Home services','The kitchen pipe is leaking. Can someone come now?','Luma alerts you to the urgent repair so you can step in and coordinate a visit.'],
-];
+import { industries } from '@/data/pages.js';
+export { industries };
 export function Action({href,children}:{href:string;children:ReactNode}){
   return <PageLink className="action" href={href}><SlideLabel>{children}</SlideLabel><ArrowUpRight size={20}/></PageLink>;
 }
@@ -55,7 +48,7 @@ export function Pricing({chosen,setChosen}:{chosen:string[];setChosen:(selection
     </DockContent>
     <div className="plan-copy" data-reveal>
       <h2>Start with<br/><em>one Cookie.</em></h2>
-      <p>Choose the help you need today. Your monthly quote depends on your Cookies and how many messages you receive.</p>
+      <p>Your monthly quote depends on which CYRUNE agents you choose and how many messages you receive.</p>
       <p>We connect your calendar and set up your replies. Founding customers get free setup.</p>
       <Action href={bookingLink(chosen)}>Get a quote on a demo</Action>
     </div>

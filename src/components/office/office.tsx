@@ -24,8 +24,8 @@ const fmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'me
 const when=(n:number)=>fmt.format(n);
 const slotTime=(s:string)=>when(Date.parse(s+':00+05:30'))+' IST';
 const endpoint='/api/owner';
-const officeTitle=path==='/owner'?'Owner inbox':path==='/privacy'?'Privacy policy':'Terms of service';
-document.title=officeTitle+' — CYRUNE';
+const officeTitle=path==='/owner'?'Owner Dashboard':websitePolicies[path==='/privacy'?'/privacy':'/terms'].title;
+document.title=officeTitle+' | CYRUNE';
 
 function Brand(){
   return <PageLink className="office-brand" href="/#home"><OrbitLogo/> CYRUNE</PageLink>

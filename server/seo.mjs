@@ -20,7 +20,8 @@ const jsonLd=data=>'<script type="application/ld+json">'+JSON.stringify(data).re
 const ref=id=>({'@id':id});
 const officialProfiles=[
  ['YouTube','https://www.youtube.com/@cyrunecreative'],
- ['GitHub','https://github.com/cyrunecreative']
+ ['GitHub','https://github.com/cyrunecreative'],
+ ['Crunchbase','https://www.crunchbase.com/organization/cyrune-creative']
 ];
 const organization={
  '@type':'Organization','@id':origin+'/#organization',name:brand,alternateName:'CYRUNE Creative',

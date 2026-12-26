@@ -92,7 +92,8 @@ test('AI text index links to every canonical sitemap page',()=>{
   const profiles=graphOf(get('/').body).find(node=>node['@type']==='Organization').sameAs;
   assert.deepEqual(profiles,[
     'https://www.youtube.com/@cyrunecreative',
-    'https://github.com/cyrunecreative'
+    'https://github.com/cyrunecreative',
+    'https://www.crunchbase.com/organization/cyrune-creative'
   ]);
   assert.deepEqual(links.filter(link=>new URL(link).origin!==site),profiles);
   assert.equal(get('/llms.txt','preview.hostingersite.com').headers['X-Robots-Tag'],'noindex');

@@ -3,8 +3,11 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 const branded = location.pathname === '/cyrune';
 const editorial=/^\/blog(?:\/.*)?$/.test(location.pathname);
-const Hero = editorial ? lazy(()=>import('./components/editorial/editorial'))
-  : ['/owner','/privacy','/terms'].includes(location.pathname) ? lazy(()=>import('./components/office/office'))
+const route=location.pathname.replace(/\/+$/,'');
+const publicPage=/^\/(?:cookies(?:\/(?:nila|ori|milo|luma|tavi))?|about|industries|pricing|questions|how-it-works|book-demo|contact)$/.test(route);
+const Hero = publicPage ? lazy(()=>import('./components/site/public-page'))
+  : editorial ? lazy(()=>import('./components/editorial/editorial'))
+  : ['/owner','/privacy','/terms'].includes(route) ? lazy(()=>import('./components/office/office'))
   : branded ? lazy(() => import('@/components/ui/cyrune-hero')) : lazy(() => import('@/components/ui/demo'));
 if (branded) document.title = 'CYRUNE  -  Your business. In brilliant company.';
 

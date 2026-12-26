@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seoResponse} from '../server/seo.mjs';
-const index='<!doctype html><html><head><title>Old</title><meta name="description" content="Old"></head><body><div id="root">Loading</div></body></html>';
+const index='<!doctype html><html><head><title>Old</title><meta name="description" content="Old"></head><body><div id="root">Loading</div><script type="module" src="/assets/entry.js"></script></body></html>';
 const get=(url,host='cyrunecreative.com')=>seoResponse({url,headers:{host}},()=>index);
 test('homepage provides searchable content and canonical metadata',()=>{
   const r=get('/');assert.equal(r.status,200);
@@ -12,7 +12,7 @@ test('homepage provides searchable content and canonical metadata',()=>{
 });
 test('sitemap and robots expose only public canonical pages',()=>{
   const r=get('/sitemap.xml');assert.equal(r.status,200);
-  assert.equal((r.body.match(/<url>/g)||[]).length,19);
+  assert.equal((r.body.match(/<url>/g)||[]).length,20);
   assert.ok(!r.body.includes('/owner'));
   assert.match(get('/robots.txt').body,/Sitemap: https:\/\/cyrunecreative.com\/sitemap.xml/);
 });
@@ -43,6 +43,23 @@ test('cookie pages have unique content and canonical URLs',()=>{
     assert.match(r.body,/<h1>/);
     assert.ok(r.body.includes('/assets/cookies-studio/'+slug+'.webp'));
   }
+});
+test('every public URL serves one title, crawlable content and the app entry point',()=>{
+  const urls=Array.from(get('/sitemap.xml').body.matchAll(/<loc>(.*?)<\/loc>/g),m=>new URL(m[1]).pathname);
+  assert.ok(urls.includes('/cookies'));
+  for(const url of urls){
+    const {status,body}=get(url);
+    assert.equal(status,200,url);
+    assert.equal((body.match(/<title>/g)||[]).length,1,url);
+    assert.ok(body.includes('<h1>'),url);
+    for(const [anchor] of body.matchAll(/<a\b[^>]*>/g)){
+      assert.match(anchor,/target="_blank"/,url);
+      assert.match(anchor,/rel="noopener"/,url);
+    }
+    assert.ok(body.includes('src="/assets/entry.js"'),url);
+    assert.ok(!body.includes('Loading</div>'),url);
+  }
+  assert.equal(get('/book-demo?team=nila,ori').body,get('/book-demo').body);
 });
 test('private and preview pages are excluded',()=>{
   assert.equal(get('/owner').headers['X-Robots-Tag'],'noindex');

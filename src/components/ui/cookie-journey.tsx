@@ -1,3 +1,4 @@
+import { PageLink } from '../site/page-link';
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { agents, cookieArt } from '@/data/agents';
 import { OrbitHero } from './orbit-cards-hero';
@@ -281,13 +282,13 @@ export function CookieJourney({ready}:{ready:boolean}){
         <OrbitHero hiddenByIntro={!ready} inside={inside}/>
         <div className="enter-hint" aria-hidden="true">Scroll to enter <span>↓</span></div>
       </div>
-      <section className="cookie-interior" data-agent={agents[index].name.toLowerCase()} aria-label="Meet the Cookies" aria-hidden={!inside}>
+      <section className="cookie-interior" data-agent={agents[index].name.toLowerCase()} aria-label="Meet the Cookies" aria-hidden={!inside} inert={!inside}>
         <div className="mobile-dial-colors" aria-hidden="true">
           {agents.map((a,i)=><div key={a.name} className="dial-wash" data-agent={a.name.toLowerCase()} data-current={i===index}/>)}
         </div>
         <div className="dial-depth"><div className="dial-room">
           <div className="gallery-count">The Cookies &nbsp; / &nbsp; {agents[index].symbol} — 05</div>
-          <div className="orbital-dial" aria-hidden="true">
+          <div className="orbital-dial" role="group" aria-label="Choose a Cookie">
             <div className="dial-center">
               <div className="mobile-dial-colors" aria-hidden="true">
                 {agents.map((a,i)=><div key={a.name} className="dial-orb" data-agent={a.name.toLowerCase()} data-current={i===index}/>)}
@@ -300,7 +301,8 @@ export function CookieJourney({ready}:{ready:boolean}){
             <div className="dial-track">
               {agents.map((a,i)=><div className="dial-spoke" key={a.name} style={{transform:'rotate('+step*i+'deg)'}}>
                 <div className="dial-node" style={{transform:'rotate('+(-step*i)+'deg)'}}>
-                  <div className="dial-stop" data-active={i===index}><img src={a.image} alt=""/></div>
+                  <PageLink className="dial-stop" href={'#'+a.name.toLowerCase()} aria-label={'Show '+a.name}
+                    data-active={i===index} aria-current={i===index?'location':undefined}><img src={a.image} alt=""/></PageLink>
                 </div>
               </div>)}
             </div>
@@ -311,7 +313,7 @@ export function CookieJourney({ready}:{ready:boolean}){
               <h2>{a.name}</h2>
               <p>{a.description}</p>
             </article>)}
-            <div className="dial-hint">{index===agents.length-1?'↓  How it works':'↓  Explore the team'}</div>
+            <PageLink className="dial-hint" href={'/cookies/'+agents[index].name.toLowerCase()}>Meet {agents[index].name} ↗</PageLink>
           </div>
         </div>
         </div>

@@ -1,3 +1,5 @@
+import { PageLink } from '../site/page-link';
+import { SiteNav, SiteFooter, path } from '../site/site-nav';
 import { useState, useEffect, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, LogOut, RefreshCw, Search } from 'lucide-react';
 import { contactEmail, indiaDate, hours } from '@/data/enquiries';
@@ -22,18 +24,17 @@ const fmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'me
 const when=(n:number)=>fmt.format(n);
 const slotTime=(s:string)=>when(Date.parse(s+':00+05:30'))+' IST';
 const endpoint='/api/owner';
-const officeTitle=location.pathname==='/owner'?'Owner inbox':location.pathname==='/privacy'?'Privacy policy':'Terms of service';
+const officeTitle=path==='/owner'?'Owner inbox':path==='/privacy'?'Privacy policy':'Terms of service';
 document.title=officeTitle+' — CYRUNE';
 
 function Brand(){
-  return <a className="office-brand" href="/#home"><OrbitLogo/> CYRUNE</a>
+  return <PageLink className="office-brand" href="/#home"><OrbitLogo/> CYRUNE</PageLink>
 }
 
 function Information(){
-  const isPrivacy=location.pathname==='/privacy';
+  const isPrivacy=path==='/privacy';
   const policy=websitePolicies[isPrivacy?'/privacy':'/terms'];
-  return <main className="office">
-    <header><Brand/><a href="/#contact">Contact us <ArrowRight size={17}/></a></header>
+  return <><SiteNav/><main className="office site-article">
     <article className="office-text">
       <h1>{policy.title}</h1>
       {policy.sections.map(([heading,text])=><section key={heading}>
@@ -41,18 +42,18 @@ function Information(){
         <p>{text.includes(contactEmail)?<>{text.split(contactEmail)[0]}<a href={'mailto:'+contactEmail}>{contactEmail}</a>{text.split(contactEmail)[1]}</>:text}</p>
       </section>)}
       <nav aria-label="Related information">
-        <a href={isPrivacy?'/terms':'/privacy'}>{isPrivacy?'Terms of Service':'Privacy Policy'}</a>
-        <a href="/blog">Blog</a>
+        <PageLink href={isPrivacy?'/terms':'/privacy'}>{isPrivacy?'Terms of Service':'Privacy Policy'}</PageLink>
+        <PageLink href="/blog">Blog</PageLink>
       </nav>
-      <a className="policy-cookie-team" href="/#nila">
+      <PageLink className="policy-cookie-team" href="/cookies">
         <span className="policy-cookie-art" aria-hidden="true">
           {agents.map(agent=><img src={agent.image} alt="" width={40} height={40} loading="lazy" key={agent.name}/>)}
         </span>
         Meet the Cookies <ArrowRight size={16}/>
-      </a>
-      <a href="/#home"><ArrowLeft size={17}/> Back to CYRUNE</a>
+      </PageLink>
+      <PageLink href="/#home"><ArrowLeft size={17}/> Back to CYRUNE</PageLink>
     </article>
-  </main>
+  </main><SiteFooter/></>
 }
 
 function Owner(){
@@ -116,7 +117,7 @@ function Owner(){
     action(async()=>{await call('/login','POST',{password});setSigned(true)});
   }
   if(!signed)return <main className="office office-login">
-    <header><Brand/><a href="/#home">Back to site <ArrowRight size={16}/></a></header>
+    <header><Brand/><PageLink href="/#home">Back to site <ArrowRight size={16}/></PageLink></header>
     <section><img src={agents[4].image} alt=""/>
       <h1>Owner <em>inbox.</em></h1>
       <p>Review enquiries and manage your demo calendar.</p>
@@ -246,4 +247,4 @@ function Owner(){
   </main>
 }
 
-export default function Office(){return location.pathname==='/owner'?<Owner/>:<Information/>}
+export default function Office(){return path==='/owner'?<Owner/>:<Information/>}

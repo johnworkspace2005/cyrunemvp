@@ -34,7 +34,7 @@
 .phone-screen[data-cookie="Ori"]{--sky:#77efdf;--deep:#099093}
 .phone-screen[data-cookie="Milo"]{--sky:#ffd39a;--deep:#f57642}
 .phone-screen[data-cookie="Luma"]{--sky:#e9c0ff;--deep:#9b5ad8}
-.phone-screen[data-cookie="Tavi"]{--sky:#a2f1cd;--deep:#0d9c68}
+.phone-screen[data-cookie="Tavi"]{--sky:#ffe478;--deep:#946500}
 .phone-screen::before,.phone-screen::after{
   content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:100px;background:#090c18;
 }

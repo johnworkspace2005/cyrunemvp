@@ -1,10 +1,11 @@
+import { LayoutGroup, motion, MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, Check, ChevronDown, ClipboardList, Clock3, Pause, Play, RotateCcw, X } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { OrbitLogo } from '../ui/wordmark';
 import { OwnerPhone } from './owner-phone';
-import { ContinuousTabs, DockContent, DockPicker } from './main-dock';
+import { DockContent, DockPicker } from './main-dock';
 import { advance, draft, examples, nextAction, nextStep, pending, slots, start, status, type Case, type Step } from './cookie-demo';
 import '../../shared/laptop.js';
 import './cookie-workflow.css';
@@ -223,6 +224,19 @@ function Panel({s,act}:Interaction){
     <div className="agent-signature"><img alt="" src={a.image}/><span>{a.name} · {a.role}</span>{s.agent>1&&<span className="preview-flag">Preview</span>}</div>
     {body()}
   </>;
+}
+
+// Adapted from Watermelon Platform Continuous Tabs. Each group owns its layout ID.
+const spring={type:'spring', stiffness:380, damping:30, mass:.9} as const;
+function ContinuousTabs({active,choose}:{active:number;choose:(i:number)=>void}){
+  return <MotionConfig reducedMotion="user"><LayoutGroup id="sample">
+    <div className="sample-tabs" role="group" aria-label="Choose a Cookie example">
+      {agents.map((item,i)=><button key={item.name} aria-pressed={active===i} onClick={()=>choose(i)}>
+        {active===i&&<motion.span aria-hidden="true" layoutId="active-pill" transition={spring} className="tab-surface"/>}
+        <span>{item.name}</span>
+      </button>)}
+    </div>
+  </LayoutGroup></MotionConfig>
 }
 
 export function Walkthrough(){

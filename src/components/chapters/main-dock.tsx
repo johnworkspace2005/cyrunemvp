@@ -1,26 +1,11 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
-import { LayoutGroup, motion, MotionConfig } from 'motion/react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { agents } from '@/data/agents';
-import { OrbitLogo } from '../ui/wordmark';
-import { SlideLabel } from './slide-label';
+import { SiteNav } from '../site/site-nav';
 import './main-dock.css';
 
 const links=[['home','Home'],['nila','Meet the Cookies'],['how-it-works','How it works'],['industries','Industries'],['pricing','Pricing'],['about','About'],['questions','FAQ'],['book-demo','Book a demo'],['contact','Contact']] as const;
-
-// Adapted from Watermelon Platform Continuous Tabs. Each group owns its layout ID.
-const spring={type:'spring', stiffness:380, damping:30, mass:.9} as const;
-export function ContinuousTabs({active,choose}:{active:number;choose:(i:number)=>void}){
-  return <MotionConfig reducedMotion="user"><LayoutGroup id="sample">
-    <div className="sample-tabs" role="group" aria-label="Choose a Cookie example">
-      {agents.map((item,i)=><button key={item.name} aria-pressed={active===i} onClick={()=>choose(i)}>
-        {active===i&&<motion.span aria-hidden="true" layoutId="active-pill" transition={spring} className="tab-surface"/>}
-        <span>{item.name}</span>
-      </button>)}
-    </div>
-  </LayoutGroup></MotionConfig>
-}
 
 type Section = typeof links[number][0];
 type DockTarget = {section:Section; element:HTMLDivElement|null};
@@ -96,50 +81,20 @@ function useVisibleSection(){
   return section;
 }
 
-export function MainDock({children,dialIndex,onDemo}:{children:ReactNode;dialIndex:number;onDemo:()=>void}){
-  const [open,setOpen]=useState(false);
+export function MainDock({children,dialIndex,team}:{children:ReactNode;dialIndex:number;team:string[]}){
   const [element,setElement]=useState<HTMLDivElement|null>(null);
   const current=useVisibleSection();
-  const showTeam=current==='home'||current==='nila';
-  const toggle=useRef<HTMLButtonElement>(null);
-  const nav=useRef<HTMLElement>(null);
-  useLayoutEffect(()=>{
-    const dismiss=(e:PointerEvent)=>{if(!nav.current?.contains(e.target as Node))setOpen(false)};
-    document.addEventListener('pointerdown',dismiss);
-    return ()=>document.removeEventListener('pointerdown',dismiss);
-  },[]);
   return <>
-  <nav className="chapter-nav" ref={nav} aria-label="Explore CYRUNE" onKeyDown={e=>{
-    if(e.key==='Escape'){setOpen(false);toggle.current?.focus()}
-  }} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}
-    onClick={e=>{if((e.target as HTMLElement).closest('a'))setOpen(false)}}>
-    <div className="main-dock" data-section={current==='nila'?'cookies':current} data-context={!showTeam}>
-      <a href="#home" className="chapter-logo" aria-label="CYRUNE home"><OrbitLogo/><span>CYRUNE</span></a>
-      {showTeam&&<MotionConfig reducedMotion="user"><LayoutGroup id="dock">
-        {agents.map(({name},i)=>{
-          const active=current==='nila'&&dialIndex===i;
-          return <a key={name} className="dock-agent" href={'#'+name.toLowerCase()} aria-label={name} aria-current={active?'location':undefined}>
-            {active&&<motion.span layoutId="active-pill" className="tab-surface" transition={spring}/>}
-            <sup>{i+1}</sup><span>{name}</span>
-          </a>
-        })}
-        {current==='nila'&&<span className="dock-role" key={dialIndex}>{agents[dialIndex].role}</span>}
-      </LayoutGroup></MotionConfig>}
-      <div className="dock-slot" ref={setElement} hidden={showTeam}/>
-    </div>
-    <div className="dock-actions">
-      {current==='book-demo'||current==='contact'?
-        <button onClick={onDemo} className="nav-book"><SlideLabel>Choose a time</SlideLabel><ArrowUpRight size={17}/></button>:
-        <a href="#book-demo" className="nav-book"><SlideLabel>Book a demo</SlideLabel><ArrowUpRight size={17}/></a>}
-      <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="chapters-list" aria-label="Menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
-    </div>
-    <div className="chapter-links" hidden={!open} id="chapters-list" data-lenis-prevent="">
-      {links.map(([id,label],i)=><a key={id} href={'#'+id} aria-current={id===current?'location':undefined}>
-        <sup>0{i+1}</sup>{label}<ArrowUpRight size={18}/></a>)}
-      <a href="/owner"><sup>10</sup>Owner login<ArrowUpRight size={18}/></a>
-      <a href="/blog"><sup>11</sup>Blog<ArrowUpRight size={18}/></a>
-    </div>
-  </nav>
-  <DockContext.Provider value={{section:current,element}}>{children}</DockContext.Provider>
-  </>
+    <SiteNav section={current==='nila'?'cookies':current} team={team}>
+      <div className="dock-slot" ref={setElement} hidden={current==='home'||current==='nila'}/>
+      <p className="jump-title">On this page</p>
+      <div className="site-agents">
+        {agents.map(({name},i)=><a key={name} className="dock-agent" href={'#'+name.toLowerCase()}
+          aria-current={current==='nila'&&dialIndex===i?'location':undefined}>{name}</a>)}
+      </div>
+      <div className="site-jumps">{links.slice(2).map(([id,label])=><a key={id} href={'#'+id}
+        aria-current={id===current?'location':undefined}>{label}</a>)}</div>
+    </SiteNav>
+    <DockContext.Provider value={{section:current,element}}>{children}</DockContext.Provider>
+  </>;
 }

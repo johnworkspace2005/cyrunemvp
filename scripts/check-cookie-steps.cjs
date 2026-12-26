@@ -87,6 +87,7 @@ const {chromium,expect}=require('@playwright/test');
   await expect.poll(()=>p.evaluate(()=>scrollY)).toBeGreaterThan(atEnd);
   await p.locator('.chapter-logo').click();
   await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
+  await p.locator('.menu-toggle').click();
   await p.locator('.dock-agent[href="#tavi"]').click();
   await expectCookie('Tavi');
   for(const name of ['Luma','Milo','Ori','Nila']){
@@ -97,6 +98,7 @@ const {chromium,expect}=require('@playwright/test');
   await expect.poll(()=>p.evaluate(()=>scrollY)).toBeLessThan(atStart);
   if(!mobile){
     await p.emulateMedia({reducedMotion:'reduce'});
+    await p.locator('.menu-toggle').click();
     await p.locator('.dock-agent[href="#milo"]').click();
     await expectCookie('Milo');
     await p.waitForTimeout(190);

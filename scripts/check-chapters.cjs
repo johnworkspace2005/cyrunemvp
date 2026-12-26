@@ -62,13 +62,15 @@ await p.locator('.evening-nila').evaluate(image=>image.decode());
 await expect(p.locator('.evening-nila')).toBeVisible();
 await goto('questions');
 for(const item of await p.locator('summary').all()){await item.click();await expect(p.locator('details[open]')).toHaveCount(1)}
-if(width<901)await goto('book-demo');else {await p.locator('.nav-book').click();await p.waitForTimeout(1050)}
+await expect(p.locator('.nav-book')).toHaveAttribute('href','/book-demo?team=ori,tavi');
+await goto('book-demo');
 await expect(p.locator('.agenda')).toContainText('Ori and Tavi');
 await p.locator('.booking .action').click();
 await expect(p.getByRole('dialog')).toContainText('info@cyrunecreative.com');
 await p.getByLabel('Close form').click();
 await p.locator('.chapter-logo').click();
 await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
+await click('Menu');
 await p.locator('.dock-agent[href="#milo"]').click();
 await expect(p.locator('.cookie-story[aria-hidden=false] h2')).toHaveText('Milo');
 await expect(p.locator('.dock-agent[aria-current]')).toHaveAttribute('href','#milo');

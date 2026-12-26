@@ -1,4 +1,5 @@
 "use client";
+import { PageLink } from '../site/page-link';
 import { useEffect, useRef, useState } from 'react';
 import { X, Sparkles } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -133,6 +134,7 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
     <div className="dialog-copy"><p className="eyebrow"><Sparkles size={14}/> COOKIE {agent.symbol} / {agent.role.toUpperCase()}</p>
     <Dialog.Title>{agent.name}</Dialog.Title><h3>{tasks[selected??0][0]}</h3>
     <Dialog.Description id="agent-description">{tasks[selected??0][1]}</Dialog.Description>
+    <PageLink className="agent-more" href={'/cookies/'+agent.name.toLowerCase()}>Meet {agent.name} ↗</PageLink>
     <div className="agent-switcher">{agents.map((a,i)=><button key={a.name} aria-pressed={active===i} onClick={()=>select(i)}>{a.name}</button>)}</div></div>
    </Dialog.Content>
   </Dialog.Portal></Dialog.Root>

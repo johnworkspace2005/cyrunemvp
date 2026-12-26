@@ -10,7 +10,7 @@ export function cookie(id:number) {
   const metal=new T.MeshStandardMaterial({color:0x636974,metalness:.83,roughness:.26});
   const ink=new T.MeshStandardMaterial({color:0x121317,metalness:.43,roughness:.35});
   const glass=new T.MeshStandardMaterial({color:0x090d17,metalness:.29,roughness:.15,envMapIntensity:.30});
-  const lime=new T.MeshBasicMaterial({color:0xcdf22b});
+  const lime=new T.MeshBasicMaterial({color:id===4?0xffdf32:0xcdf22b});
   function part(parent:T.Group,g:T.BufferGeometry,m:T.Material,x:number,y:number,z:number) {
     const obj=new T.Mesh(g,m);
     obj.position.set(x,y,z);
@@ -26,10 +26,10 @@ export function cookie(id:number) {
   const arms:T.Group[]=[],eyes:T.Mesh[]=[],wings:T.Mesh[]=[];
   // Each robot gets a physical detail tied to its role.
   const color=new T.MeshStandardMaterial({
-    color:[0x2f78cf,0x248d89,0xc97741,0x9177c8,0x39967d][id],metalness:.48,roughness:.28,
+    color:[0x2f78cf,0x248d89,0xc97741,0x9177c8,0xffc20c][id],metalness:.48,roughness:.28,
   });
   const light=new T.MeshBasicMaterial({
-    color:[0x91daff,0x98fbe7,0xffc38b,0xd9bdff,0x91efd0][id],
+    color:[0x91daff,0x98fbe7,0xffc38b,0xd9bdff,0xffee84][id],
   });
   const white=new T.MeshBasicMaterial({color:0xf4fff9});
   const badgeY=-.43;

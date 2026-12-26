@@ -29,7 +29,7 @@
 .hq[data-theme="ori"]{--tower-hue:204deg;--tower-light:#cfafff}
 .hq[data-theme="milo"]{--tower-hue:-35deg;--tower-light:#ffbe72}
 .hq[data-theme="luma"]{--tower-hue:121deg;--tower-light:#82e4ef}
-.hq[data-theme="tavi"]{--tower-hue:71deg;--tower-light:#8bf2ab}
+.hq[data-theme="tavi"]{--tower-hue:-18deg;--tower-light:#ffda33}
 .hq[data-theme] img{filter:hue-rotate(var(--tower-hue,0deg)) saturate(1.35);transition:filter .55s ease}
 .hq[data-theme] .neon{border-color:var(--tower-light);transition:border-color .55s ease}
 .hq[data-theme] .neon .orbit-logo{filter:hue-rotate(var(--tower-hue,0deg))}
@@ -74,10 +74,10 @@
   letter-spacing:-.028em;text-wrap:pretty;color:#08090bc7;
 }
 @media(max-width:900px) and (orientation:portrait), (max-aspect-ratio:4/5){
- .company-intro{top:67px;left:6%;width:88%;translate:none}
+ .company-intro{top:calc(67px + var(--nav-extra));left:6%;width:88%;translate:none}
  .company-intro h1{width:min(88%,410px);height:clamp(58px,9svh,114px);margin-left:max(-4.4%,-20.5px)}
  .company-intro p{max-width:57ch;font-size:clamp(14px,2.1vw,18px);line-height:1.35}
- .skyline{inset:calc(80px + clamp(58px,9svh,114px) + 5.5em) 0 0;--size:min(27cqw,22cqh);--radius:36cqw;--lift:18cqh}
+ .skyline{inset:calc(80px + var(--nav-extra) + clamp(58px,9svh,114px) + 5.5em) 0 0;--size:min(27cqw,22cqh);--radius:36cqw;--lift:18cqh}
  .hq{top:22%;width:min(150cqw,112cqh)}
  .flight-path{top:35%;height:48cqh}
 }
@@ -94,7 +94,7 @@
  .segments{margin-top:5px}
 }
 @media(max-height:510px) and (orientation:landscape){
- .company-intro{top:76px;translate:none;width:39%}
+ .company-intro{top:calc(76px + var(--nav-extra));translate:none;width:39%}
  .company-intro h1{height:15svh}
  .company-intro p{font-size:13px}
  .skyline{left:45%}
@@ -107,21 +107,29 @@
  .skyline .signal{font-size:10px;gap:5px;letter-spacing:.05em}
 }
 @media(max-height:680px) and (orientation:portrait){
- .company-intro{top:59px}
+ .company-intro{top:calc(63px + var(--nav-extra))}
  .company-intro h1{height:50px}
- .skyline{top:190px;--lift:13cqh}
+ .skyline{top:calc(190px + var(--nav-extra));--lift:13cqh}
  .skyline .bot,.skyline .flight-path{top:36%}
  .skyline .hq{top:16%}
  .skyline .telemetry{padding:8px 11px}
  .skyline .summary{font-size:12px}
 }
 @media(max-height:370px) and (orientation:landscape){
- .company-intro{top:57px}
+ .company-intro{top:calc(62px + var(--nav-extra))}
  .company-intro h1{height:12svh}
  .company-intro p{font-size:12px}
  .skyline .telemetry{padding:6px 12px}
  .skyline .telemetry strong{font-size:18px}
  .skyline .summary{font-size:12px}
+}
+@media(max-height:410px) and (width < 680px) and (orientation:landscape){
+ .skyline{top:calc(54px + var(--nav-extra))}
+ .skyline .signal,.skyline .segments{display:none}
+ .skyline .telemetry{padding:5px 10px;bottom:1%}
+ .skyline .telemetry strong{font-size:16px;margin:0}
+ .skyline .telemetry strong span{font-size:16px}
+ .skyline .summary{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.company *{animation:none!important}}
 .agent-dialog .dialog-orbit{background:radial-gradient(circle at 30% 25%,var(--paper),var(--lime));opacity:.65}

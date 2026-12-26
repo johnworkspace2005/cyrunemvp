@@ -1,3 +1,4 @@
+import { PageLink } from '../site/page-link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowUpRight, X } from 'lucide-react';
@@ -6,10 +7,10 @@ import { checkRequest, contactEmail, emailContent, emailDraft, hours, indiaDate,
 import './enquiry.css';
 
 export type EnquiryKind='Demo'|'Callback'|'Enquiry';
-type Props={initial:EnquiryKind;team:string[];industries:string[];close:()=>void};
+type Props={initial:EnquiryKind;team:string[];industries:string[];close?:()=>void;inline?:boolean};
 const endpoint='/api/enquiries';
 
-export function Enquiry({initial,team,industries,close}:Props){
+export function Enquiry({initial,team,industries,close,inline=false}:Props){
   const [kind,choose]=useState(initial);
   const [delivery,setDelivery]=useState<'checking'|'inbox'|'draft'>('checking');
   const [date,setDate]=useState('');
@@ -85,18 +86,14 @@ export function Enquiry({initial,team,industries,close}:Props){
     }catch{setError('We couldn’t confirm your request. Retry or use your email app.')}
     setStatus('editing');
   }
-  return <Dialog.Root open onOpenChange={open=>{if(!open && !sending)close()}}>
-    <Dialog.Portal>
-      <Dialog.Overlay className="enquiry-shade"/>
-      <Dialog.Content className="enquiry-sheet" data-lenis-prevent="">
-        <Dialog.Close className="enquiry-close" aria-label="Close form" disabled={sending}><X size={19}/></Dialog.Close>
-        <Dialog.Title>{status==='queued'?'Request received':kind==='Demo'?'Request a demo':kind==='Callback'?'Request a callback':'Get in touch'}</Dialog.Title>
-        <Dialog.Description>{status==='queued'?'Your request is saved with CYRUNE. Reference '+receipt.reference+'.':
-          kind==='Demo'?'Pick a preferred 30-minute slot. Our team will confirm availability by email.':'Tell us about your business and how we can help.'}</Dialog.Description>
+  const title=status==='queued'?'Request received':kind==='Demo'?'Request a demo':kind==='Callback'?'Request a callback':'Get in touch';
+  const description=status==='queued'?'Your request is saved with CYRUNE. Reference '+receipt.reference+'.':
+          kind==='Demo'?'Pick a preferred 30-minute slot. Our team will confirm availability by email.':'Tell us about your business and how we can help.';
+  const content=<>
         {status==='queued'?<>
           <p role="status">{kind==='Demo'?'Your preferred time is on hold pending confirmation.':'Our team can now review your request.'}</p>
           {receipt.waiting&&<p className="receipt-note">Automatic email is pending. You can also <a href={draft.url}>email your details to {contactEmail}</a>.</p>}
-          <Dialog.Close className="enquiry-submit">Done</Dialog.Close></>:
+          {inline?<PageLink className="enquiry-submit" href="/#home">Done</PageLink>:<Dialog.Close className="enquiry-submit">Done</Dialog.Close>}</>:
         <form onSubmit={submit} onChange={edit}>
           <fieldset disabled={sending}>
             <div className="enquiry-types">
@@ -138,6 +135,18 @@ export function Enquiry({initial,team,industries,close}:Props){
             </button>
           </fieldset>
         </form>}
+  </>;
+  if(inline)return <section id="request" className="enquiry-sheet inline-request" tabIndex={-1}>
+    <h2>{title}</h2><p>{description}</p>{content}
+  </section>;
+  return <Dialog.Root open onOpenChange={open=>{if(!open && !sending)close?.()}}>
+    <Dialog.Portal>
+      <Dialog.Overlay className="enquiry-shade"/>
+      <Dialog.Content className="enquiry-sheet" data-lenis-prevent="">
+        <Dialog.Close className="enquiry-close" aria-label="Close form" disabled={sending}><X size={19}/></Dialog.Close>
+        <Dialog.Title>{title}</Dialog.Title>
+        <Dialog.Description>{description}</Dialog.Description>
+        {content}
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>

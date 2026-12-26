@@ -121,7 +121,7 @@
 }
 @media(max-width:720px){
  .chapters .cookie-demo .machine{margin-inline:0}
- .demo-tools{scroll-margin-top:74px}
+ .demo-tools{scroll-margin-top:calc(74px + var(--nav-extra))}
  .record-line{padding-right:18px}
  .cookie-demo .choices{gap:6px}
  .cookie-demo .choices button{font-size:14px;padding-inline:11px}

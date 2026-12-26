@@ -4,7 +4,7 @@
 .ask-launch{touch-action:none;user-select:none;cursor:grab;--orb-size:56px}
 .ask-launch:active{cursor:grabbing}
 .ask-launch .cy-avatar{pointer-events:none}
-.chat-dock{position:fixed;inset:calc(var(--gutter) + 70px) 0 0;z-index:35;pointer-events:none}
+.chat-dock{position:fixed;inset:calc(var(--nav-inset) + var(--nav-height)) 0 0;z-index:35;pointer-events:none}
 .chat-dock .ask-launch{pointer-events:auto}
 .chat-dock .ask-launch[data-placed]{
   inset:auto;

@@ -1,3 +1,4 @@
+import { PageLink } from '../site/page-link';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 
@@ -147,7 +148,7 @@ export function VisitorChat({inside}:{inside:boolean}) {
         <Dialog.Close className="sr-only focus:not-sr-only">Close chat</Dialog.Close>
         <div role="status" aria-live="polite">
           {reply.text && <p className="ask-reply" key={reply.id}>{reply.text}
-            {link&&<Dialog.Close asChild><a className="block underline" href={link.href}>{link.label}</a></Dialog.Close>}
+            {link&&<Dialog.Close asChild><PageLink className="block underline" href={link.href}>{link.label}</PageLink></Dialog.Close>}
           </p>}
         </div>
         <PromptBar inputRef={input} value={draft} onChange={setDraft} onSend={async(question:string)=>{

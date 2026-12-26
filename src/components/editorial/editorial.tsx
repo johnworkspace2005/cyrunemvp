@@ -1,3 +1,5 @@
+import { PageLink } from '../site/page-link';
+import { SiteNav } from '../site/site-nav';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { articles, blogDescription } from '@/data/editorial';
@@ -9,14 +11,6 @@ const path=location.pathname.replace(/\/$/,'');
 const article=articles.find(post=>href(post.slug)===path);
 type Post=typeof articles[number];
 
-function Navigation(){
-  return <header className="editorial-nav">
-    <a className="editorial-brand" href="/#home"><OrbitLogo/> CYRUNE</a>
-    <a href="/blog" aria-current={path==='/blog'?'page':undefined}>Blog</a>
-    <a className="editorial-cta" href="/#book-demo">Book a demo <ArrowUpRight size={16}/></a>
-  </header>;
-}
-
 function Artwork({post}:{post:Post}){
   return <div className="post-art" data-theme={post.theme} aria-hidden="true">
     <div className="post-orbit"><i/><i/></div>
@@ -25,14 +19,14 @@ function Artwork({post}:{post:Post}){
 }
 
 function PostCard({post,featured=false}:{post:Post;featured?:boolean}){
-  return <a className={'post-card'+(featured?' post-featured':'')} href={href(post.slug)}>
+  return <PageLink className={'post-card'+(featured?' post-featured':'')} href={href(post.slug)}>
     <Artwork post={post}/>
     <div className="post-copy">
       <p className="post-meta">{post.category} <span>·</span> {post.minutes} min read</p>
       <h2>{post.title}</h2><p>{post.description}</p>
       <span className="post-more">Read article <ArrowRight size={17}/></span>
     </div>
-  </a>;
+  </PageLink>;
 }
 
 function Blog(){
@@ -45,15 +39,15 @@ function Blog(){
 
 function Story({post}:{post:Post}){
   return <main id="editorial-main">
-    <a className="editorial-back" href="/blog"><ArrowLeft size={16}/> All articles</a>
+    <PageLink className="editorial-back" href="/blog"><ArrowLeft size={16}/> All articles</PageLink>
     <article>
       <div className="story-head"><div>
         <p className="post-meta">{post.category} · {post.minutes} min read</p>
         <h1>{post.title}</h1><p>{post.description}</p>
       </div><Artwork post={post}/></div>
       <div className="editorial-prose">{post.sections.map(([title,text])=><section key={title}><h2>{title}</h2><p>{text}</p></section>)}
-        <p><a href={'/cookies/'+post.agent.toLowerCase()}>Meet {post.agent}, the Cookie featured in this guide</a></p>
-        <a className="editorial-cta" href="/#how-it-works">Explore the walkthrough <ArrowUpRight size={17}/></a>
+        <p><PageLink href={'/cookies/'+post.agent.toLowerCase()}>Meet {post.agent}, the Cookie featured in this guide</PageLink></p>
+        <PageLink className="editorial-cta" href="/how-it-works">Explore the walkthrough <ArrowUpRight size={17}/></PageLink>
       </div>
     </article>
   </main>;
@@ -62,14 +56,13 @@ function Story({post}:{post:Post}){
 export default function Editorial(){
   const title=article?.title??(path==='/blog'?'Blog':'Page not found');
   document.title=title+' | CYRUNE';
-  return <div className="editorial">
-    <Navigation/>
+  return <><SiteNav/><div className="editorial site-article">
     {article?<Story post={article}/>:path==='/blog'?<Blog/>:
-      <main id="editorial-main" className="editorial-heading"><h1>Article not found.</h1><a href="/blog">Browse the blog</a></main>}
+      <main id="editorial-main" className="editorial-heading"><h1>Article not found.</h1><PageLink href="/blog">Browse the blog</PageLink></main>}
     <footer className="editorial-footer">
-      <a className="editorial-brand" href="/#home"><OrbitLogo/> CYRUNE</a>
-      <a href="/blog">Blog</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a>
-      <a href="mailto:info@cyrunecreative.com">Contact</a>
+      <PageLink className="editorial-brand" href="/#home"><OrbitLogo/> CYRUNE</PageLink>
+      <PageLink href="/blog">Blog</PageLink><PageLink href="/privacy">Privacy Policy</PageLink><PageLink href="/terms">Terms of Service</PageLink>
+      <PageLink href="/contact">Contact</PageLink>
     </footer>
-  </div>;
+  </div></>;
 }

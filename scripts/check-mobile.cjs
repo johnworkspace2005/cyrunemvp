@@ -134,7 +134,10 @@ async function exercise(browser,mode,width,height) {
         await expect(page.locator('.dock-agent[aria-current]')).toHaveAttribute('href','#nila');
         await page.waitForTimeout(620);
         await swipe();
-      }else await page.locator('.dock-agent[href="#ori"]').click();
+      }else {
+        await page.locator('.menu-toggle').click();
+        await page.locator('.dock-agent[href="#ori"]').click();
+      }
       await expect(page.locator('.cookie-story[aria-hidden=false] h2')).toHaveText('Ori');
       await page.waitForTimeout(600);
       await snap('dial');

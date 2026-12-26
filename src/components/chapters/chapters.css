@@ -345,15 +345,16 @@
   .picker{justify-self:center}
 }
 @media(max-width:720px){
-  .chapters{--space:84px}
+  .chapters{--space:calc(84px + var(--nav-extra))}
+  .chapters .about{padding-top:var(--space)}
   .scene{min-height:435px}
   .scene p{font-size:15px}
   .book-ring:before,.book-ring:after{display:none}
-  .book-ring div:nth-child(1){top:10%}
-  .book-ring div:nth-child(2){top:11%}
-  .book-ring div:nth-child(5){top:9%}
+  .book-ring div:nth-child(1){top:calc(10% + var(--nav-extra))}
+  .book-ring div:nth-child(2){top:calc(11% + var(--nav-extra))}
+  .book-ring div:nth-child(5){top:calc(9% + var(--nav-extra))}
   .book-ring div:nth-child(3),.book-ring div:nth-child(4){bottom:5%}
-  .booking{padding-top:max(185px,40vw)}
+  .booking{padding-top:calc(max(185px,40vw) + var(--nav-extra))}
   .night .workbench{margin-top:20px}
   .sectors{gap:8px}
   .sectors button{font-size:clamp(13px,3.6vw,16px)}
@@ -398,3 +399,5 @@
  .night .machine{width:110%;margin-left:-5%}
 }
 @media(max-width:720px){.booking{min-height:max(100svh - 2 * var(--gutter),740px)}}
+
+.chapter-more{display:inline-flex;align-items:center;gap:10px;margin-top:24px;font-size:17px;text-decoration:underline;text-underline-offset:5px}

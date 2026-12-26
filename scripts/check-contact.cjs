@@ -1,16 +1,31 @@
 const {chromium,expect}=require('@playwright/test');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome'});
  const url=process.env.PREVIEW_URL||'http://127.0.0.1:4174/';
+ const origin=new URL(url).origin;
+ if(new URL(url).hostname!=='127.0.0.1')throw Error('Use a local preview only');
+ const browser=await chromium.launch({channel:'chrome',args:['--disable-background-networking']});
  try{
  for(const width of [1440,390]){
-  const p=await browser.newPage({viewport:{width,height:width===390?844:900},hasTouch:width===390,isMobile:width===390,reducedMotion:'reduce'});
-  p.setDefaultTimeout(6000);
-  const errors=[];p.on('pageerror',err=>errors.push(err.message));
+  const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:width===390?844:900},hasTouch:width===390,isMobile:width===390,reducedMotion:'reduce'});
+  context.setDefaultTimeout(9000);
+  const p=await context.newPage();
+  const errors=[];context.on('weberror',err=>errors.push(err.error().message));
+  await context.route('**/*',route=>{
+    const request=route.request();
+    return request.method()==='GET'&&new URL(request.url()).origin===origin?route.continue():route.abort();
+  });
+  async function follow(page,link){
+    const previous=page.url(),href=await link.getAttribute('href');
+    const [next]=await Promise.all([page.waitForEvent('popup'),link.click()]);
+    await next.waitForURL(new URL(href,previous).href,{waitUntil:'domcontentloaded'});
+    expect(page.url()).toBe(previous);
+    expect(await next.evaluate(()=>window.opener===null)).toBe(true);
+    return next;
+  }
   const posts=[];
   let delivery='draft';
   // Exercise the static fallback and transient errors without creating any leads.
-  await p.route('**/api/enquiries',async route=>{
+  await context.route(origin+'/api/enquiries',async route=>{
     const req=route.request();
     if(req.method()==='GET')return route.fulfill({json:{delivery}});
     const id=req.headers()['idempotency-key'];
@@ -20,7 +35,7 @@ const {chromium,expect}=require('@playwright/test');
   await p.goto(url+'#book-demo');
   await expect(p.locator('.main-dock')).toHaveAttribute('data-section','book-demo');
   await p.locator('.booking .action').click();
-  const dialog=p.getByRole('dialog');
+  let enquiryPage,dialog=p.locator('.enquiry-sheet');
   await expect(dialog.getByText('Open email app')).toBeVisible();
   await expect(dialog).toContainText('info@cyrunecreative.com');
   await p.screenshot({path:'review/contact-'+width+'.jpg',quality:92});
@@ -28,7 +43,7 @@ const {chromium,expect}=require('@playwright/test');
   await p.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   delivery='inbox';
-  await p.route('**/api/availability?*',route=>route.fulfill({json:{available:['12:30']}}));
+  await context.route(origin+'/api/availability?*',route=>route.fulfill({json:{available:['12:30']}}));
   const fill=async()=>{
     for(const [name,value] of Object.entries({name:'Demo Person',business:'Test Co',email:'example@example.invalid',phone:'+91 90000 00000',message:'A sample question.'}))
       await dialog.locator('[name='+name+']').fill(value);
@@ -38,7 +53,10 @@ const {chromium,expect}=require('@playwright/test');
   for(const kind of ['Demo','Callback','Enquiry']){
     if(kind==='Demo')await p.locator('.booking .action').click();
     if(kind==='Callback')await p.locator('.booking .callback').click();
-    if(kind==='Enquiry')await p.locator('.end-info button').click();
+    if(kind==='Enquiry'){
+      enquiryPage=await follow(p,p.locator('.end-info a[href="/contact"]'));
+      dialog=enquiryPage.locator('.inline-request');
+    }
     await expect(dialog.getByRole('button',{name:kind,exact:true})).toHaveAttribute('aria-pressed','true');
     await fill();
     if(kind==='Demo'){
@@ -55,15 +73,23 @@ const {chromium,expect}=require('@playwright/test');
     await expect(dialog).toContainText('Request received');
     expect(posts.at(-1).data.kind).toBe(kind);
     expect(posts.at(-1).data.email).toBe('example@example.invalid');
-    await dialog.getByRole('button',{name:'Done'}).click();
+    if(kind==='Enquiry'){
+      const home=await follow(enquiryPage,dialog.getByRole('link',{name:'Done'}));
+      await home.close();
+      await enquiryPage.close();
+      await p.bringToFront();
+    }else await dialog.getByRole('button',{name:'Done'}).click();
   }
   await expect(p.locator('.end-info a').first()).toHaveAttribute('href','mailto:info@cyrunecreative.com');
+  await context.route(origin+'/api/orbit',route=>route.fulfill({json:{text:'Contact info@cyrunecreative.com',action:'contact'}}));
   await p.getByRole('button',{name:'Ask CYRUNE'}).click();
   await p.getByLabel('Your question').fill('Contact email');
   await p.getByLabel('Your question').press('Enter');
   await expect(p.locator('.ask-reply')).toContainText('info@cyrunecreative.com');
+  const contact=await follow(p,p.locator('.ask-reply a'));
+  await expect(contact.locator('.inline-request')).toBeVisible();
   expect(errors).toEqual([]);console.log(width,'draft, demo retry, callback, enquiry and Orbit passed');
-  await p.close();
+  await context.close();
  }
  }finally{await browser.close()}
 })();

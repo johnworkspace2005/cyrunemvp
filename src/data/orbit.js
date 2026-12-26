@@ -10,9 +10,9 @@ const topics = [
 ];
 
 export const orbitLinks={
-  book_demo:{href:'#book-demo',label:'Book a demo'},
-  contact:{href:'#contact',label:'Contact CYRUNE'},
-  walkthrough:{href:'#how-it-works',label:'Try the walkthrough'}
+  book_demo:{href:'/book-demo',label:'Book a demo'},
+  contact:{href:'/contact',label:'Contact CYRUNE'},
+  walkthrough:{href:'/how-it-works',label:'Try the walkthrough'}
 };
 export const orbitSections=['home','cookies','how-it-works','industries','pricing','about','questions','book-demo','contact'];
 export function validOrbitReply(reply){

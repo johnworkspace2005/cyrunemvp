@@ -1,11 +1,11 @@
 import { agents } from '@/data/agents';
 import './evening-scene.css';
 
-export function EveningScene(){
+export function EveningScene({eager=false}:{eager?:boolean}={}){
   return <div className="evening-scene">
     <div className="evening-sun" aria-hidden="true"/>
     <img className="evening-nila" src={agents[0].image}
-      width={1024} height={1024} loading="lazy" decoding="async"
+      width={1024} height={1024} loading={eager?"eager":"lazy"} decoding="async"
       alt="Nila at sunset."/>
     <svg className="evening-stars" viewBox="0 0 600 600" aria-hidden="true">
       <defs>

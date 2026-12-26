@@ -8,7 +8,7 @@ const brand='CYRUNE';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cookiePath=c=>'/cookies/'+c[0];
 const link=(p,t,cta=false)=>'<a href="'+escape(p)+'" target="_blank" rel="noopener" title="Opens in a new tab"'+(cta?' class="seo-cta"':'')+'>'+escape(t)+'</a>';
-const navigation=()=>'<nav aria-label="Explore CYRUNE">'+link("/","Home")+" "+link("/cookies","AI Agents")+" "+cookies.map(c=>link(cookiePath(c),c[1])).join(' ')+
+const navigation=()=>'<nav aria-label="Explore CYRUNE">'+link("/","Home")+" "+link("/cookies","AI Employees")+" "+cookies.map(c=>link(cookiePath(c),c[1])).join(' ')+
  ' '+link('/how-it-works','How it works')+' '+link('/industries','Industries')+' '+link('/pricing','Pricing')+' '+link('/about','About')+' '+link('/questions','Questions')+' '+link('/book-demo','Book a demo')+' '+link('/contact','Contact')+' '+link('/blog','Blog')+' '+link('/privacy','Privacy Policy')+' '+link('/terms','Terms of Service')+'</nav>';
 const articlePath=article=>'/blog/'+article.slug;
 const paths=['/',...cookies.map(cookiePath),...Object.keys(pages),'/blog',...articles.map(articlePath),...Object.keys(websitePolicies)];
@@ -40,7 +40,7 @@ function pageGraph(path,title,description,art){
  const graph=[organization,website,page];
  if(path!=='/'){
   const trail=[['/','Home']];
-  if(agent)trail.push(['/cookies','AI Agents']);
+  if(agent)trail.push(['/cookies','AI Employees']);
   if(article)trail.push(['/blog','Blog']);
   trail.push([path,agent?.[1]||article?.title||websitePolicies[path]?.title||pages[path]?.[2]||'Blog']);
   page.breadcrumb=ref(url+'#breadcrumb');
@@ -123,7 +123,7 @@ function landing(path,c,page,readIndex,noindex){
  '<h1>'+escape(heading)+'</h1><p>'+escape(c?c[3]:desc)+'</p>'+(c?portrait(art):'')+
  sections.map(([h,p])=>'<section><h2>'+escape(h)+'</h2><p>'+escape(p)+'</p></section>').join('')+
  (path==='/cookies'?'<p>'+cookies.map(c=>link(cookiePath(c),c[1]+' — '+c[2])).join(' · ')+'</p>':'')+
- (c?'<p>'+link('/cookies','Compare all five AI agents')+'</p>':'')+
+ (c?'<p>'+link('/cookies','Compare all five AI employees')+'</p>':'')+
  '<p>'+link(action,path==='/book-demo'?'Open booking experience':'Explore in the interactive experience',true)+'</p></main>'+
  '<footer>'+navigation()+'</footer></div>';
  return appHtml(readIndex,head(title,desc,path,noindex,structured,art),fallback);
@@ -155,8 +155,8 @@ export function seoResponse(req,readIndex){
  const blog=path==='/blog';
  const policy=websitePolicies[path];
  if(!(article||blog||['/','/privacy','/terms','/owner','/cyrune','/home'].includes(path)))return null;
- let title='CYRUNE | AI Agents for Business Operations';
- let desc='Meet CYRUNE’s five AI agents, called Cookies, for enquiries, scheduling, follow-ups, customer care and daily operations.';
+ let title='CYRUNE | AI Employees for Business Operations';
+ let desc='Meet CYRUNE’s five AI employees, called Cookies, for enquiries, scheduling, follow-ups, customer care and daily operations.';
  if(path==='/owner'){title='Owner Dashboard | CYRUNE';desc='Private CYRUNE owner dashboard.'}
  if(policy){title=policy.title+' | CYRUNE';desc=policy.description;}
  if(article){title=article.title+' | CYRUNE';desc=article.description;}
@@ -166,10 +166,10 @@ export function seoResponse(req,readIndex){
  const structured=noindex?null:pageGraph(canonical,title,desc,art);
  let fallback;
  if(path==='/'){
-  fallback='<main class="seo-page"><h1>CYRUNE AI agents for business</h1><p>'+escape(answers[0][1])+'</p>'+
+  fallback='<main class="seo-page"><h1>CYRUNE AI employees for business</h1><p>'+escape(answers[0][1])+'</p>'+
    '<section><h2>What does each Cookie do?</h2><ul>'+
    cookies.map(c=>'<li>'+link(cookiePath(c),c[1]+' — '+c[2])+' '+escape(c[3])+'</li>').join('')+
-   '</ul></section><p>'+link('/how-it-works','Follow an enquiry through the five agents')+'</p>'+navigation()+'</main>';
+   '</ul></section><p>'+link('/how-it-works','Follow an enquiry through the five AI employees')+'</p>'+navigation()+'</main>';
  }
  if(article||blog||policy){
   const content=article||policy;

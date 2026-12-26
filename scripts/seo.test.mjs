@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {orbitReply} from '../src/data/orbit.js';
 import {seoResponse} from '../server/seo.mjs';
 const index='<!doctype html><html><head><title>Old</title><meta name="description" content="Old"></head><body><div id="root">Loading</div><script type="module" src="/assets/entry.js"></script></body></html>';
 const get=(url,host='cyrunecreative.com')=>seoResponse({url,headers:{host}},()=>index);
 test('homepage provides searchable content and canonical metadata',()=>{
   const r=get('/');assert.equal(r.status,200);
-  assert.match(r.body,/<h1>CYRUNE AI agents for business/);
+  assert.match(r.body,/<h1>CYRUNE AI employees for business/);
   assert.match(r.body,/rel="canonical" href="https:\/\/cyrunecreative.com\//);
   assert.match(r.body,/<div id="root"><main[\s\S]*?href="\/cookies\/nila"/);
   assert.doesNotMatch(r.body,/class="seo-links"/);
@@ -160,4 +161,23 @@ test('preview aliases and the owner inbox stay out of public structured data',()
     assert.doesNotMatch(r.body,/application\/ld\+json/);
   }
   assert.equal(get('/book-demo/?team=ori').headers.Location,site+'/book-demo?team=ori');
+});
+
+test('AI employee branding is consistent in page copy, search, social cards and chat',()=>{
+  const title='CYRUNE | AI Employees for Business Operations';
+  const home=get('/').body;
+  assert.ok(home.includes('<title>'+title+'</title>'));
+  for(const name of ['og:title','twitter:title'])assert.ok(home.includes(name+'" content="'+title+'"'));
+  const oldTerm=/\bagents?\b/i;
+  for(const url of urls){
+    const html=get(new URL(url).pathname).body;
+    assert.doesNotMatch(html,oldTerm,url);
+    assert.match(html,/AI Employees/);
+  }
+  assert.doesNotMatch(get('/llms.txt').body,oldTerm);
+  for(const prompt of ['AI employee','Who are the AI employees?','AI agents','What is CYRUNE?']){
+    const {text}=orbitReply(prompt);
+    assert.match(text,/AI employees/i);
+    assert.doesNotMatch(text,oldTerm);
+  }
 });

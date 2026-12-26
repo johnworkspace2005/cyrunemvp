@@ -36,9 +36,9 @@ export function orbitReply(question) {
     return {action:'walkthrough',text:'For example, Nila finds out what a new customer needs. Ori offers times and sends a booking reminder. If the lead goes quiet, Milo follows up. Luma handles questions and Tavi reports on the day.'};
   const matches = agents.filter((a,i)=>new RegExp('\\b'+a.name+'\\b','i').test(q) || topics[i].test(q));
   if (matches.length) return {action:'walkthrough',text:matches.map(a=>a.name+' '+a.description[0].toLowerCase()+a.description.slice(1)).join(' ')};
-  if (/cookie|agents|team|how many/.test(q))
-    return {action:'walkthrough',text:'Cookies are CYRUNE’s AI agents for businesses. '+agents.map(a=>a.name+' handles '+a.role.toLowerCase()).join('. ')+'.'};
+  if (/cookie|employees?|agents?|team|how many/.test(q))
+    return {action:'walkthrough',text:'Cookies are CYRUNE’s five AI employees. '+agents.map(a=>a.name+' handles '+a.role.toLowerCase()).join('. ')+'.'};
   if (/cyrune|business|company|services|offer|what do you|help me|^hi\b|hello|^hey\b/.test(q))
-    return {action:'walkthrough',text:'CYRUNE builds AI agents for businesses. They answer enquiries, book appointments, follow up with leads, handle customer questions and send daily reports.'};
+    return {action:'walkthrough',text:'CYRUNE builds AI employees for businesses. They answer enquiries, book appointments, follow up with leads, handle customer questions and send daily reports.'};
   return {action:'contact',text:'I don’t have that information on this site. Try asking “What does CYRUNE do?” or “Who handles bookings?”'};
 }

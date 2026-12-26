@@ -1,9 +1,9 @@
 export const cookies=[
- ['nila','Nila','AI Enquiry Agent','Answers new enquiries and finds out what customers need.','Nila is CYRUNE’s AI enquiry agent. Nila replies to new customers and asks what they need so your team can plan the next step.'],
- ['ori','Ori','AI Scheduling Agent','Offers appointment times and sends reminders.','Ori checks availability, offers free slots and helps customers book appointments. Your team can review requests in the CYRUNE owner inbox.'],
- ['milo','Milo','AI Follow-up Agent','Checks in with leads who have gone quiet.','Milo is CYRUNE’s follow-up agent. When a lead goes quiet after a quote, Milo prepares a check-in for your approval.'],
- ['luma','Luma','AI Customer Care Agent','Answers routine questions and brings complaints to the owner.','Luma answers routine questions from your approved FAQ. When a customer complains, Luma brings you a draft to review, edit or replace.'],
- ['tavi','Tavi','AI Operations Agent','Monitors the Cookies, flags blockers and prepares daily reports.','Tavi monitors the other CYRUNE agents, flags stalled enquiries and sends a daily report showing which bookings or follow-ups need your attention.']
+ ['nila','Nila','AI Employee for Enquiries','Answers new enquiries and finds out what customers need.','Nila is CYRUNE’s AI employee for enquiries. When a new customer gets in touch, Nila asks what they need so your team can plan the next step.'],
+ ['ori','Ori','AI Employee for Scheduling','Offers appointment times and sends reminders.','Ori checks availability, offers free slots and helps customers book appointments. Your team can review requests in the CYRUNE owner inbox.'],
+ ['milo','Milo','AI Employee for Follow-ups','Checks in with leads who have gone quiet.','Milo is CYRUNE’s AI employee for follow-ups. When a lead goes quiet after a quote, Milo prepares a check-in for your approval.'],
+ ['luma','Luma','AI Employee for Customer Care','Answers routine questions and brings complaints to the owner.','Luma answers routine questions from your approved FAQ. When a customer complains, Luma brings you a draft to review, edit or replace.'],
+ ['tavi','Tavi','AI Employee for Operations','Monitors the Cookies, flags blockers and prepares daily reports.','Tavi monitors the other CYRUNE AI employees, flags stalled enquiries and sends a daily report showing which bookings or follow-ups need your attention.']
 ];
 export const examples=[
   ['A customer asks about a flat', 'Nila asks which neighbourhood they prefer and when they would like to visit.'],
@@ -22,7 +22,7 @@ export const industries=[
   ['Home services','The kitchen pipe is leaking. Can someone come now?','Luma alerts you to the urgent repair so you can step in and coordinate a visit.'],
 ];
 export const answers=[
- ['What is CYRUNE?','CYRUNE builds AI agents called Cookies for local businesses. They answer enquiries, manage appointments, follow up with leads, handle customer questions and send daily reports.'],
+ ['What is CYRUNE?','CYRUNE builds AI employees called Cookies for local businesses. They answer enquiries, manage appointments, follow up with leads, handle customer questions and send daily reports.'],
  ['What does each Cookie do?','Nila answers enquiries, Ori helps book appointments, Milo follows up with quiet leads, Luma handles routine customer questions and escalates complaints, and Tavi flags blockers and prepares daily reports.'],
  ['How quickly do Cookies reply?','Cookies aim to reply in about a minute. Important messages can wait for your approval.'],
  ['How does appointment scheduling work?','Ori checks availability, offers free appointment slots and sends reminders. The CYRUNE team helps connect your calendar and set your business hours.'],
@@ -33,23 +33,23 @@ export const answers=[
  ['How do I book a CYRUNE demo?','Use the booking form to choose an available time for a 30-minute demo, or request a callback. You can also email info@cyrunecreative.com.']
 ];
 export const pages={
- '/cookies':['Meet the Five AI Agents Called Cookies | CYRUNE','Compare CYRUNE’s five AI agents. Nila handles enquiries, Ori books appointments, Milo follows up, Luma supports customers and Tavi reports on daily work.','Meet the Cookies',cookies.map(([,name,,summary])=>[name,summary])],
- '/how-it-works':['How CYRUNE AI Agents Work Together','Follow a sample customer enquiry from Nila’s first reply to Tavi’s daily report. See how appointments, follow-ups and owner approvals work.','How CYRUNE works',[
+ '/cookies':['Meet the Cookies | CYRUNE’s Five AI Employees','Compare CYRUNE’s five AI employees. Nila handles enquiries, Ori books appointments, Milo follows up, Luma supports customers and Tavi reports on daily work.','Meet the Cookies',cookies.map(([,name,,summary])=>[name,summary])],
+ '/how-it-works':['How CYRUNE AI Employees Work Together','Follow a sample customer enquiry from Nila’s first reply to Tavi’s daily report. See how appointments, follow-ups and owner approvals work.','How CYRUNE works',[
   ['Meet the team','Nila handles enquiries, Ori helps schedule appointments, Milo follows up, Luma supports customers and Tavi monitors operations.'],
   ['Set your rules','The CYRUNE team helps connect your calendar and set your opening hours, business rules and preferred tone.'],
   ['Review what matters','Use the owner inbox to review requests and manage decisions. Customer concerns can be brought to your team.']]],
- '/industries':['AI Agents for Local Businesses | CYRUNE','See how CYRUNE Cookies support clinics, salons, coaching institutes, real estate, travel, showrooms and home services.','AI agents for local businesses',industries.map(([sector,question,answer])=>[sector,'“'+question+'” '+answer])],
- '/pricing':['AI Agent Pricing and Custom Quotes | CYRUNE','CYRUNE’s monthly price depends on the AI agents you choose and your message volume. Select a team and request a quote during a demo.','Choose your Cookie team',[
+ '/industries':['AI Employees for Local Businesses | CYRUNE','See how CYRUNE Cookies support clinics, salons, coaching institutes, real estate, travel, showrooms and home services.','AI employees for local businesses',industries.map(([sector,question,answer])=>[sector,'“'+question+'” '+answer])],
+ '/pricing':['AI Employee Pricing and Custom Quotes | CYRUNE','CYRUNE’s monthly price depends on the AI employees you choose and your message volume. Select a team and request a quote during a demo.','Choose your Cookie team',[
   ['How quotes work','Your monthly quote depends on the Cookies you choose and the number of messages you receive.'],
   ['Start small','Start with one or two Cookies and discuss your calendar, replies and business rules during a demo.']]],
- '/about':['About CYRUNE','John Kothapalli and Prudvini Naidu founded CYRUNE to build AI agents that help local businesses manage enquiries, bookings and customer care.','About CYRUNE',[
+ '/about':['About CYRUNE','John Kothapalli and Prudvini Naidu founded CYRUNE to build AI employees that help local businesses manage enquiries, bookings and customer care.','About CYRUNE',[
   ['Our purpose','We started CYRUNE so local business owners could put down their phones after closing time.'],
   ['Our founders','John Kothapalli is the founder and Prudvini Naidu is the co-founder. The team helps set up Cookies around your hours, calendar and communication style.']]],
- '/questions':['CYRUNE FAQ | AI Agent Setup, Pricing and Approvals','Learn how CYRUNE sets up your AI agents, how quickly they respond, when a customer concern goes to you and how monthly quotes work.','Frequently asked questions',answers],
- '/book-demo':['Book a 30-Minute AI Agent Demo | CYRUNE','Request a 30-minute CYRUNE demo to see how AI Cookies handle customer enquiries and appointments.','Book a CYRUNE demo',[
+ '/questions':['CYRUNE FAQ | AI Employee Setup, Pricing and Approvals','Learn how CYRUNE sets up your AI employees, how quickly they respond, when a customer concern goes to you and how monthly quotes work.','Frequently asked questions',answers],
+ '/book-demo':['Book a 30-Minute AI Employee Demo | CYRUNE','Request a 30-minute CYRUNE demo to see how AI Cookies handle customer enquiries and appointments.','Book a CYRUNE demo',[
   ['What to expect','Bring a question your customers often ask. In 30 minutes, we’ll show how the team replies and how you can approve it.'],
   ['Choose a time','Choose an available date and time in the demo form or request a callback.']]],
- '/contact':['Contact CYRUNE | Enquiries and Callbacks','Email info@cyrunecreative.com, call +91 99082 21370 or send an enquiry about CYRUNE’s AI agents. You can also request a callback.','Contact CYRUNE',[
+ '/contact':['Contact CYRUNE | Enquiries and Callbacks','Email info@cyrunecreative.com, call +91 99082 21370 or send an enquiry about CYRUNE’s AI employees. You can also request a callback.','Contact CYRUNE',[
   ['Email us','Write to info@cyrunecreative.com or use the enquiry form in the interactive experience.'],
   ['Request a callback','Use the callback option to share your details with the CYRUNE team.']]]
 };

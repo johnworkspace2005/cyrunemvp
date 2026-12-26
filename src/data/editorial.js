@@ -23,10 +23,10 @@ export const articles = [
   },
   {
     slug:'customer-care-handoffs', category:'Customer care', agent:'Luma', theme:'lilac', minutes:3,
-    title:'When an AI agent should hand off',
+    title:'When an AI employee should hand over to a person',
     description:'Give routine questions quick answers and put complaints and exceptions in the right hands.',
     sections:[
-      ['Define the repeatable answers', 'Start with questions your team already answers consistently, such as opening hours, an appointment process, or what to bring. Give the agent a clear source and a person who keeps that information current.'],
+      ['Define the repeatable answers', 'Start with questions your team already answers consistently, such as opening hours, an appointment process, or what to bring. Give your AI employee a reliable source and assign someone to keep it current.'],
       ['Choose the cases a person should review', 'Complaints, payment disputes, exceptions, and safety concerns are good candidates for human review. Write down when to stop and who gets the case, including what happens outside business hours.'],
       ['Carry the context forward', 'A handoff should include what the customer asked for, which answer they received, and what remains unresolved. Acknowledge the issue and avoid promising an outcome someone still needs to approve.'],
       ['Review the handoffs together', 'Look for common cases the team could answer more consistently and for messages that should have been escalated sooner. In the walkthrough, Luma passes concerns to the owner for a personal reply.'],

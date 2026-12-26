@@ -7,7 +7,7 @@ const agents=['nila','ori','milo','luma','tavi'];
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--disable-background-networking']});
  try{
-  for(const [width,height] of [[722,667],[904,740],[1072,800],[1440,900],[390,844],[320,640]]){
+  for(const [width,height] of [[680,667],[720,700],[850,740],[904,740],[1072,800],[1440,900],[390,844],[320,640]]){
    const mobile=width<700;
    const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,
      reducedMotion:width===320?'reduce':'no-preference',serviceWorkers:'block'});
@@ -64,6 +64,8 @@ const agents=['nila','ori','milo','luma','tavi'];
        if(document.documentElement.scrollWidth>innerWidth+1)result.push('overflow');
        const boxes=[logo,r,document.querySelector('.menu-toggle').getBoundingClientRect()];
        if(links.length!==8)result.push('missing navigation links');
+       if(links[2]?.textContent!=='AI Employees')result.push('employee navigation label');
+       if(/\bagents?\b/i.test(document.body.innerText))result.push('retired product terminology');
        for(const link of links){
          const b=link.getBoundingClientRect();
          if(!b.width||b.height<30||b.left<nav.left||b.right>nav.right||b.top<nav.top||b.bottom>nav.bottom||
@@ -132,7 +134,7 @@ const agents=['nila','ori','milo','luma','tavi'];
    await expect(hint).toBeInViewport();
    const hintBox=await hint.boundingBox();
    expect(hintBox.x+hintBox.width).toBeLessThan(width);
-   if(mobile)expect(Math.abs(hintBox.x+hintBox.width/2-width/2)).toBeLessThan(2);
+   if(width<=height)expect(Math.abs(hintBox.x+hintBox.width/2-width/2)).toBeLessThan(2);
    await expect(page.locator('.cookie-interior')).toHaveCSS('--cookie-wash-c',/ffdb53|255, 219, 83/);
    await press(page.locator('.dial-stop[href="#ori"]'));
    await expect(page.locator('.cookie-interior')).toHaveAttribute('data-agent','ori');

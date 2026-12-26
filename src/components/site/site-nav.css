@@ -52,16 +52,16 @@
   .menu-toggle{width:40px}
   .dock-actions{gap:2px}
 }
-@media(680px <= width < 910px){
+@media(720px <= width < 910px){
   .nav-book{font-size:13px;padding-inline:10px}
   .nav-book svg{display:none}
   .site-primary a{padding-inline:clamp(5px,calc(3vw - 16px),8px)}
 }
-@media(680px <= width < 812px){
+@media(720px <= width < 850px){
   .chapter-nav .chapter-logo span{display:none}
   .chapter-nav .chapter-logo svg{width:32px;height:32px}
 }
-@media(width < 680px){
+@media(width < 720px){
   :root{--nav-extra:36px;--nav-height:calc(52px + var(--nav-extra))}
   .chapter-nav{padding:3px 4px calc(3px + var(--nav-extra)) 12px;gap:4px}
   .site-primary{

@@ -6,7 +6,7 @@ import './site-nav.css';
 
 export const path=location.pathname.replace(/\/+$/,'')||'/';
 const primary=[
-  ['/', 'Home'],['/about','About'],['/cookies','AI Agents'],['/how-it-works','How it works'],
+  ['/', 'Home'],['/about','About'],['/cookies','AI Employees'],['/how-it-works','How it works'],
   ['/industries','Industries'],['/pricing','Pricing'],['/blog','Blog'],['/contact','Contact'],
 ];
 const extra=[['/questions','FAQ'],['/owner','Owner login'],['/privacy','Privacy policy'],['/terms','Terms of service']];

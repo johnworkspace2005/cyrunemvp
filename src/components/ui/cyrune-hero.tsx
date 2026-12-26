@@ -11,7 +11,7 @@ export interface OrbitHeroProps { brand?: string; titleLine1?: string; titleLine
 
 function BrandMark() { return <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><path d="M24 7a12 12 0 1 0 0 18" fill="none" stroke="currentColor" strokeWidth="6"/><circle cx="25" cy="6" r="5" fill="var(--lime)"/></svg>; }
 
-export function OrbitHero({brand='CYRUNE',titleLine1='Your business.',titleLine2='In brilliant company.',subtitle='Five intelligent agents. One beautifully connected team.\nA little less to do. A lot more room to grow.',ringSeconds=46,className}:OrbitHeroProps) {
+export function OrbitHero({brand='CYRUNE',titleLine1='Your business.',titleLine2='In brilliant company.',subtitle='Five AI employees. One beautifully connected team.\nA little less to do. A lot more room to grow.',ringSeconds=46,className}:OrbitHeroProps) {
  const root=useRef<HTMLElement>(null);
  const cards=useRef<(HTMLButtonElement|null)[]>([]);
  const stage=useRef<HTMLDivElement>(null);
@@ -79,8 +79,8 @@ export function OrbitHero({brand='CYRUNE',titleLine1='Your business.',titleLine2
   </section>
   <div className="scroll-space" aria-hidden="true"/>
   <Dialog.Root open={open} onOpenChange={setOpen}><Dialog.Portal><Dialog.Overlay className="dialog-overlay"/><Dialog.Content className="agent-dialog" aria-describedby="agent-description">
-   <Dialog.Close className="dialog-close" aria-label="Close agent details"><X size={20}/></Dialog.Close>
-   <div className="dialog-art"><span className="dialog-orbit"/><img src={agent.image} alt={`${agent.name}, a futuristic CYRUNE agent`}/></div>
+   <Dialog.Close className="dialog-close" aria-label="Close AI employee details"><X size={20}/></Dialog.Close>
+   <div className="dialog-art"><span className="dialog-orbit"/><img src={agent.image} alt={`${agent.name}, a CYRUNE AI employee`}/></div>
    <div className="dialog-copy"><p className="eyebrow">COOKIE {agent.symbol} / {agent.role.toUpperCase()}</p><Dialog.Title>{agent.name}<span>®</span></Dialog.Title><h3>{agent.verb}</h3><Dialog.Description id="agent-description">{agent.description}</Dialog.Description><div className="agent-switcher" aria-label="Explore the five Cookies">{agents.map((a,i)=><button key={a.name} onClick={()=>setSelected(i)} aria-pressed={selected===i} aria-label={`Show ${a.name}`}>{a.name}</button>)}</div></div>
   </Dialog.Content></Dialog.Portal></Dialog.Root>
  </main>;

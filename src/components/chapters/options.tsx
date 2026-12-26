@@ -48,7 +48,7 @@ export function Pricing({chosen,setChosen}:{chosen:string[];setChosen:(selection
     </DockContent>
     <div className="plan-copy" data-reveal>
       <h2>Start with<br/><em>one Cookie.</em></h2>
-      <p>Your monthly quote depends on which CYRUNE agents you choose and how many messages you receive.</p>
+      <p>Your monthly quote depends on which CYRUNE AI employees you choose and how many messages you receive.</p>
       <p>We connect your calendar and set up your replies. Founding customers get free setup.</p>
       <Action href={bookingLink(chosen)}>Get a quote on a demo</Action>
     </div>

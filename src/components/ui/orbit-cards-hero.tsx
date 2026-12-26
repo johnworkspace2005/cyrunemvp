@@ -99,7 +99,7 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
           intro="none" clickKick guides={false} sweep={!stopped} />
       </h1>
       <ScrambledText deferred={hiddenByIntro} effect="scramble" scrambleChars=".:" clickBurst>
-        We build AI agents called Cookies. They answer enquiries, book appointments, follow up with leads and send you daily reports.
+        We build AI employees called Cookies. They answer enquiries, book appointments, follow up with leads and send you daily reports.
       </ScrambledText>
     </header>
   <section ref={stage} className="skyline" aria-label="CYRUNE headquarters and the five Cookies">

@@ -23,7 +23,7 @@ function Directory(){
   return <div className="leaf"><div className="surface chapter-pad agent-directory">
     <div className="directory-intro">
       <h1>Meet the <em>Cookies.</em></h1>
-      <p>CYRUNE calls its five AI agents Cookies. Choose one to see how it handles a customer request.</p>
+      <p>Cookies are CYRUNE’s five AI employees. Choose one to see how they handle a customer request.</p>
     </div>
     <div className="agent-shelf">
       {agents.map(a=><PageLink key={a.name} className="agent-tile" data-agent={a.name.toLowerCase()} href={'/cookies/'+a.name.toLowerCase()}>
@@ -54,7 +54,7 @@ function Profile({index}:{index:number}){
       <div className="profile-actions"><Action href={bookingLink([name])}>Book a demo with {name}</Action>
         <PageLink href={'/#'+slug}>View in the gallery ↗</PageLink></div>
     </div>
-    <nav aria-label="Explore other agents" className="profile-team">
+    <nav aria-label="Explore other AI employees" className="profile-team">
       {agents.map(a=><PageLink key={a.name} href={'/cookies/'+a.name.toLowerCase()} aria-current={a.name===name?'page':undefined}>
         <img width="48" height="48" src={a.image} alt=""/>{a.name}</PageLink>)}
     </nav>
@@ -66,10 +66,10 @@ function About(){
     <EveningScene eager/>
     <div>
       <h1>About <em>CYRUNE.</em></h1>
-      <p>CYRUNE builds AI agents called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.</p>
+      <p>CYRUNE builds AI employees called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.</p>
       <p>Our team connects your calendar and teaches the Cookies your hours, your rules and how you talk to customers. You choose which replies need your approval.</p>
       <div className="founders"><span>John Kothapalli<small>Founder</small></span><span>Prudvini Naidu<small>Co-founder</small></span></div>
-      <PageLink className="chapter-more" href="/cookies">Meet the five AI agents <ArrowUpRight size={18}/></PageLink>
+      <PageLink className="chapter-more" href="/cookies">Meet the five AI employees <ArrowUpRight size={18}/></PageLink>
     </div>
   </div></div>;
 }
@@ -90,7 +90,7 @@ function RequestPage(){
   return <div className="leaf"><div className="surface request-page chapter-pad">
     <div className="request-intro">
       <h1>{demo?<>Book a <em>demo.</em></>:<>Talk to <em>CYRUNE.</em></>}</h1>
-      <p>{demo?'Bring a question your customers often ask. In 30 minutes, we’ll show you how the Cookies reply and where you can step in.':'Ask about CYRUNE’s AI agents, request a callback or tell us which customer tasks you need help with.'}</p>
+      <p>{demo?'Bring a question your customers often ask. In 30 minutes, we’ll show you how the Cookies reply and where you can step in.':'Ask about CYRUNE’s AI employees, request a callback or tell us which customer tasks you need help with.'}</p>
       <a href={'mailto:'+contactEmail}><Mail size={19}/>{contactEmail}</a>
       <a href="tel:+919908221370"><Phone size={19}/>+91 99082 21370</a>
       <div className="request-team">{agents.map(a=><PageLink key={a.name} href={'/cookies/'+a.name.toLowerCase()}>

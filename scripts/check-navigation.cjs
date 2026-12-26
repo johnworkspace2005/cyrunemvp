@@ -82,7 +82,7 @@ const agents=['nila','ori','milo','luma','tavi'];
      expect(issues,name+' '+width).toEqual([]);
      expect(errors).toEqual([]);
    }
-   for(const path of [...primary.slice(1),'/questions','/book-demo','/privacy','/terms',...agents.map(a=>'/cookies/'+a),'/blog/after-hours-enquiries','/blog/what-is-an-ai-employee']){
+   for(const path of [...primary.slice(1),'/questions','/book-demo','/privacy','/terms',...agents.map(a=>'/cookies/'+a),'/blog/after-hours-enquiries','/blog/what-is-an-ai-employee','/blog/what-is-cyrune-creative','/blog/clinic-appointment-bookings','/blog/ai-employees-and-automation']){
      await page.goto(origin+path);
      await page.locator('h1').first().waitFor({state:'attached'});
      await layout(path.slice(1).replace('/','-'));

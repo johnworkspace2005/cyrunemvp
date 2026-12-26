@@ -19,14 +19,14 @@ const paths=['/',...cookies.map(cookiePath),...Object.keys(pages),'/blog',...art
 const jsonLd=data=>'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>';
 const ref=id=>({'@id':id});
 const organization={
- '@type':'Organization','@id':origin+'/#organization',name:brand,alternateName:'Cyrune Creative',
+ '@type':'Organization','@id':origin+'/#organization',name:brand,alternateName:'CYRUNE Creative',
  url:origin+'/',logo:origin+'/favicon.svg',description:answers[0][1],
  email:'info@cyrunecreative.com',telephone:'+919908221370',
  founder:['John Kothapalli','Prudvini Naidu'].map(name=>({'@type':'Person',name}))
 };
 const publisher=ref(organization['@id']);
 const website={
- '@type':'WebSite','@id':origin+'/#website',name:brand,alternateName:'Cyrune Creative',
+ '@type':'WebSite','@id':origin+'/#website',name:brand,alternateName:'CYRUNE Creative',
  url:origin+'/',publisher,inLanguage:'en'
 };
 const pageTypes={
@@ -59,7 +59,8 @@ function pageGraph(path,title,description,art){
   page.mainEntity=ref(url+'#article');
   graph.push({'@type':'BlogPosting',...page.mainEntity,headline:article.title,description,
    mainEntityOfPage:ref(page['@id']),articleSection:article.category,inLanguage:'en',
-   url,image:page.image,author:publisher,publisher,about:article.slug==='what-is-an-ai-employee'?cookies.map(c=>ref(origin+cookiePath(c)+'#service')):ref(origin+'/cookies/'+article.agent.toLowerCase()+'#service')});
+   ...(article.published?{datePublished:article.published}:{}),
+   url,image:page.image,author:publisher,publisher,about:article.team?cookies.map(c=>ref(origin+cookiePath(c)+'#service')):ref(origin+'/cookies/'+article.agent.toLowerCase()+'#service')});
  }else if(path==='/questions'){
   page.mainEntity=answers.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}));
  }else if(path==='/cookies'||path==='/blog'){
@@ -181,7 +182,7 @@ export function seoResponse(req,readIndex){
   const sections=content
     ? content.sections.map(([h,p])=>'<section><h2>'+escape(h)+'</h2><p>'+escape(p)+'</p></section>').join('')
     : articles.map(post=>'<article><h2>'+link(articlePath(post),post.title)+'</h2><p>'+escape(post.description)+'</p></article>').join('');
-  const related=article?'<p>'+link('/cookies/'+article.agent.toLowerCase(),'Meet '+article.agent)+'</p>':'';
+  const related=article?'<p>'+(article.team?link('/cookies','Meet all five AI employees'):link('/cookies/'+article.agent.toLowerCase(),'Meet '+article.agent))+' '+link('/how-it-works','Explore the walkthrough')+'</p>':'';
   fallback='<main><h1>'+escape(content?.title||'CYRUNE Blog')+'</h1><p>'+escape(desc)+'</p>'+
     (article?portrait(art):'')+sections+related+'</main><footer>'+navigation()+'</footer>';
  }

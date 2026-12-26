@@ -13,7 +13,7 @@ test('homepage provides searchable content and canonical metadata',()=>{
 });
 test('sitemap and robots expose only public canonical pages',()=>{
   const r=get('/sitemap.xml');assert.equal(r.status,200);
-  assert.equal((r.body.match(/<url>/g)||[]).length,21);
+  assert.equal((r.body.match(/<url>/g)||[]).length,24);
   assert.ok(!r.body.includes('/owner'));
   assert.match(get('/robots.txt').body,/Sitemap: https:\/\/cyrunecreative.com\/sitemap.xml/);
 });
@@ -140,7 +140,7 @@ test('every public page identifies its publisher, canonical URL and place in the
   }
 });
 test('directory, services and articles reference their visible subject',()=>{
-  for(const [path,count,type] of [['/cookies',5,'Service'],['/blog',4,'BlogPosting']]){
+  for(const [path,count,type] of [['/cookies',5,'Service'],['/blog',7,'BlogPosting']]){
     const dir=graphOf(get(path).body).find(n=>n['@type']==='CollectionPage');
     assert.equal(dir.mainEntity.itemListElement.length,count);
     for(const {name,url} of dir.mainEntity.itemListElement){
@@ -201,5 +201,22 @@ test('the walkthrough is linked and describes the five published services withou
     const service=graphOf(get(new URL(ref['@id']).pathname).body).find(n=>n['@id']===ref['@id']);
     assert.equal(service['@type'],'Service');
     assert.ok(body.split('<main>')[1].split('</main>')[0].includes(service.name));
+  }
+});
+
+test('company identity and guides are available before JavaScript loads',()=>{
+  const {body}=get('/about');
+  assert.ok(body.includes('<h1>About CYRUNE Creative</h1>'));
+  const org=graphOf(body).find(n=>n['@type']==='Organization');
+  assert.equal(org.alternateName,'CYRUNE Creative');
+  for(const slug of ['what-is-cyrune-creative','clinic-appointment-bookings','ai-employees-and-automation']){
+    const path='/blog/'+slug;
+    const article=get(path).body;
+    const post=graphOf(article).find(n=>n['@type']==='BlogPosting');
+    assert.equal(post.datePublished,'2026-12-26');
+    assert.equal(post.publisher['@id'],org['@id']);
+    assert.ok(get('/blog').body.includes('href="'+path+'"'));
+    assert.ok(article.includes('href="/how-it-works"'));
+    assert.ok(get('/llms.txt').body.includes(site+path));
   }
 });

@@ -45,8 +45,10 @@ function Story({post}:{post:Post}){
         <p className="post-meta">{post.category} · {post.minutes} min read</p>
         <h1>{post.title}</h1><p>{post.description}</p>
       </div><Artwork post={post}/></div>
-      <div className="editorial-prose">{post.sections.map(([title,text])=><section key={title}><h2>{title}</h2><p>{text}</p></section>)}
-        <p><PageLink href={'/cookies/'+post.agent.toLowerCase()}>Meet {post.agent}, the Cookie featured in this guide</PageLink></p>
+      <div className="editorial-prose">
+        {post.published&&<p className="post-meta">By CYRUNE Creative · <time dateTime={post.published}>{new Date(post.published).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})}</time></p>}
+        {post.sections.map(([title,text])=><section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+        <p>{post.team?<PageLink href="/cookies">Meet all five AI employees</PageLink>:<PageLink href={'/cookies/'+post.agent.toLowerCase()}>Meet {post.agent}, the Cookie featured in this guide</PageLink>}</p>
         <PageLink className="editorial-cta" href="/how-it-works">Explore the walkthrough <ArrowUpRight size={17}/></PageLink>
       </div>
     </article>

@@ -1,6 +1,45 @@
 export const articles = [
   {
-    slug:'what-is-an-ai-employee', category:'Operations', agent:'Tavi', theme:'yellow', minutes:2,
+    slug:'what-is-cyrune-creative', category:'Meet CYRUNE', agent:'Nila', theme:'blue', minutes:2,
+    title:'What is CYRUNE Creative?',
+    description:'CYRUNE Creative builds AI employees called Cookies for local businesses. Here’s how to choose a first task for one of them.',
+    published:'2026-12-26', team:true,
+    sections:[
+      ['Why five Cookies?', 'John Kothapalli and Prudvini Naidu founded CYRUNE to help business owners keep up with customers. Think of a salon at closing time. Someone wants a Saturday appointment, another person needs to change a booking and a third is unhappy with a visit. Each message needs a different response.'],
+      ['Who takes the first message?', 'Nila handles new enquiries. If someone asks for a haircut on Saturday, Nila can ask whether they have a preferred stylist. Ori handles scheduling. Once the team knows which calendar to check, Ori can offer available times and send a reminder after confirmation.'],
+      ['Who looks after the open conversations?', 'Milo prepares follow-ups for people who have gone quiet. Luma answers routine questions using information the business approves and brings complaints to a person. Tavi gives the owner a daily report of work that still needs attention.'],
+      ['How much control does the owner keep?', 'You decide what the Cookies can answer, which messages need review and when a person takes over. For the salon, the team might allow an immediate reply about opening hours and reserve a complaint about a visit for the manager.'],
+      ['Which Cookie should you try first?', 'Look at your last five unanswered messages. If customers were waiting for a first reply, try Nila. If most were waiting for a time, try Ori. Bring one example without personal details to the demo and see what happens when the customer changes their mind.'],
+    ],
+  },
+  {
+    slug:'clinic-appointment-bookings', category:'Clinics', agent:'Ori', theme:'mint', minutes:2,
+    title:'How can a clinic confirm the right appointment?',
+    description:'A sample booking at a two-branch dental clinic shows how Nila and Ori collect a preference, check availability and leave the final decision with reception.',
+    published:'2026-12-26',
+    sections:[
+      ['Start with the missing detail', 'In the CYRUNE clinic demo, Kiran asks, “Can I book a dental check-up for tomorrow?” The clinic has two locations. Nila asks which branch works best. Kiran has already supplied the type of visit and the day, so there is no reason to ask for either again.'],
+      ['Offer a time at the chosen branch', 'Suppose Kiran chooses Lake Road. Ori checks the available times there. If only Central has an opening, ask whether Kiran would consider that branch before offering the appointment. A free slot across town might be impossible to reach.'],
+      ['Make the status clear', 'If reception needs to approve the request, an example reply is “We’ve asked the Lake Road team for Tuesday at 5 pm. Please wait for confirmation before travelling.” Once the team approves it, the confirmation should repeat the branch, date and time and explain how to request a change.'],
+      ['Give the front desk the right question', 'In the demo, the visitor guide explains what to bring to reception. Luma can use that guide to answer a routine question. If Kiran reports a duplicate charge, a staff member needs to check the payment record before promising a refund.'],
+      ['Test the booking before you use it', 'Try three fictional requests with your team. Pick a time that just filled up, change the branch halfway through and ask for a booking after closing. For each test, check what the customer sees and who at reception owns the next step. Use fictional details throughout the demo.'],
+    ],
+  },
+  {
+    slug:'ai-employees-and-automation', category:'Business workflows', agent:'Milo', theme:'orange', minutes:2,
+    title:'When should you use an AI employee or a fixed rule?',
+    description:'A booking reminder can run on a timer. A customer who replies “Can we do it later?” needs a different kind of help.',
+    published:'2026-12-26',
+    sections:[
+      ['Use a rule when the next step is certain', 'Say your showroom sends a reminder the day before each confirmed visit. A simple rule can check the booking status and the time. Cancelled appointments should drop out of that list. You can test the rule against a calendar without interpreting a single message.'],
+      ['Use an AI employee when the words change the task', 'A buyer replies, “Can we do it later?” Later might mean this afternoon or next week. A useful reply asks which day works before offering another slot. In CYRUNE, Ori handles scheduling and Milo handles follow-ups when a conversation goes quiet.'],
+      ['Keep the decision with a person when the stakes change', 'If the buyer says, “You cancelled twice. Can I get my deposit back?”, a booking reminder is the wrong next step. Luma can pass the complaint to the owner, who can review the booking history and decide how to respond.'],
+      ['Try a three-message test', 'Write down how your team would handle “See you at five”, “Can we move it?” and “Please stop contacting me.” The first can leave the booking unchanged. The second needs a question. The third needs follow-ups to stop. Walk through each case before approving the workflow.'],
+      ['Measure one thing this week', 'Count how many customers had to repeat a detail they already gave you. Review the messages where it happened. That gives you a concrete place to improve the handoff between a rule, an AI employee and a person.'],
+    ],
+  },
+  {
+    slug:'what-is-an-ai-employee', team:true, category:'Operations', agent:'Tavi', theme:'yellow', minutes:2,
     title:'What does an AI employee do at a local business?',
     description:'Follow a sample property enquiry through CYRUNE’s five AI employees, from the first question to the owner’s daily report.',
     sections:[

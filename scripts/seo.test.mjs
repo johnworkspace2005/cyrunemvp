@@ -13,12 +13,12 @@ test('homepage provides searchable content and canonical metadata',()=>{
 });
 test('sitemap and robots expose only public canonical pages',()=>{
   const r=get('/sitemap.xml');assert.equal(r.status,200);
-  assert.equal((r.body.match(/<url>/g)||[]).length,20);
+  assert.equal((r.body.match(/<url>/g)||[]).length,21);
   assert.ok(!r.body.includes('/owner'));
   assert.match(get('/robots.txt').body,/Sitemap: https:\/\/cyrunecreative.com\/sitemap.xml/);
 });
 test('blog routes and published policies return readable content',()=>{
-  for(const path of ['/blog','/blog/after-hours-enquiries','/blog/appointment-confirmations','/blog/customer-care-handoffs']){
+  for(const path of ['/blog','/blog/what-is-an-ai-employee','/blog/after-hours-enquiries','/blog/appointment-confirmations','/blog/customer-care-handoffs']){
     const r=get(path);
     assert.equal(r.status,200);
     assert.ok(r.body.includes('https://cyrunecreative.com'+path));
@@ -72,23 +72,23 @@ test('canonical host and old cookie paths redirect',()=>{
   assert.equal(get('/nila').headers.Location,'https://cyrunecreative.com/cookies/nila');
   assert.equal(get('/unknown'),null);
 });
-test('FAQ markup matches the nine answers people see',()=>{
+test('FAQ markup matches the twelve answers people see',()=>{
   const {body}=get('/questions');
   const graph=JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   const faq=graph['@graph'].find(n=>n['@type']==='FAQPage');
   assert.ok(faq);
-  assert.equal(faq.mainEntity.length,9);
+  assert.equal(faq.mainEntity.length,12);
   for(const {name,acceptedAnswer} of faq.mainEntity){
     assert.ok(body.includes('<h2>'+name+'</h2><p>'+acceptedAnswer.text+'</p>'),name);
   }
 });
-test('AI text index links to every canonical sitemap page except the homepage',()=>{
+test('AI text index links to every canonical sitemap page',()=>{
   const r=get('/llms.txt');
   assert.equal(r.status,200);
   assert.match(r.headers['Content-Type'],/^text\/plain/);
   const urls=Array.from(get('/sitemap.xml').body.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
   const links=Array.from(r.body.matchAll(/\]\(([^)]+)\)/g),m=>m[1]);
-  assert.deepEqual(links.sort(),urls.filter(url=>url!=='https://cyrunecreative.com/').sort());
+  assert.deepEqual(links.sort(),urls.sort());
   assert.equal(get('/llms.txt','preview.hostingersite.com').headers['X-Robots-Tag'],'noindex');
 });
 
@@ -140,7 +140,7 @@ test('every public page identifies its publisher, canonical URL and place in the
   }
 });
 test('directory, services and articles reference their visible subject',()=>{
-  for(const [path,count,type] of [['/cookies',5,'Service'],['/blog',3,'BlogPosting']]){
+  for(const [path,count,type] of [['/cookies',5,'Service'],['/blog',4,'BlogPosting']]){
     const dir=graphOf(get(path).body).find(n=>n['@type']==='CollectionPage');
     assert.equal(dir.mainEntity.itemListElement.length,count);
     for(const {name,url} of dir.mainEntity.itemListElement){
@@ -179,5 +179,27 @@ test('AI employee branding is consistent in page copy, search, social cards and 
     const {text}=orbitReply(prompt);
     assert.match(text,/AI employees/i);
     assert.doesNotMatch(text,oldTerm);
+  }
+});
+
+test('search services and other visitors share the public crawl policy',()=>{
+  const rules=get('/robots.txt').body.trim().split('\n');
+  for(const token of ['Googlebot','bingbot','OAI-SearchBot','ChatGPT-User','Claude-SearchBot','Claude-User','PerplexityBot','Perplexity-User','Applebot','DuckDuckBot','*']){
+    const row=rules.indexOf('User-agent: '+token);
+    assert.ok(row>=0 && row<rules.indexOf('Allow: /'),token);
+  }
+  assert.deepEqual(rules.filter(l=>/^(Disallow|Allow):/.test(l)),['Allow: /','Disallow: /api/']);
+  assert.equal(get('/robots.txt','preview.hostingersite.com').body,'User-agent: *\nDisallow: /\n');
+});
+test('the walkthrough is linked and describes the five published services without JavaScript',()=>{
+  const path='/blog/what-is-an-ai-employee';
+  for(const page of ['/questions','/blog'])assert.ok(get(page).body.includes('href="'+path+'"'));
+  const {body}=get(path);
+  const article=graphOf(body).find(n=>n['@type']==='BlogPosting');
+  assert.equal(article.about.length,5);
+  for(const ref of article.about){
+    const service=graphOf(get(new URL(ref['@id']).pathname).body).find(n=>n['@id']===ref['@id']);
+    assert.equal(service['@type'],'Service');
+    assert.ok(body.split('<main>')[1].split('</main>')[0].includes(service.name));
   }
 });

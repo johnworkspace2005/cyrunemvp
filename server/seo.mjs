@@ -5,6 +5,10 @@ import { websitePolicies } from '../src/data/website-policies.js';
 
 const origin='https://cyrunecreative.com';
 const brand='CYRUNE';
+// Search and user-requested fetches share the public policy, including its API exclusion.
+const searchBots=['Googlebot','bingbot','OAI-SearchBot','ChatGPT-User','Claude-SearchBot','Claude-User','PerplexityBot','Perplexity-User','Applebot','DuckDuckBot'];
+const publicRobots=[...searchBots,'*'].map(bot=>'User-agent: '+bot).join('\n')+
+ '\nAllow: /\nDisallow: /api/\n\nSitemap: '+origin+'/sitemap.xml\n';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cookiePath=c=>'/cookies/'+c[0];
 const link=(p,t,cta=false)=>'<a href="'+escape(p)+'" target="_blank" rel="noopener" title="Opens in a new tab"'+(cta?' class="seo-cta"':'')+'>'+escape(t)+'</a>';
@@ -55,7 +59,7 @@ function pageGraph(path,title,description,art){
   page.mainEntity=ref(url+'#article');
   graph.push({'@type':'BlogPosting',...page.mainEntity,headline:article.title,description,
    mainEntityOfPage:ref(page['@id']),articleSection:article.category,inLanguage:'en',
-   url,image:page.image,author:publisher,publisher,about:ref(origin+'/cookies/'+article.agent.toLowerCase()+'#service')});
+   url,image:page.image,author:publisher,publisher,about:article.slug==='what-is-an-ai-employee'?cookies.map(c=>ref(origin+cookiePath(c)+'#service')):ref(origin+'/cookies/'+article.agent.toLowerCase()+'#service')});
  }else if(path==='/questions'){
   page.mainEntity=answers.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}));
  }else if(path==='/cookies'||path==='/blog'){
@@ -76,9 +80,9 @@ function textGuide(){
  const entry=(path,name,detail)=>'- ['+name+']('+origin+path+') — '+detail;
  const page=p=>entry(p,pages[p][2],pages[p][1]);
  return ['# CYRUNE','', '> '+answers[0][1], '',
-  '## Company and services',...['/about','/cookies','/how-it-works','/industries','/pricing','/questions'].map(page),
+  '## Company and services',entry('/','CYRUNE',answers[1][1]),'Founders: '+organization.founder.map(f=>f.name).join(' and '),...['/about','/cookies','/how-it-works','/industries','/pricing','/questions'].map(page),
   '', '## The five Cookies', ...cookies.map(c=>entry(cookiePath(c),c[1]+' — '+c[2],c[4])),
-  '', '## How to get in touch',page('/book-demo'),page('/contact'),
+  '', '## How to get in touch','Email: '+organization.email,page('/book-demo'),page('/contact'),
   '', '## Guides',entry('/blog','CYRUNE Blog',blogDescription),...articles.map(a=>entry(articlePath(a),a.title,a.description)),
   '', '## Policies',...Object.entries(websitePolicies).map(([p,policy])=>entry(p,policy.title,policy.description)), ''
  ].join('\n');
@@ -123,6 +127,7 @@ function landing(path,c,page,readIndex,noindex){
  '<h1>'+escape(heading)+'</h1><p>'+escape(c?c[3]:desc)+'</p>'+(c?portrait(art):'')+
  sections.map(([h,p])=>'<section><h2>'+escape(h)+'</h2><p>'+escape(p)+'</p></section>').join('')+
  (path==='/cookies'?'<p>'+cookies.map(c=>link(cookiePath(c),c[1]+' — '+c[2])).join(' · ')+'</p>':'')+
+ (path==='/questions'?'<p>'+link('/blog/what-is-an-ai-employee','See how the five Cookies handle one enquiry')+'</p>':'')+
  (c?'<p>'+link('/cookies','Compare all five AI employees')+'</p>':'')+
  '<p>'+link(action,path==='/book-demo'?'Open booking experience':'Explore in the interactive experience',true)+'</p></main>'+
  '<footer>'+navigation()+'</footer></div>';
@@ -135,7 +140,7 @@ export function seoResponse(req,readIndex){
  const canonicalHost=host==='cyrunecreative.com';
  const result=(status,body,contentType='text/html; charset=utf-8',extra={})=>({status,body,headers:{'Content-Type':contentType,...extra}});
  if(host==='www.cyrunecreative.com')return result(301,'','text/plain; charset=utf-8',{Location:origin+url.pathname+url.search});
- if(path==='/robots.txt')return result(200,canonicalHost?'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml\n':'User-agent: *\nDisallow: /\n','text/plain; charset=utf-8');
+ if(path==='/robots.txt')return result(200,canonicalHost?publicRobots:'User-agent: *\nDisallow: /\n','text/plain; charset=utf-8');
  if(path==='/llms.txt')return result(200,textGuide(),'text/plain; charset=utf-8',canonicalHost?{}:{'X-Robots-Tag':'noindex'});
  if(path==='/sitemap.xml'){
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'<url><loc>'+origin+p+'</loc></url>').join('')+'</urlset>';

@@ -22,8 +22,11 @@ export const industries=[
   ['Home services','The kitchen pipe is leaking. Can someone come now?','Luma alerts you to the urgent repair so you can step in and coordinate a visit.'],
 ];
 export const answers=[
- ['What is CYRUNE?','CYRUNE builds AI employees called Cookies for local businesses. They answer enquiries, manage appointments, follow up with leads, handle customer questions and send daily reports.'],
+ ['What is CYRUNE?','CYRUNE (Cyrune Creative) builds AI employees called Cookies for local businesses. They answer enquiries, manage appointments, follow up with leads, handle customer questions and send daily reports.'],
  ['What does each Cookie do?','Nila answers enquiries, Ori helps book appointments, Milo follows up with quiet leads, Luma handles routine customer questions and escalates complaints, and Tavi flags blockers and prepares daily reports.'],
+ ['Who founded CYRUNE?','John Kothapalli and Prudvini Naidu founded CYRUNE to help local businesses manage customer enquiries, appointments and follow-ups.'],
+ ['Which AI employee should I start with?','Choose the task that most often keeps a customer waiting. Start with Nila for new enquiries, Ori for bookings, Milo for follow-ups or Luma for routine questions. Choose Tavi if you already use Cookies and need to see what still needs attention.'],
+ ['What can I review before a message goes out?','You choose which replies need approval. For example, Milo can prepare a follow-up for your review. If a customer complains, you can edit the reply Luma suggests or take over the conversation.'],
  ['How quickly do Cookies reply?','Cookies aim to reply in about a minute. Important messages can wait for your approval.'],
  ['How does appointment scheduling work?','Ori checks availability, offers free appointment slots and sends reminders. The CYRUNE team helps connect your calendar and set your business hours.'],
  ['Do I need technical experience?','No. The CYRUNE team helps set up your calendar, opening hours, rules and tone.'],
@@ -43,7 +46,7 @@ export const pages={
   ['How quotes work','Your monthly quote depends on the Cookies you choose and the number of messages you receive.'],
   ['Start small','Start with one or two Cookies and discuss your calendar, replies and business rules during a demo.']]],
  '/about':['About CYRUNE','John Kothapalli and Prudvini Naidu founded CYRUNE to build AI employees that help local businesses manage enquiries, bookings and customer care.','About CYRUNE',[
-  ['Our purpose','We started CYRUNE so local business owners could put down their phones after closing time.'],
+  ['Our purpose','CYRUNE (Cyrune Creative) builds AI employees called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.'],
   ['Our founders','John Kothapalli is the founder and Prudvini Naidu is the co-founder. The team helps set up Cookies around your hours, calendar and communication style.']]],
  '/questions':['CYRUNE FAQ | AI Employee Setup, Pricing and Approvals','Learn how CYRUNE sets up your AI employees, how quickly they respond, when a customer concern goes to you and how monthly quotes work.','Frequently asked questions',answers],
  '/book-demo':['Book a 30-Minute AI Employee Demo | CYRUNE','Request a 30-minute CYRUNE demo to see how AI Cookies handle customer enquiries and appointments.','Book a CYRUNE demo',[

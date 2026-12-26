@@ -66,7 +66,7 @@ function About(){
     <EveningScene eager/>
     <div>
       <h1>About <em>CYRUNE.</em></h1>
-      <p>CYRUNE builds AI employees called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.</p>
+      <p>CYRUNE (Cyrune Creative) builds AI employees called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.</p>
       <p>Our team connects your calendar and teaches the Cookies your hours, your rules and how you talk to customers. You choose which replies need your approval.</p>
       <div className="founders"><span>John Kothapalli<small>Founder</small></span><span>Prudvini Naidu<small>Co-founder</small></span></div>
       <PageLink className="chapter-more" href="/cookies">Meet the five AI employees <ArrowUpRight size={18}/></PageLink>
@@ -77,6 +77,7 @@ function About(){
 function Questions(){
   return <div className="leaf"><div className="surface questions chapter-pad">
     <div><h1>Frequently asked <em>questions.</em></h1>
+      <p><PageLink href="/blog/what-is-an-ai-employee">See how the five Cookies handle one enquiry</PageLink></p>
       <PageLink className="chapter-more" href="/contact">Ask us a question <ArrowUpRight size={18}/></PageLink>
     </div>
     <div>{answers.map(([q,a])=><details key={q} name="faq">

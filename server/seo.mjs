@@ -18,10 +18,15 @@ const articlePath=article=>'/blog/'+article.slug;
 const paths=['/',...cookies.map(cookiePath),...Object.keys(pages),'/blog',...articles.map(articlePath),...Object.keys(websitePolicies)];
 const jsonLd=data=>'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>';
 const ref=id=>({'@id':id});
+const officialProfiles=[
+ ['YouTube','https://www.youtube.com/@cyrunecreative'],
+ ['GitHub','https://github.com/cyrunecreative']
+];
 const organization={
  '@type':'Organization','@id':origin+'/#organization',name:brand,alternateName:'CYRUNE Creative',
  url:origin+'/',logo:origin+'/favicon.svg',description:answers[0][1],
  email:'info@cyrunecreative.com',telephone:'+919908221370',
+ sameAs:officialProfiles.map(([,url])=>url),
  founder:['John Kothapalli','Prudvini Naidu'].map(name=>({'@type':'Person',name}))
 };
 const publisher=ref(organization['@id']);
@@ -84,6 +89,7 @@ function textGuide(){
   '## Company and services',entry('/','CYRUNE',answers[1][1]),'Founders: '+organization.founder.map(f=>f.name).join(' and '),...['/about','/cookies','/how-it-works','/industries','/pricing','/questions'].map(page),
   '', '## The five Cookies', ...cookies.map(c=>entry(cookiePath(c),c[1]+' — '+c[2],c[4])),
   '', '## How to get in touch','Email: '+organization.email,page('/book-demo'),page('/contact'),
+  '', '## Official profiles',...officialProfiles.map(([name,url])=>'- ['+name+']('+url+')'),
   '', '## Guides',entry('/blog','CYRUNE Blog',blogDescription),...articles.map(a=>entry(articlePath(a),a.title,a.description)),
   '', '## Policies',...Object.entries(websitePolicies).map(([p,policy])=>entry(p,policy.title,policy.description)), ''
  ].join('\n');

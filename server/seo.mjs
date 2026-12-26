@@ -21,7 +21,8 @@ const ref=id=>({'@id':id});
 const officialProfiles=[
  ['YouTube','https://www.youtube.com/@cyrunecreative'],
  ['GitHub','https://github.com/cyrunecreative'],
- ['Crunchbase','https://www.crunchbase.com/organization/cyrune-creative']
+ ['Crunchbase','https://www.crunchbase.com/organization/cyrune-creative'],
+ ['Instagram','https://www.instagram.com/cyrunecreative/']
 ];
 const organization={
  '@type':'Organization','@id':origin+'/#organization',name:brand,alternateName:'CYRUNE Creative',

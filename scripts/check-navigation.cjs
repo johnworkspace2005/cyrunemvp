@@ -94,10 +94,17 @@ const agents=['nila','ori','milo','luma','tavi'];
        await expect(page.locator('details[open] p')).toBeVisible();
      }
      if(path==='/industries'){
+       await expect(page.locator('figcaption')).toContainText('clinic for approval');
+       await follow(page.getByRole('link',{name:'Try the clinic walkthrough'}));
+       await expect(page.getByRole('combobox',{name:'Sample business'}).locator('option:checked')).toHaveText('Clinic');
+       await expect(page.getByText('Hi Kiran! Which clinic branch works best for you?').first()).toBeVisible();
+       await page.goto(origin+path);
        await press(page.locator('.sectors button').last());
        await expect(page.locator('figcaption')).toContainText('Home services');
+       await expect(page.getByRole('link',{name:'Try the clinic walkthrough'})).toHaveCount(0);
      }
      if(path==='/how-it-works'){
+       await expect(page.getByRole('combobox',{name:'Sample business'}).locator('option:checked')).toHaveText('Real estate');
        await press(page.locator('.sample-tabs button').last());
        await expect(page.locator('.sample-tabs [aria-pressed=true]')).toHaveText('Tavi');
      }

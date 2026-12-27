@@ -239,14 +239,14 @@ function ContinuousTabs({active,choose}:{active:number;choose:(i:number)=>void})
   </LayoutGroup></MotionConfig>
 }
 
-export function Walkthrough(){
+export function Walkthrough({initialBusiness='Real estate'}:{initialBusiness?:typeof examples[number]['business']}={}){
   const [runs,setRuns]=useState(()=>examples.map((_,i)=>start(i)));
   const [showOwner,setShowOwner]=useState(false);
   function ownerDialog(open:boolean){
     if(open)play(false);
     setShowOwner(open);
   }
-  const [index,setIndex]=useState(0);
+  const [index,setIndex]=useState(()=>Math.max(0,examples.findIndex(example=>example.business===initialBusiness)));
   const [playing,play]=useState(false);
   const s=runs[index];
   const example=examples[index];

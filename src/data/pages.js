@@ -13,7 +13,7 @@ export const examples=[
   ['A booking needs attention', 'Tavi flags the calendar issue in your report so you know which appointment to check.'],
 ];
 export const industries=[
-  ['Clinics','Can I see the dentist tomorrow after work?','Ori checks the calendar, offers evening appointments and sends a reminder once the patient picks a time.'],
+  ['Clinics','Can I see the dentist tomorrow after work?','Ori offers available times. A patient’s choice goes to the clinic for approval before the booking is confirmed.'],
   ['Salons','Do you have time for a cut on Saturday?','Nila asks which stylist the client prefers while your team is busy with appointments.'],
   ['Coaching institutes','Is there a weekend class for my daughter?','Nila gathers the class and subject. Milo follows up if the parent still needs help choosing a batch.'],
   ['Real estate','Could we see the apartment this Sunday?','Ori offers available viewing times and schedules a visit for the buyer.'],

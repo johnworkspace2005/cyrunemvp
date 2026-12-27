@@ -117,7 +117,7 @@ export default function PublicPage(){
         {path==='/questions'&&<Questions/>}
         {['/how-it-works','/industries','/pricing'].includes(path)&&<h1 className="sr-only">{String(page[2])}</h1>}
         {path==='/industries'&&<Industries/>}
-        {path==='/how-it-works'&&<Walkthrough/>}
+        {path==='/how-it-works'&&<Walkthrough initialBusiness={query.get('scenario')==='clinic'?'Clinic':undefined}/>}
         {path==='/pricing'&&<Pricing chosen={chosen} setChosen={setChosen}/>}
         {(path==='/contact'||path==='/book-demo')&&<RequestPage/>}
       </Suspense>

@@ -36,6 +36,9 @@ export function Industries(){
         <figcaption key={message}><small>{name} &nbsp; / &nbsp; Example enquiry</small><blockquote>“{message}”</blockquote><p>{result}</p></figcaption>
       </figure>
     </div>
+    {name==='Clinics'&&<PageLink className="chapter-more" href="/how-it-works?scenario=clinic">
+      Try the clinic walkthrough <ArrowUpRight size={18} aria-hidden="true"/>
+    </PageLink>}
   </div></section>
 }
 

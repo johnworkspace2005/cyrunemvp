@@ -17,6 +17,11 @@ test('sitemap and robots expose only public canonical pages',()=>{
   assert.ok(!r.body.includes('/owner'));
   assert.match(get('/robots.txt').body,/Sitemap: https:\/\/cyrunecreative.com\/sitemap.xml/);
 });
+test('the homepage and About page link directly to the company guide',()=>{
+  for(const path of ['/', '/about']){
+    assert.match(get(path).body,/href="\/blog\/what-is-cyrune-creative"[^>]*>What is CYRUNE Creative\?<\/a>/);
+  }
+});
 test('blog routes and published policies return readable content',()=>{
   for(const path of ['/blog','/blog/what-is-an-ai-employee','/blog/after-hours-enquiries','/blog/appointment-confirmations','/blog/customer-care-handoffs']){
     const r=get(path);

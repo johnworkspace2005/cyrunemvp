@@ -5,6 +5,7 @@ import { SlideLabel } from './slide-label';
 import { useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, ChevronDown, Mail, Phone, Clock3 } from 'lucide-react';
 import { agents } from '@/data/agents';
+import { companyGuidePath, companyGuideTitle } from '@/data/editorial.js';
 import { Wordmark } from '../ui/wordmark';
 import { EveningScene } from './evening-scene';
 import { useChapterMotion } from './motion';
@@ -95,7 +96,7 @@ export default function Chapters({dialIndex}:{dialIndex:number}){
       </DockContent>
       <div className="end-info"><a href={'mailto:'+email}>{email}</a><PageLink href="/contact">Send an enquiry <ArrowUpRight size={16}/></PageLink><a href={phone}>+91 99082 21370</a><a href="#home">Back to top <ArrowUp size={16}/></a></div>
       <Wordmark/>
-      <div className="end-info"><span>© 2026 Cyrune Creative</span><PageLink href="/blog">Blog</PageLink><PageLink href="/owner">Owner login</PageLink><PageLink href="/privacy">Privacy policy</PageLink><PageLink href="/terms">Terms of service</PageLink></div>
+      <div className="end-info"><span>© 2026 Cyrune Creative</span><PageLink href={companyGuidePath}>{companyGuideTitle}</PageLink><PageLink href="/blog">Blog</PageLink><PageLink href="/owner">Owner login</PageLink><PageLink href="/privacy">Privacy policy</PageLink><PageLink href="/terms">Terms of service</PageLink></div>
     </footer>
     </MainDock>
     {request&&<Enquiry initial={request} team={selection??(request==='Demo'?['Nila','Ori']:[])} industries={industries.map(([label])=>label)} close={()=>setRequest(null)}/>}

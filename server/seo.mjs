@@ -1,5 +1,5 @@
 import { cookies, answers, pages, examples } from '../src/data/pages.js';
-import { articles, blogDescription } from '../src/data/editorial.js';
+import { articles, blogDescription, companyGuidePath, companyGuideTitle } from '../src/data/editorial.js';
 import { agents, cookieArt } from '../src/data/agents-data.js';
 import { websitePolicies } from '../src/data/website-policies.js';
 
@@ -136,6 +136,7 @@ function landing(path,c,page,readIndex,noindex){
  '<h1>'+escape(heading)+'</h1><p>'+escape(c?c[3]:desc)+'</p>'+(c?portrait(art):'')+
  sections.map(([h,p])=>'<section><h2>'+escape(h)+'</h2><p>'+escape(p)+'</p></section>').join('')+
  (path==='/cookies'?'<p>'+cookies.map(c=>link(cookiePath(c),c[1]+' — '+c[2])).join(' · ')+'</p>':'')+
+ (path==='/about'?'<p>'+link(companyGuidePath,companyGuideTitle)+'</p>':'')+
  (path==='/questions'?'<p>'+link('/blog/what-is-an-ai-employee','See how the five Cookies handle one enquiry')+'</p>':'')+
  (c?'<p>'+link('/cookies','Compare all five AI employees')+'</p>':'')+
  '<p>'+link(action,path==='/book-demo'?'Open booking experience':'Explore in the interactive experience',true)+'</p></main>'+
@@ -183,7 +184,8 @@ export function seoResponse(req,readIndex){
   fallback='<main class="seo-page"><h1>CYRUNE AI employees for business</h1><p>'+escape(answers[0][1])+'</p>'+
    '<section><h2>What does each Cookie do?</h2><ul>'+
    cookies.map(c=>'<li>'+link(cookiePath(c),c[1]+' — '+c[2])+' '+escape(c[3])+'</li>').join('')+
-   '</ul></section><p>'+link('/how-it-works','Follow an enquiry through the five AI employees')+'</p>'+navigation()+'</main>';
+   '</ul></section><p>'+link('/how-it-works','Follow an enquiry through the five AI employees')+'</p>'+
+   '<p>'+link(companyGuidePath,companyGuideTitle)+'</p>'+navigation()+'</main>';
  }
  if(article||blog||policy){
   const content=article||policy;

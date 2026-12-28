@@ -2,6 +2,7 @@ import { PageLink } from './page-link';
 import { lazy, Suspense, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Mail, Phone } from 'lucide-react';
 import { agents } from '@/data/agents';
+import { companyGuidePath, companyGuideTitle } from '@/data/editorial.js';
 import { answers, cookies, pages, examples } from '@/data/pages.js';
 import { contactEmail } from '@/data/enquiries';
 import { EveningScene } from '../chapters/evening-scene';
@@ -68,6 +69,7 @@ function About(){
       <h1>About <em>CYRUNE Creative.</em></h1>
       <p>CYRUNE (CYRUNE Creative) builds AI employees called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.</p>
       <p>Our team connects your calendar and teaches the Cookies your hours, your rules and how you talk to customers. You choose which replies need your approval.</p>
+      <p><PageLink href={companyGuidePath}>{companyGuideTitle}</PageLink></p>
       <div className="founders"><span>John Kothapalli<small>Founder</small></span><span>Prudvini Naidu<small>Co-founder</small></span></div>
       <PageLink className="chapter-more" href="/cookies">Meet the five AI employees <ArrowUpRight size={18}/></PageLink>
     </div>

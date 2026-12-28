@@ -1,7 +1,11 @@
+const companyGuideSlug = 'what-is-cyrune-creative';
+export const companyGuidePath = '/blog/' + companyGuideSlug;
+export const companyGuideTitle = 'What is CYRUNE Creative?';
+
 export const articles = [
   {
-    slug:'what-is-cyrune-creative', category:'Meet CYRUNE', agent:'Nila', theme:'blue', minutes:2,
-    title:'What is CYRUNE Creative?',
+    slug:companyGuideSlug, category:'Meet CYRUNE', agent:'Nila', theme:'blue', minutes:2,
+    title:companyGuideTitle,
     description:'CYRUNE Creative builds AI employees called Cookies for local businesses. Here’s how to choose a first task for one of them.',
     published:'2026-12-26', team:true,
     sections:[

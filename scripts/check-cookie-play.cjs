@@ -28,7 +28,12 @@ const {chromium,expect}=require('@playwright/test');
       const rect=await p.locator('.demo-step h3').boundingBox();
       expect(rect.y).toBeGreaterThan(65);
       expect(rect.y+rect.height).toBeLessThan(viewport.height);
-      if(mobile)expect((await watch.boundingBox()).y).toBeLessThan(100);
+      if(mobile){
+        const nav=await p.locator('.chapter-nav').boundingBox();
+        const y=(await watch.boundingBox()).y;
+        expect(y).toBeGreaterThanOrEqual(nav.y+nav.height-2);
+        expect(y).toBeLessThan(nav.y+nav.height+54);
+      }
       const overflow=await p.locator('.demo-display').evaluate(e=>e.scrollHeight-e.clientHeight);
       expect(overflow).toBeLessThanOrEqual(1);
       if(title==='Confirm the time.')await p.screenshot({path:'review/Approval-'+width+'.png'});

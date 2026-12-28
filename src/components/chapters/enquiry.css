@@ -25,7 +25,12 @@
 .enquiry-submit{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;
   background:#dcf662;border-radius:12px;font-weight:600;color:#111b16}
 .enquiry-sheet>button:last-child{margin-top:18px}
-.enquiry-sheet :disabled{cursor:wait}
+.enquiry-sheet :disabled{cursor:not-allowed}
+.enquiry-sheet [aria-busy=true]{cursor:wait}
+.enquiry-sheet :is(input,select,textarea)[aria-invalid=true]{border-color:#952d34}
+.enquiry-sheet .field-error{display:block;margin-top:4px;color:#952d34;font-size:13px;line-height:1.3}
+.enquiry-sheet .form-hint{font-size:13px}
+.enquiry-submit:disabled{background:#e9ebdb;color:#536046}
 .enquiry-sheet [role=alert]{color:#952d34}
 .enquiry-sheet a{text-decoration:underline}
 .enquiry-sheet :focus-visible{outline:2px solid #164aba;outline-offset:2px}

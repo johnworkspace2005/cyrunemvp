@@ -2,11 +2,11 @@ import { cookieArt } from '@/data/agents';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { OrbitLogo, Wordmark } from './wordmark';
 import './intro.css';
-import FaultyTerminal from './FaultyTerminal';
 
 
 const loadJourney = () => import('./cookie-journey').then(m => ({ default: m.CookieJourney }));
 const CookieJourney = lazy(loadJourney);
+const FaultyTerminal = lazy(() => import('./FaultyTerminal'));
 type Phase = 'playing' | 'fallback' | 'title' | 'fading' | 'done';
 
 // The five shutters follow the actual screens in a frame of the original film.
@@ -99,13 +99,16 @@ export default function Home() {
         aria-label="CYRUNE introduces Nila, Ori, Milo, Luma and Tavi"
         onTransitionEnd={e => { if(e.target===e.currentTarget && e.propertyName==='transform') setPhase('done') }}>
         <button type="button" className="skip-intro" onClick={skipIntro}>Skip intro</button>
-        {/* Let the phone decode the film alone. Start the terminal at the logo cut. */}
-        {(!compact || !showingWall)&&<FaultyTerminal className="intro-terminal" aria-hidden="true"
-          tint="#A7EF9E" glyphs="blocks" scale={1.5} digitSize={1.2}
-          timeScale={0.5} brightness={0.75} glow={0.5} persistence={0.5}
-          mouseStrength={0.5} mouseGlow={0.6} curvature={0.1} vignette={0.25}
-          clickEffect="glitch" dpr={compact ? 0.8 : 1} pageLoadAnimation={!compact}
-          variation={0.42} pause={phase==='fading'}/>}
+        {/* Keep the background moving without compiling the shader during film startup. */}
+        {showingWall ? !compact&&<div className="intro-terminal" aria-hidden="true"/> :
+          <Suspense fallback={<div className="intro-terminal" aria-hidden="true"/>}>
+            <FaultyTerminal className="intro-terminal" aria-hidden="true"
+              tint="#A7EF9E" glyphs="blocks" scale={1.5} digitSize={1.2}
+              timeScale={0.5} brightness={0.75} glow={0.5} persistence={0.5}
+              mouseStrength={0.5} mouseGlow={0.6} curvature={0.1} vignette={0.25}
+              clickEffect="glitch" dpr={compact ? 0.65 : 0.8} pageLoadAnimation={!compact}
+              variation={0.42} pause={phase==='fading'}/>
+          </Suspense>}
         {showingWall ? <>
           <div className="crt-frame" aria-hidden="true">
             {phase==='fallback'?<CrtFallback/>:

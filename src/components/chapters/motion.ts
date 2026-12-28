@@ -1,4 +1,3 @@
-import { setupTransitions } from './transitions';
 import { useEffect, type RefObject } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -9,7 +8,18 @@ export function useChapterMotion(ref:RefObject<HTMLDivElement|null>){
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     const fine=matchMedia('(hover:hover) and (pointer:fine)');
     let engine:Lenis|undefined;
-    const clearTransitions=setupTransitions(root);
+    let active=true;
+    let clearTransitions:(()=>void)|undefined;
+    // The intro and dial have their own motion. Load the chapter timelines as
+    // the reader approaches the walkthrough, independently of the fixed nav.
+    const transitionWatch=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      transitionWatch.disconnect();
+      void import('./transitions').then(({setupTransitions})=>{
+        if(active)clearTransitions=setupTransitions(root);
+      }).catch(()=>{});
+    },{rootMargin:'150% 0px'});
+    transitionWatch.observe(root);
     function chapterEngine(){
       return engine??=new Lenis({autoRaf:true,lerp:.145,allowNestedScroll:true,
         virtualScroll:({event})=>event.type==='wheel' && !event.defaultPrevented &&
@@ -59,8 +69,10 @@ export function useChapterMotion(ref:RefObject<HTMLDivElement|null>){
     const target=document.getElementById(route);
     if(target && (root.contains(target)||target.classList.contains('dial-anchor')))target.scrollIntoView();
     return ()=>{
+      active=false;
+      transitionWatch.disconnect();
       root.removeEventListener('click',navigate);
-      clearTransitions();bounds.disconnect();engine?.destroy();
+      clearTransitions?.();bounds.disconnect();engine?.destroy();
       reduce.removeEventListener('change',watch);
       fine.removeEventListener('change',watch);
     };

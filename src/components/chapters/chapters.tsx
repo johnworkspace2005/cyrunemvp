@@ -53,7 +53,7 @@ function Questions(){
 export default function Chapters({dialIndex}:{dialIndex:number}){
   const root=useRef<HTMLDivElement>(null);
   const [selection,choose]=useState<string[]|null>(null);
-  const [request,setRequest]=useState<EnquiryKind|null>(null);
+  const [request,setRequest]=useState<{kind:EnquiryKind;trigger:HTMLButtonElement}|null>(null);
   useChapterMotion(root);
   return <div ref={root} className="chapters">
     <MainDock dialIndex={dialIndex} team={selection??[]}>
@@ -77,15 +77,15 @@ export default function Chapters({dialIndex}:{dialIndex:number}){
     <section id="book-demo" className="leaf"><div className="surface booking chapter-pad">
       <DockContent id="book-demo" title="Book a demo">
         <span className="dock-note"><Clock3/>30 min</span>
-        <button className="dock-shortcut" onClick={()=>setRequest('Callback')}>Callback<ArrowUpRight/></button>
+        <button className="dock-shortcut" onClick={e=>setRequest({kind:'Callback',trigger:e.currentTarget})}>Callback<ArrowUpRight/></button>
       </DockContent>
       <div className="book-ring" aria-hidden="true">{agents.map((a,i)=><div key={a.name} style={{rotate:i*72+'deg'}}><img src={a.image} style={{rotate:-i*72+'deg'}} alt=""/></div>)}</div>
       <div data-reveal>
         <h2>Meet your<br/><em>Cookies.</em></h2>
         <p>Bring a question your customers ask. In 30 minutes, we’ll show you how the team replies and how you approve it.</p>
         {selection&&<small className="agenda">Ask about {new Intl.ListFormat('en').format(selection)}. <a href="#pricing">Change team</a></small>}
-        <button className="action" onClick={()=>setRequest('Demo')}><SlideLabel>Choose a demo time</SlideLabel><ArrowUpRight size={20}/></button>
-        <button className="callback" onClick={()=>setRequest('Callback')}>Request a callback instead</button>
+        <button className="action" onClick={e=>setRequest({kind:'Demo',trigger:e.currentTarget})}><SlideLabel>Choose a demo time</SlideLabel><ArrowUpRight size={20}/></button>
+        <button className="callback" onClick={e=>setRequest({kind:'Callback',trigger:e.currentTarget})}>Request a callback instead</button>
       </div>
   </div></section>
     <footer className="end" id="contact">
@@ -99,6 +99,7 @@ export default function Chapters({dialIndex}:{dialIndex:number}){
       <div className="end-info"><span>© 2026 Cyrune Creative</span><PageLink href={companyGuidePath}>{companyGuideTitle}</PageLink><PageLink href="/blog">Blog</PageLink><PageLink href="/owner">Owner login</PageLink><PageLink href="/privacy">Privacy policy</PageLink><PageLink href="/terms">Terms of service</PageLink></div>
     </footer>
     </MainDock>
-    {request&&<Enquiry initial={request} team={selection??(request==='Demo'?['Nila','Ori']:[])} industries={industries.map(([label])=>label)} close={()=>setRequest(null)}/>}
+    {request&&<Enquiry initial={request.kind} trigger={request.trigger}
+      team={selection??(request.kind==='Demo'?['Nila','Ori']:[])} industries={industries.map(([label])=>label)} close={()=>setRequest(null)}/>}
   </div>
 }

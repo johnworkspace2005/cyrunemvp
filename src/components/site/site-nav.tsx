@@ -54,6 +54,7 @@ export function SiteNav({section,children,team=[]}:{section?:string;children?:Re
 export function SiteFooter(){
   return <footer className="site-footer">
     <PageLink className="chapter-logo" href="/#home"><OrbitLogo/> CYRUNE</PageLink>
-    <div>{[['/contact','Contact'],...extra].map(([url,label])=><PageLink key={url} href={url}>{label}</PageLink>)}</div>
+    <div>{path==='/book-demo'&&<PageLink href="#request">Go to booking form</PageLink>}
+      {[['/contact','Contact'],...extra].map(([url,label])=><PageLink key={url} href={url}>{label}</PageLink>)}</div>
   </footer>
 }

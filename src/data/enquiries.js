@@ -2,6 +2,7 @@
 export const contactEmail='info@cyrunecreative.com';
 export const requests=['Demo','Callback','Enquiry'];
 export const hours=Array.from({length:19},(_,i)=>String(10+Math.floor(i/2))+':'+(i%2?'30':'00'));
+export const bookingWindowDays=90;
 
 export function indiaDate(daysAhead=0){
   return new Date(Date.now()+330*60000+daysAhead*86400000).toISOString().slice(0,10);
@@ -10,6 +11,32 @@ export function indiaDate(daysAhead=0){
 export const halfHour=time=>typeof time==='string' && /^(?:[01]\d|2[0-3]):(?:00|30)$/.test(time);
 export const slotStamp=slot=>Date.parse(slot+':00+05:30');
 
+export function dateOK(date, first=indiaDate(), last=indiaDate(bookingWindowDays)){
+  if(typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date))return false;
+  const stamp=Date.parse(date+'T00:00:00Z');
+  return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0,10)===date && date>=first && date<=last;
+}
+
+export function requestFieldErrors(data){
+  const errors={};
+  if(!data.name.trim())errors.name='Enter your name.';
+  if(!data.business.trim())errors.business='Enter your business name.';
+  if(!data.industry.trim())errors.industry='Choose an industry.';
+  if(!/^[^\s@,;<>?&#:]+@[a-z\d.-]+\.[a-z]{2,}$/i.test(data.email))errors.email='Enter a valid email address.';
+  if((data.phone||data.kind!=='Enquiry')&&(!/^\+?[\d(). -]+$/.test(data.phone)||!/^\d{7,15}$/.test(data.phone.replace(/\D/g,'')))){
+    errors.phone='Enter a phone number with 7 to 15 digits.';
+  }
+  if(data.kind==='Enquiry'&&!data.message.trim())errors.message='Tell us what you need help with.';
+  if(data.kind==='Demo'){
+    if(!data.date)errors.date='Choose a date.';
+    else if(!dateOK(data.date))errors.date='Choose a date within the booking window below.';
+    if(!halfHour(data.time))errors.time='Choose an available time.';
+    else if(!errors.date && !(slotStamp(data.date+'T'+data.time)>Date.now()))errors.time='Choose a future time in India.';
+  }
+  if(!data.consent)errors.consent='Agree to be contacted about this request.';
+  return errors;
+}
+
 export function checkRequest(data){
   if(!data || !requests.includes(data.kind) || data.consent!==true)return 'Choose a request and agree to be contacted.';
   const max={name:80,business:100,industry:80,email:180,phone:28,message:600,team:60};
@@ -17,20 +44,9 @@ export function checkRequest(data){
     const val=data[key];
     if(typeof val!=='string'||val.length>limit||(key!=='message'&&/[\r\n]/.test(val)))return 'Check the details and try again.';
   }
-  if(!data.name.trim()||!data.business.trim()||!data.industry.trim())return 'Enter your name, business and industry.';
   if(data.team&&!data.team.split(', ').every(name=>['Nila','Ori','Milo','Luma','Tavi'].includes(name)))
     return 'Check the selected Cookies.';
-  if(!/^[^\s@,;<>?&#:]+@[a-z\d.-]+\.[a-z]{2,}$/i.test(data.email))return 'Enter a valid email address.';
-  if((data.phone||data.kind!=='Enquiry')&&(!/^\+?[\d(). -]+$/.test(data.phone)||!(/^\d{7,15}$/.test(data.phone.replace(/\D/g,'')))))
-    return 'Enter a phone number with 7 to 15 digits.';
-  if(data.kind==='Enquiry'&&!data.message.trim())return 'Tell us what you need help with.';
-  if(data.kind==='Demo'){
-    if(typeof data.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||!halfHour(data.time))
-      return 'Choose a date and time.';
-    const when=slotStamp(data.date+'T'+data.time);
-    if(!(when>Date.now())||new Date(when+330*60000).toISOString().slice(0,10)!==data.date)return 'Choose a future time in India.';
-  }
-  return '';
+  return Object.values(requestFieldErrors(data))[0]||'';
 }
 
 export function emailContent(data){

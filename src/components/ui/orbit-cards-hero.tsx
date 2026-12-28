@@ -30,6 +30,7 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
  const [selected,select]=useState<number|null>(null);
  const [front,setFront]=useState<number|null>(null);
  const [towerAgent,setTowerAgent]=useState(0);
+ const [animatedPortraits, setAnimatedPortraits] = useState(0);
  const startPhase=useRef(paused?0:-.46);
  const stage=useRef<HTMLElement>(null);
  const elapsed=useRef(0);
@@ -40,6 +41,12 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
    running.current=!stopped;
    if(!stopped)wake.current();
  },[stopped]);
+ useEffect(()=>{
+   if(stopped || animatedPortraits===agents.length)return;
+   // Start the orbit immediately. Stagger the image decodes after the hero becomes interactive.
+   const next=window.setTimeout(()=>setAnimatedPortraits(count=>count+1),animatedPortraits===0?90:180);
+   return ()=>clearTimeout(next);
+ },[animatedPortraits,stopped]);
  useEffect(()=>{
    const toggle=(e:KeyboardEvent)=>{
      if(e.code==='Space' && !e.repeat && !hiddenByIntro && !inside && selected===null && e.target===document.body){
@@ -108,11 +115,11 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
     {agents.map((a,i)=><button key={a.name} className="bot" aria-label={'Meet '+a.name+', '+a.role}
       onClick={()=>select(i)}>
       <picture>
-        {!stopped&&<>
-          <source media="(max-width: 900px) and (prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-small.webp')}/>
+        {!stopped&&i<animatedPortraits&&<>
+          <source media="(max-width: 900px) and (prefers-reduced-motion: no-preference), (max-height: 1050px) and (max-resolution: 1.25dppx) and (prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-small.webp')}/>
           <source media="(prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion.webp')}/>
         </>}
-        <img src={a.image} alt=""/>
+        <img src={a.image} width="1024" height="1024" decoding="async" alt=""/>
       </picture>
     </button>)}
     {focus && <button className="telemetry" onClick={()=>select(front)} aria-label={'Explore '+focus.name}>

@@ -123,17 +123,18 @@
 }
 
 .intro-film:not(.playing) .intro-terminal{filter:invert(1) hue-rotate(10deg);mix-blend-mode:multiply}
-/* Preserve the moving terminal on browsers that decline a WebGL context. */
-.intro-film:not(.playing) .intro-terminal:not([data-rendering])::before{
-  content:"";position:absolute;inset:-45px;background:
-    repeating-linear-gradient(#000 0 3px,transparent 3px 23px),
-    repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 23px),
-    repeating-linear-gradient(#0005 0 1px,transparent 1px 4px),
-    repeating-linear-gradient(90deg,#0004 0 1px,transparent 1px 4px),
+/* Composite a moving grid until the hardware terminal has drawn its first frame. */
+.intro-terminal:not([data-rendering])::before{
+  content:"";position:absolute;inset:-24px -24px -48px;background:
+    repeating-linear-gradient(transparent 0 3px,#101710 3px 4px),
+    repeating-linear-gradient(90deg,transparent 0 4px,#101710 4px 5px),
+    repeating-linear-gradient(0deg,#101710 0 4px,transparent 4px 24px),
+    repeating-linear-gradient(90deg,#101710 0 4px,transparent 4px 24px),
     repeating-conic-gradient(from 15deg at 50% 45%,#a7ef9e 0 3%,#406440 4% 9%,#101710 11% 18%);
-  background-size:auto,auto,auto,auto,185px 240px;
+  background-size:auto,auto,auto,auto,192px 240px;
   opacity:.8;animation:terminal-sweep 3s steps(28) infinite;
 }
 @keyframes terminal-sweep{
-  to{background-position:0 23px,0 0,0 4px,0 0,23px 240px}
+  to{transform:translate3d(0,-24px,0)}
 }
+.intro-film.fading .intro-terminal::before{animation-play-state:paused}

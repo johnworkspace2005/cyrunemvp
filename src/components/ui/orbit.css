@@ -47,7 +47,7 @@
 .bot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .bot:hover img{filter:brightness(1.12)}
 .telemetry{position:absolute;z-index:5;left:50%;top:72%;transform:translateX(-50%);width:min(390px,90vw);text-align:left;color:#1e2e18;background:radial-gradient(ellipse at 95% 4%,#e3fa8b,transparent 61%),linear-gradient(125deg,#ffffff,#f3f9e7);padding:20px 24px 18px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,15px 100%,0 calc(100% - 15px));border-top:2px solid #cdf22b}
-.telemetry{animation:profile-in .38s cubic-bezier(.2,.8,.25,1) both}
+.telemetry{contain:layout;animation:profile-in .38s cubic-bezier(.2,.8,.25,1) both}
 @keyframes profile-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
 .frozen .telemetry{animation:none}
 .telemetry:focus-visible{box-shadow:inset 0 0 0 3px #cdf22b}
@@ -104,6 +104,7 @@
 @media(max-width:610px) and (orientation:portrait){
  .company-intro h1{width:83%}
  .skyline .telemetry{left:12px;transform:none;width:calc(100% - 74px)}
+ .skyline .telemetry .summary{min-height:2.7em}
  .skyline .signal{font-size:10px;gap:5px;letter-spacing:.05em}
 }
 @media(max-height:680px) and (orientation:portrait){

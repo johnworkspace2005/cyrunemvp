@@ -4,6 +4,8 @@ import { agents, cookieArt } from '@/data/agents';
 import { OrbitHero } from './orbit-cards-hero';
 import { VisitorChat } from './visitor-chat';
 import { bindDialSteps } from './dial-steps';
+// The hero and floating chat share the responsive navigation offsets.
+import '../site/site-nav.css';
 import './cookie-journey.css';
 
 const Chapters=lazy(()=>import('../chapters/chapters'));
@@ -45,6 +47,7 @@ export function CookieJourney({ready}:{ready:boolean}){
     let filmWatchdog=0;
     let filmSource:string|null=null;
     let filmLoadLimit=0;
+    let preloadTimer=0;
     const gestures=bindDialSteps(()=>((window.scrollY-top)/travel)*distanceMax,()=>stops,distanceMax,{
       play:playEntrance,isPlaying:()=>entrance!==null,
     });
@@ -242,7 +245,9 @@ export function CookieJourney({ready}:{ready:boolean}){
         film.removeAttribute('src');
         film.load();
       }
-      prepareFilm();
+      if(!preloadTimer && filmSource && !film.hasAttribute('src')){
+        preloadTimer=window.setTimeout(()=>{preloadTimer=0;prepareFilm()},450);
+      }
       stops=Array.from(root.querySelectorAll<HTMLElement>('.dial-anchor'),a=>top+a.offsetTop);
       gestures.sync();
       x=view.width/2-(scene.left-view.left+tower.offsetLeft-.06*tower.offsetWidth);
@@ -264,6 +269,7 @@ export function CookieJourney({ready}:{ready:boolean}){
     return()=>{
       gestures.dispose();
       clearTimeout(filmWatchdog);
+      clearTimeout(preloadTimer);
       film.removeEventListener('ended',finishFilm);
       film.pause();
       entrance?.animations.forEach(animation=>animation.cancel());

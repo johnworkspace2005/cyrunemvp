@@ -1,13 +1,7 @@
-import { hours, halfHour, indiaDate, slotStamp } from '../src/data/enquiries.js';
+import { hours, halfHour, slotStamp } from '../src/data/enquiries.js';
+export { dateOK } from '../src/data/enquiries.js';
 
 const days=['sun','mon','tue','wed','thu','fri','sat'];
-
-export function dateOK(date){
-  if(typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date))return false;
-  const stamp=Date.parse(date+'T00:00:00Z');
-  return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0,10)===date &&
-    date>=indiaDate() && date<=indiaDate(90);
-}
 
 // An explicit weekly schedule replaces the defaults. Never open a day by
 // mistake if a schedule is malformed or that weekday was omitted.

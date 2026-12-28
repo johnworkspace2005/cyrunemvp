@@ -283,8 +283,10 @@ export function Walkthrough({initialBusiness='Real estate'}:{initialBusiness?:ty
     if(!playing&&matchMedia('(max-width:960px)').matches){
       // Do not race the ScrollTrigger layout refresh with a second smooth scroll.
       const controls=document.querySelector<HTMLElement>('#how-it-works .demo-tools')!;
-      const top=controls.getBoundingClientRect().top;
-      if(top>92||top<60)window.scrollBy({top:top-74,behavior:'instant'});
+      const dockOffset=parseFloat(getComputedStyle(controls).scrollMarginTop)||74;
+      if(Math.abs(controls.getBoundingClientRect().top-dockOffset)>10){
+        controls.scrollIntoView({block:'start',behavior:'instant'});
+      }
     }
     play(!playing);
   }

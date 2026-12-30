@@ -8,7 +8,7 @@ const publicPage=/^\/(?:cookies(?:\/(?:nila|ori|milo|luma|tavi))?|about|industri
 const Hero = publicPage ? lazy(()=>import('./components/site/public-page'))
   : editorial ? lazy(()=>import('./components/editorial/editorial'))
   : ['/owner','/privacy','/terms'].includes(route) ? lazy(()=>import('./components/office/office'))
-  : branded ? lazy(() => import('@/components/ui/cyrune-hero')) : lazy(() => import('@/components/ui/demo'));
+  : branded ? lazy(() => import('@/components/ui/cyrune-hero')) : lazy(() => import('./components/home/home'));
 if (branded) document.title = 'CYRUNE  -  Your business. In brilliant company.';
 
 // A failed lazy import should leave a way back in, even on intermittent mobile data.

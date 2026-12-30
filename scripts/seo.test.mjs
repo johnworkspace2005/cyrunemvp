@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {orbitReply} from '../src/data/orbit.js';
 import {seoResponse} from '../server/seo.mjs';
+import {answers} from '../src/data/pages.js';
 const index='<!doctype html><html><head><title>Old</title><meta name="description" content="Old"></head><body><div id="root">Loading</div><script type="module" src="/assets/entry.js"></script></body></html>';
 const get=(url,host='cyrunecreative.com')=>seoResponse({url,headers:{host}},()=>index);
 test('homepage provides searchable content and canonical metadata',()=>{
@@ -77,12 +78,13 @@ test('canonical host and old cookie paths redirect',()=>{
   assert.equal(get('/nila').headers.Location,'https://cyrunecreative.com/cookies/nila');
   assert.equal(get('/unknown'),null);
 });
-test('FAQ markup matches the twelve answers people see',()=>{
+test('FAQ markup matches every answer people see',()=>{
   const {body}=get('/questions');
   const graph=JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   const faq=graph['@graph'].find(n=>n['@type']==='FAQPage');
   assert.ok(faq);
-  assert.equal(faq.mainEntity.length,12);
+  assert.equal(faq.mainEntity.length,answers.length);
+  assert.ok(answers.length>=12);
   for(const {name,acceptedAnswer} of faq.mainEntity){
     assert.ok(body.includes('<h2>'+name+'</h2><p>'+acceptedAnswer.text+'</p>'),name);
   }
@@ -232,4 +234,11 @@ test('company identity and guides are available before JavaScript loads',()=>{
     assert.ok(article.includes('href="/how-it-works"'));
     assert.ok(get('/llms.txt').body.includes(site+path));
   }
+});
+
+test('public text never names internal tools or confidential build details',()=>{
+  // Set CYRUNE_PRIVATE_TERMS to a pattern to check names that stay out of this repository.
+  const internal=new RegExp(['webhook',process.env.CYRUNE_PRIVATE_TERMS].filter(Boolean).join('|'),'i');
+  for(const url of [...urls.map(u=>new URL(u).pathname),'/llms.txt'])assert.doesNotMatch(get(url).body,internal,url);
+  for(const question of ['How do approvals work?','Do you message people at night?','Who handles bookings?'])assert.doesNotMatch(orbitReply(question).text,internal);
 });

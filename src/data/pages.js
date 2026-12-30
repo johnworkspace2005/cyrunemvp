@@ -1,16 +1,16 @@
 export const cookies=[
- ['nila','Nila','AI Employee for Enquiries','Answers new enquiries and finds out what customers need.','Nila is CYRUNE’s AI employee for enquiries. When a new customer gets in touch, Nila asks what they need so your team can plan the next step.'],
- ['ori','Ori','AI Employee for Scheduling','Offers appointment times and sends reminders.','Ori checks availability, offers free slots and helps customers book appointments. Your team can review requests in the CYRUNE owner inbox.'],
- ['milo','Milo','AI Employee for Follow-ups','Checks in with leads who have gone quiet.','Milo is CYRUNE’s AI employee for follow-ups. When a lead goes quiet after a quote, Milo prepares a check-in for your approval.'],
- ['luma','Luma','AI Employee for Customer Care','Answers routine questions and brings complaints to the owner.','Luma answers routine questions from your approved FAQ. When a customer complains, Luma brings you a draft to review, edit or replace.'],
- ['tavi','Tavi','AI Employee for Operations','Monitors the Cookies, flags blockers and prepares daily reports.','Tavi monitors the other CYRUNE AI employees, flags stalled enquiries and sends a daily report showing which bookings or follow-ups need your attention.']
+ ['nila','Nila','AI Employee for Enquiries','Replies to new enquiries within about a minute and finds out what customers need.','Nila is CYRUNE’s AI employee for enquiries. When a customer writes by form, chat or email, Nila saves the lead, replies within about a minute, day or night, and asks for whatever is missing, one question at a time. You get a Telegram alert for each new lead.'],
+ ['ori','Ori','AI Employee for Scheduling','Offers three free slots, books the one you confirm and sends reminders.','Ori offers three free slots from your calendar. When the customer picks one, you confirm it with one tap on Telegram. Ori creates the calendar event, sends the confirmation and reminds the customer 24 hours and 2 hours before.'],
+ ['milo','Milo','AI Employee for Follow-ups','Follows up quiet leads after 1, 3 and 7 days, then stops.','Milo is CYRUNE’s AI employee for follow-ups. When a lead goes quiet, Milo follows up after 1, 3 and 7 days, then marks the lead Cold. You can answer any draft with a quick text or voice note and Milo turns it into a finished message for your approval.'],
+ ['luma','Luma','AI Employee for Customer Care','Answers from your approved FAQ and brings complaints to you.','Luma turns every question or problem into a ticket. If the answer is in your approved FAQ, Luma replies. For anything else, Luma drafts a reply for you. Complaints, refunds and urgent messages reach you straight away with a “Call now” button.'],
+ ['tavi','Tavi','AI Employee for Operations','Checks every hour for anything stuck and sends your 8 pm summary.','Tavi watches the other CYRUNE AI employees. Every hour, Tavi looks for stuck leads, approvals that have waited too long, missed hand-offs and broken connections, then sends one grouped alert. You also get a summary at 8 pm and a report each month.']
 ];
 export const examples=[
-  ['A customer asks about a flat', 'Nila asks which neighbourhood they prefer and when they would like to visit.'],
-  ['A patient needs an evening appointment', 'Ori offers time slots after work, then sends a reminder for the date the patient chooses.'],
-  ['A buyer goes quiet after a quote', 'Milo checks whether the buyer has questions or would like to arrange a visit.'],
-  ['A customer reports a missed delivery', 'Luma brings the complaint and a suggested reply to you for review.'],
-  ['A booking needs attention', 'Tavi flags the calendar issue in your report so you know which appointment to check.'],
+  ['A customer asks about a flat', 'Nila replies, then asks which neighbourhood they prefer. You see the new lead and the missing detail on Telegram.'],
+  ['A patient needs an evening appointment', 'Ori offers three free slots after work. Once you confirm, the patient gets a confirmation and two reminders.'],
+  ['A buyer goes quiet after a quote', 'Milo follows up after a day. If the buyer wants to visit, the lead goes to Ori. If they want to negotiate, it comes to you.'],
+  ['A customer reports a missed delivery', 'Luma opens an urgent ticket, alerts you with a “Call now” button and suggests a reply for you to review.'],
+  ['A booking needs attention', 'Tavi notices that a booking has waited too long for your approval and reminds you before the customer has to ask.'],
 ];
 export const industries=[
   ['Clinics','Can I see the dentist tomorrow after work?','Ori offers available times. A patient’s choice goes to the clinic for approval before the booking is confirmed.'],
@@ -23,24 +23,28 @@ export const industries=[
 ];
 export const answers=[
  ['What is CYRUNE?','CYRUNE (CYRUNE Creative) builds AI employees called Cookies for local businesses. They answer enquiries, manage appointments, follow up with leads, handle customer questions and send daily reports.'],
- ['What does each Cookie do?','Nila answers enquiries, Ori helps book appointments, Milo follows up with quiet leads, Luma handles routine customer questions and escalates complaints, and Tavi flags blockers and prepares daily reports.'],
+ ['What does each Cookie do?','Nila replies to new enquiries, Ori books appointments and sends reminders, Milo follows up quiet leads, Luma answers from your approved FAQ and brings complaints to you, and Tavi flags anything stuck and sends a daily summary.'],
  ['Who founded CYRUNE?','John Kothapalli and Prudvini Naidu founded CYRUNE to help local businesses manage customer enquiries, appointments and follow-ups.'],
  ['Which AI employee should I start with?','Choose the task that most often keeps a customer waiting. Start with Nila for new enquiries, Ori for bookings, Milo for follow-ups or Luma for routine questions. Choose Tavi if you already use Cookies and need to see what still needs attention.'],
- ['What can I review before a message goes out?','You choose which replies need approval. For example, Milo can prepare a follow-up for your review. If a customer complains, you can edit the reply Luma suggests or take over the conversation.'],
- ['How quickly do Cookies reply?','Cookies aim to reply in about a minute. Important messages can wait for your approval.'],
- ['How does appointment scheduling work?','Ori checks availability, offers free appointment slots and sends reminders. The CYRUNE team helps connect your calendar and set your business hours.'],
- ['Do I need technical experience?','No. The CYRUNE team helps set up your calendar, opening hours, rules and tone.'],
+ ['What can I review before a message goes out?','Only replies you have approved go out by themselves. Everything else waits for you on Telegram, where you can approve it, edit it or take over the conversation. You can also approve a type of reply once and let it go out on its own from then on.'],
+ ['How quickly do Cookies reply?','Nila aims to reply to a new enquiry within about a minute, day or night. Messages that need your approval wait until you decide.'],
+ ['How does appointment scheduling work?','Ori offers three free slots from your calendar. The customer picks one and you confirm with one tap. Ori then creates the event, sends a confirmation and reminds the customer 24 hours and 2 hours before. If they need to reschedule, Ori offers new slots.'],
+ ['What happens if a customer never replies?','Milo follows up after 1, 3 and 7 days. If there is still no reply, the lead is marked Cold and the follow-ups stop.'],
+ ['Can a Cookie make up a price or a promise?','Cookies are set up not to. Prices, discounts, availability and legal answers come from the information you approve or from you. If the answer is not there, the customer hears that your team will confirm, and the question comes to you.'],
+ ['When do the Cookies stay silent?','Follow-ups are not sent between 9 pm and 9 am, although Nila still replies to customers who write at night. A customer who says “stop” is not messaged again, and when you take over a conversation the Cookies stay out of it.'],
+ ['Do I need technical experience?','No. The CYRUNE team helps set up your calendar, opening hours, rules and tone. You approve messages from Telegram.'],
  ['Can I start with one Cookie?','Yes. Start with one or two, then add or pause Cookies as your needs change.'],
- ['What happens if a customer complains?','Luma brings the conversation to you so you can review the draft, edit it or take over.'],
+ ['What happens if a customer complains?','Luma opens an urgent ticket and alerts you straight away with a “Call now” button and a suggested reply. Luma does not promise a refund or answer a complaint alone.'],
  ['How is CYRUNE priced?','Your monthly quote depends on the Cookies you choose and the number of messages you receive. Request a demo to discuss your needs.'],
  ['How do I book a CYRUNE demo?','Use the booking form to choose an available time for a 30-minute demo, or request a callback. You can also email info@cyrunecreative.com.']
 ];
 export const pages={
  '/cookies':['Meet the Cookies | CYRUNE’s Five AI Employees','Compare CYRUNE’s five AI employees. Nila handles enquiries, Ori books appointments, Milo follows up, Luma supports customers and Tavi reports on daily work.','Meet the Cookies',cookies.map(([,name,,summary])=>[name,summary])],
  '/how-it-works':['How CYRUNE AI Employees Work Together','Follow a sample customer enquiry from Nila’s first reply to Tavi’s daily report. See how appointments, follow-ups and owner approvals work.','How CYRUNE works',[
-  ['Meet the team','Nila handles enquiries, Ori helps schedule appointments, Milo follows up, Luma supports customers and Tavi monitors operations.'],
+  ['One lead, passed along','Nila replies and qualifies the lead. Ori offers three slots and books the one you confirm. Milo follows up after 1, 3 and 7 days if a lead goes quiet. Luma handles questions and problems at any point, and Tavi checks every hour that nothing is stuck.'],
   ['Set your rules','The CYRUNE team helps connect your calendar and set your opening hours, business rules and preferred tone.'],
-  ['Review what matters','Use the owner inbox to review requests and manage decisions. Customer concerns can be brought to your team.']]],
+  ['Decide from Telegram','Approve, edit or take over any draft before it reaches a customer. Reply with a voice note, approve a type of reply once, or ask for today’s appointments and stalled leads.'],
+  ['Rules every Cookie follows','Only approved replies go out by themselves. Prices and promises are never invented. Nila replies day and night, but follow-ups stop between 9 pm and 9 am, after three attempts, or when a customer says stop. Every action is saved to one shared customer record.']]],
  '/industries':['AI Employees for Local Businesses | CYRUNE','See how CYRUNE Cookies support clinics, salons, coaching institutes, real estate, travel, showrooms and home services.','AI employees for local businesses',industries.map(([sector,question,answer])=>[sector,'“'+question+'” '+answer])],
  '/pricing':['AI Employee Pricing and Custom Quotes | CYRUNE','CYRUNE’s monthly price depends on the AI employees you choose and your message volume. Select a team and request a quote during a demo.','Choose your Cookie team',[
   ['How quotes work','Your monthly quote depends on the Cookies you choose and the number of messages you receive.'],

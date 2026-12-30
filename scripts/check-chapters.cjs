@@ -3,11 +3,11 @@ const {chromium,expect}=require('@playwright/test');
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
 const url=process.env.PREVIEW_URL||'http://127.0.0.1:4174/';
 try{
-for(const width of [1440,390]){
+await Promise.all([1440,390].map(async width=>{
 const p=await browser.newPage({viewport:{width,height:880}});
 p.setDefaultTimeout(5500);
 const errors=[];p.on('pageerror',err=>errors.push(err.message));
-await p.goto(url+'#how-it-works');await p.locator('.chapters').waitFor();
+await p.goto(url+'#try-it');await p.locator('.sample-tabs').waitFor();
 await p.waitForTimeout(1250);
 console.log('initial',width,await p.evaluate(()=>[scrollY,document.documentElement.className]));
 const click=async(name)=>p.getByRole('button',{name,exact:true}).click();
@@ -41,6 +41,7 @@ await p.getByLabel('Sample business').selectOption({label:'Coaching'});
 await click('Online');await heading('Ready for Ori.');await click('Reset example');await heading('Nila replies first.');
 await p.getByLabel('Sample business').selectOption({label:'Real estate'});
 await heading('Owner replied.');await click('Reset example');
+await p.goto(url);await p.locator('.chapters').waitFor();
 async function goto(id){
  await p.locator('#'+id).evaluate(el=>el.scrollIntoView({behavior:'instant'}));
  await p.waitForTimeout(1050);
@@ -59,27 +60,17 @@ await expect(p.locator('.picker button').nth(1)).toBeDisabled();
 await p.locator('.picker button').last().click();
 await expect(p.locator('.picker button').nth(1)).toBeEnabled();
 await goto('about');
-await p.locator('.evening-nila').evaluate(image=>image.decode());
-await expect(p.locator('.evening-nila')).toBeVisible();
+await p.locator('.about-tower .tower').evaluate(image=>image.decode());
+await expect(p.locator('.about-tower')).toBeVisible();
 await goto('questions');
 for(const item of await p.locator('summary').all()){await item.click();await expect(p.locator('details[open]')).toHaveCount(1)}
-await expect(p.locator('.nav-book')).toHaveAttribute('href','#book-demo');
+await expect(p.locator('.nav-book')).toHaveAttribute('href','/book-demo');
 await goto('book-demo');
 await expect(p.locator('.agenda')).toContainText('Ori and Tavi');
 await p.locator('.booking .action').click();
 await expect(p.getByRole('dialog')).toContainText('info@cyrunecreative.com');
 await p.getByLabel('Close form').click();
-await p.locator('.chapter-logo').click();
-await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
-await p.locator('.site-primary [href="#nila"]').click();
-await expect(p.locator('.cookie-story[aria-hidden=false] h2')).toHaveText('Nila');
-await p.locator('.dial-stop[href="#milo"]').click();
-await expect(p.locator('.cookie-story[aria-hidden=false] h2')).toHaveText('Milo');
-await expect(p.locator('.dial-stop[aria-current]')).toHaveAttribute('href','#milo');
-await p.locator('.end a[href="#home"]').click();
-await p.waitForTimeout(1900);console.log('home',await p.evaluate(()=>[scrollY,location.href]));
-expect(await p.evaluate(()=>scrollY)).toBe(0);
 expect(errors).toEqual([]);await p.close()
-}
+}));
 }finally{await browser.close()}
 })();

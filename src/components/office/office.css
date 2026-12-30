@@ -1,25 +1,25 @@
-.office{color:#142443;background:#faf8f3;min-height:100svh;padding:22px max(5vw,(100vw - 1120px)/2) 80px;font:400 16px/1.5 OrbitInter,Arial,sans-serif;letter-spacing:-.023em;overflow-wrap:anywhere}
+.office{color:var(--ink);background:var(--paper);min-height:100svh;padding:22px max(5vw,(100vw - 1120px)/2) 80px;font:450 16px/1.5 var(--sans);overflow-wrap:anywhere}
 .office header,.office-tools,.office-toolbar,.office-time,.office-job{display:flex;align-items:center;justify-content:space-between;gap:15px}
 .office header{border-bottom:1px solid #18294625;padding-bottom:18px}
 .office button,.office a{display:inline-flex;align-items:center;gap:8px;text-align:left;transition:background-color .15s}
 .office button:disabled{cursor:default;opacity:.5}
-.office .office-brand{color:#08090b;letter-spacing:-.06em;font-weight:600;font-size:23px;gap:2px}
+.office .office-brand{color:var(--ink);font-family:var(--serif);letter-spacing:-.035em;font-weight:700;font-size:23px;gap:2px}
 .office-brand svg{width:35px}
-.office h1,.office h2{font:500 clamp(43px,5.8vw,82px)/1 OrbitNews,Georgia,serif;letter-spacing:-.048em;margin:34px 0 18px}
+.office h1,.office h2{font:500 clamp(40px,5.8vw,82px)/1 var(--serif);letter-spacing:-.036em;margin:34px 0 18px}
 .office h2{font-size:clamp(28px,3vw,39px);margin:32px 0 14px}
 .office p{color:#435577;margin:8px 0}
 .office a:not(header a),.office-job button{text-decoration:underline;text-underline-offset:3px}
 .office :focus-visible{outline:2px solid #1547db;outline-offset:3px}
-.office input,.office textarea,.office select{display:block;font:400 16px/1.35 OrbitInter,Arial,sans-serif;color:#12244a;background:white;border:1px solid #10265525;padding:12px;width:100%;border-radius:10px;margin-top:5px;min-width:0}
+.office input,.office textarea,.office select{display:block;font:400 16px/1.35 var(--sans);color:#12244a;background:white;border:1px solid #10265525;padding:12px;width:100%;border-radius:10px;margin-top:5px;min-width:0}
 .office label{display:block;font-size:14px;margin:20px 0 10px}
-.office .office-primary{width:100%;padding:14px;background:#cdf22b;color:#081330;border-radius:11px;justify-content:center;font-weight:600;margin-top:12px}
-.office .office-primary:hover{background:#bfe021}
-.office-login{background:radial-gradient(ellipse at 50% 30%,#fff 9%,#e7f2ff 54%,#a0ccff)}
+.office .office-primary{width:100%;padding:14px;background:var(--ink);color:#fff;border-radius:24px;justify-content:center;font-weight:600;margin-top:12px}
+.office .office-primary:hover{background:#33373d}
+.office-login{background:radial-gradient(ellipse 70% 50% at 50% 0,#d9f562,transparent 78%),linear-gradient(180deg,#e2ebff,#fff)}
 .office-login section{max-width:410px;margin:clamp(16px,6svh,90px) auto 0;text-align:center}
 .office-login h1{margin-top:8px;font-size:clamp(44px,5vw,68px)}
-.office-login em{color:#2159f5}
+.office-login em{color:inherit;font-style:normal}
 .office-login form{text-align:left;margin:30px auto}
-.office-login img,.office-empty img{height:160px;margin:-18px auto}
+.office-login img,.office-empty img{height:160px;margin:0 auto 8px}
 .office [role=alert],.office .office-warning{color:#7e3915;background:#ffeddb;padding:12px 16px;border-radius:11px;font-size:14px}
 .office [role=alert]{color:#8a2430;background:#ffe0de}
 .office-text{max-width:690px;margin:72px auto}
@@ -32,10 +32,10 @@
 .office-tabs button,.office-tools button,.office-time button{padding:10px 15px;border-radius:9px}
 .office-tabs button:last-child{margin-left:auto}
 .office button:not(.office-primary,[aria-pressed=true]):hover{background:#ddeaf8}
-.office-tabs [aria-pressed=true]{background:#cdf22b;color:#08090b}
+.office-tabs [aria-pressed=true]{background:var(--ink);color:#fff}
 .office-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:25px 0}
 .office-counts button{border-left:1px solid #18294633;padding:0 16px;display:grid;gap:3px;color:#46577b;font-size:14px}
-.office-counts strong{font-size:32px;font-weight:500;letter-spacing:-.055em;color:#174bcc}
+.office-counts strong{font-size:32px;font-weight:500;letter-spacing:-.03em;color:#174bcc}
 .office-toolbar{margin:28px 0 16px}
 .office-toolbar label{display:flex;align-items:center;position:relative;flex:1;margin:0}
 .office-toolbar label svg{position:absolute;left:12px}

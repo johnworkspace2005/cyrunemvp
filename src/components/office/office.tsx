@@ -119,7 +119,7 @@ function Owner(){
   if(!signed)return <main className="office office-login">
     <header><Brand/><PageLink href="/#home">Back to site <ArrowRight size={16}/></PageLink></header>
     <section><img src={agents[4].image} alt=""/>
-      <h1>Owner <em>inbox.</em></h1>
+      <h1>Owner inbox</h1>
       <p>Review enquiries and manage your demo calendar.</p>
       {signed===null?<p role="status">Checking session…</p>:<form onSubmit={login}>
         <label>Owner password<input type="password" autoComplete="current-password" name="password" required/></label>

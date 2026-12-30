@@ -32,7 +32,6 @@ const {chromium,expect}=require('@playwright/test');
     return posts.length===1?route.fulfill({status:502,json:{error:'Test error'}}):route.fulfill({status:202,json:{request_id:id,reference:'ABCDEF12',state:'queued'}});
   });
   await p.goto(url+'#book-demo');
-  await expect(p.locator('.main-dock')).toHaveAttribute('data-section','book-demo');
   await p.locator('.booking .action').click();
   const dialog=p.locator('.enquiry-sheet');
   await expect(dialog.getByText('Open email app')).toBeVisible();

@@ -103,7 +103,7 @@ export default function Home() {
         {showingWall ? !compact&&<div className="intro-terminal" aria-hidden="true"/> :
           <Suspense fallback={<div className="intro-terminal" aria-hidden="true"/>}>
             <FaultyTerminal className="intro-terminal" aria-hidden="true"
-              tint="#A7EF9E" glyphs="blocks" scale={1.5} digitSize={1.2}
+              tint="#CDF22B" glyphs="blocks" scale={1.5} digitSize={1.2}
               timeScale={0.5} brightness={0.75} glow={0.5} persistence={0.5}
               mouseStrength={0.5} mouseGlow={0.6} curvature={0.1} vignette={0.25}
               clickEffect="glitch" dpr={compact ? 0.65 : 0.8} pageLoadAnimation={!compact}
@@ -114,7 +114,7 @@ export default function Home() {
             {phase==='fallback'?<CrtFallback/>:
               <video ref={film} autoPlay muted playsInline preload="auto" disablePictureInPicture
                 poster={cookieArt+'/crt-wall.webp'} data-started={started}
-                src={cookieArt+(compact?'/boot-small-v2.mp4':'/boot-hd-v2.mp4')}
+                src={cookieArt+(compact?'/boot-small-v2.mp4':'/boot-hd-v2.mp4')+'?palette=cyrune'}
                 onPlaying={()=>setStarted(true)} onEnded={()=>setPhase('title')}/>}
           </div>
           <div className="film-mark" aria-hidden="true"><OrbitLogo/></div>

@@ -97,7 +97,8 @@ function calendar(row){
   if(!row.slot || row.status!=='confirmed')fail(409,'Confirm the demo before adding it to a calendar.');
   const stamp=value=>new Date(value).toISOString().replaceAll(/[-:]/g,'').replace(/\.\d{3}/,'');
   const start=slotStamp(row.slot);
-  const label=JSON.parse(row.details).business.replace(/([\\,;])/g,'\\$1');
+  const detail=JSON.parse(row.details);
+  const label=(detail.business||detail.name).replace(/([\\,;])/g,'\\$1');
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CYRUNE//Demos//EN','BEGIN:VEVENT',
     'UID:'+row.id+'@cyrunecreative.com','DTSTAMP:'+stamp(row.updated),
     'DTSTART:'+stamp(start),'DTEND:'+stamp(start+1800000),'SUMMARY:CYRUNE demo - '+label,
@@ -160,7 +161,7 @@ async function owner(db,env,request,url,ip,schedule){
     const daily=await db.all(`SELECT date(created/1000,'unixepoch','+330 minutes') AS day,kind,
         count(*) AS count FROM leads WHERE created>=? GROUP BY day,kind ORDER BY day DESC`,start);
     const decisions=await db.all(`SELECT status,count(*) AS count FROM leads WHERE created>=? GROUP BY status`,start);
-    const due=await db.all(`SELECT id,status,kind,created,json_extract(details,'$.business') AS business FROM leads
+    const due=await db.all(`SELECT id,status,kind,created,coalesce(nullif(json_extract(details,'$.business'),''),json_extract(details,'$.name')) AS business FROM leads
       WHERE status='pending' AND created<=? ORDER BY created LIMIT 15`,Date.now()-msDay);
     return json({month,daily,decisions,due});
   }
@@ -182,7 +183,7 @@ async function owner(db,env,request,url,ip,schedule){
       if(!dateOK(date))fail(400,'Choose a date in the next 90 days.');
       const slots=await availability(db,env,date,true);
       const blocked=await db.all('SELECT slot FROM blocked_slots WHERE slot LIKE ?',date+'T%');
-      const booked=await db.all("SELECT id,slot,status,json_extract(details,'$.business') AS business FROM leads WHERE slot LIKE ? AND status IN ('pending','confirmed') ORDER BY slot",date+'T%');
+      const booked=await db.all("SELECT id,slot,status,coalesce(nullif(json_extract(details,'$.business'),''),json_extract(details,'$.name')) AS business FROM leads WHERE slot LIKE ? AND status IN ('pending','confirmed') ORDER BY slot",date+'T%');
       return json({...slots,blocked:blocked.map(b=>b.slot.slice(11)),booked});
     }
   }

@@ -26,17 +26,29 @@ const {mkdirSync,mkdtempSync,unlinkSync,rmdirSync,existsSync}=require('node:fs')
    const button=name=>p.getByRole('button',{name,exact:true});
    const fit=async()=>expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThan(2);
    await p.goto(url+'/#book-demo');
-   await expect(p.locator('.main-dock')).toHaveAttribute('data-section','book-demo');
-   for(const [kind,selector] of [['Demo','.booking .action'],['Callback','.booking .callback'],['Enquiry',null]]){
-     if(selector)await p.locator(selector).click();
-     else await p.goto(url+'/contact');
-     const form=selector?p.getByRole('dialog'):p.locator('.inline-request');
-     await expect(button(kind)).toHaveAttribute('aria-pressed','true');
+   await expect(p.locator('#book-demo')).toBeInViewport();
+   await p.getByRole('button',{name:'Choose a demo time'}).click();
+   await expect(p.getByRole('dialog')).toBeVisible();
+   await p.keyboard.press('Escape');
+   await expect(p.getByRole('dialog')).toHaveCount(0);
+   for(const kind of ['Demo','Callback','Enquiry']){
+     if(kind==='Demo')await p.locator('.site-footer').getByRole('link',{name:'Book a demo',exact:true}).click();
+     else await p.goto(url+(kind==='Callback'?'/contact?type=callback#request':'/contact'));
+     const form=p.locator('.inline-request');
+     if(kind==='Enquiry')await expect(form.locator('.enquiry-types')).toHaveCount(0);
+     else{
+       await expect(form.getByRole('button',{name:kind,exact:true})).toHaveAttribute('aria-pressed','true');
+       await expect(form.locator('.enquiry-types button')).toHaveCount(2);
+     }
      const field=name=>form.locator('[name='+name+']');
      const phone={Demo:'+91 90000 00000',Callback:'+44 20 7946 0958',Enquiry:'+1 202 555 0144'}[kind];
-     for(const [name,value] of Object.entries({name:'Client Example',business:'Studio '+width,email:'test@example.invalid',phone,message:'Example client message'}))
+     for(const [name,value] of Object.entries({name:'Client '+width,email:'preview-'+width+'@example.invalid',phone}))
        await field(name).fill(value);
-     await field('industry').selectOption('Travel');
+     if(kind==='Enquiry'){
+       await field('business').fill('Studio '+width);
+       await field('industry').selectOption('Travel');
+       await field('message').fill('Example client message');
+     }
      if(kind==='Demo'){
        await field('date').fill(date);
        await expect(field('time')).toBeEnabled();
@@ -47,7 +59,6 @@ const {mkdirSync,mkdtempSync,unlinkSync,rmdirSync,existsSync}=require('node:fs')
      await expect(form).toContainText('Request received');
      await expect(form).toContainText(/Reference [A-F0-9]{8}/);
      await expect(form).toContainText('info@cyrunecreative.com');
-     if(selector)await button('Done').click();
    }
    await p.goto(url+'/#home');
    await button('Ask CYRUNE').click();
@@ -62,7 +73,7 @@ const {mkdirSync,mkdtempSync,unlinkSync,rmdirSync,existsSync}=require('node:fs')
    }
    await p.getByLabel('Owner password').fill(config.OWNER_PASSWORD);
    await button('Sign in').click();
-   await p.getByLabel('Search requests').fill('Studio '+width);
+   await p.getByLabel('Search requests').fill('preview-'+width+'@example.invalid');
    const rows=p.locator('.office-row');
    await expect(rows).toHaveCount(3);
    await fit();

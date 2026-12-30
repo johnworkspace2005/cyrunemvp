@@ -39,7 +39,6 @@ export function Industries(){
 }
 
 export function Pricing({chosen,setChosen,onQuote}:{chosen:string[];setChosen:(selection:string[])=>void;onQuote?:(event:MouseEvent<HTMLButtonElement>)=>void}){
-  const selected=agents.filter(a=>chosen.includes(a.name));
   return <section id="pricing" className="leaf"><div className="surface plans chapter-pad">
     <div className="plan-copy" data-reveal>
       <h2>Start with<br/><em>one Cookie.</em></h2>
@@ -48,7 +47,13 @@ export function Pricing({chosen,setChosen,onQuote}:{chosen:string[];setChosen:(s
       {onQuote?<button type="button" className="action" onClick={onQuote}><SlideLabel>Get a quote on a demo</SlideLabel><ArrowUpRight size={20} aria-hidden="true"/></button>
         :<Action href={bookingLink(chosen)}>Get a quote on a demo</Action>}
     </div>
-    <GlareHover className="picker" width="100%" height="auto" variant="twin" glareOpacity={0.24} glareAngle={-38} transitionDuration={890} rimGlint>
+    <CookiePicker chosen={chosen} setChosen={setChosen}/>
+  </div></section>
+}
+
+export function CookiePicker({chosen,setChosen}:{chosen:string[];setChosen:(selection:string[])=>void}){
+  const selected=agents.filter(a=>chosen.includes(a.name));
+  return <GlareHover className="picker" width="100%" height="auto" variant="twin" glareOpacity={0.24} glareAngle={-38} transitionDuration={890} rimGlint>
       <div className="lineup" aria-hidden="true">{selected.map(a=><img src={a.image} key={a.name} alt=""/>)}</div>
       <p aria-live="polite">Your team <span>{selected.length} of 5 selected</span></p>
       {agents.map(a=>{
@@ -60,5 +65,4 @@ export function Pricing({chosen,setChosen,onQuote}:{chosen:string[];setChosen:(s
       })}
       <small>Keep at least one Cookie. You can add or pause others later.</small>
     </GlareHover>
-  </div></section>
 }

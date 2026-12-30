@@ -209,7 +209,7 @@ function Owner(){
         <p>{inbox.stats.total?'Try another filter or search.':'New demo requests, callbacks and enquiries will appear here.'}</p>
       </div>}
       {inbox.items.map(r=><button className="office-row" key={r.id} onClick={()=>open(r.id)}>
-        <span><strong>{r.details.business}</strong>{r.details.name}</span>
+        <span><strong>{r.details.business||r.details.name}</strong>{r.details.business&&r.details.name}</span>
         <span>{r.kind}<small>{r.slot?slotTime(r.slot):when(r.created)+' IST'}</small></span>
         <span>{r.details.withdrawnAt?'Permission withdrawn':r.status}<small>Email {r.mail}</small></span><ChevronRight size={18}/>
       </button>)}
@@ -247,4 +247,4 @@ function Owner(){
   </main>
 }
 
-export default function Office(){return path==='/owner'?<Owner/>:<Information/>}
+export default function Office(){return path==='/owner'?<><SiteNav/><Owner/><SiteFooter/></>:<Information/>}

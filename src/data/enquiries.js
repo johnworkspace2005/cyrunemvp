@@ -20,8 +20,8 @@ export function dateOK(date, first=indiaDate(), last=indiaDate(bookingWindowDays
 export function requestFieldErrors(data){
   const errors={};
   if(!data.name.trim())errors.name='Enter your name.';
-  if(!data.business.trim())errors.business='Enter your business name.';
-  if(!data.industry.trim())errors.industry='Choose an industry.';
+  if(data.kind==='Enquiry'&&!data.business.trim())errors.business='Enter your business name.';
+  if(data.kind==='Enquiry'&&!data.industry.trim())errors.industry='Choose an industry.';
   if(!/^[^\s@,;<>?&#:]+@[a-z\d.-]+\.[a-z]{2,}$/i.test(data.email))errors.email='Enter a valid email address.';
   if((data.phone||data.kind!=='Enquiry')&&(!/^\+?[\d(). -]+$/.test(data.phone)||!/^\d{7,15}$/.test(data.phone.replace(/\D/g,'')))){
     errors.phone='Enter a phone number with 7 to 15 digits.';
@@ -52,7 +52,7 @@ export function checkRequest(data){
 export function emailContent(data){
   const subject='CYRUNE website / '+data.kind+' request';
   const text=[
-    'Name: '+data.name,'Business: '+data.business,'Industry: '+data.industry,
+    'Name: '+data.name,'Business: '+(data.business||'Not supplied'),'Industry: '+(data.industry||'Not supplied'),
     'Email: '+data.email,'Phone / WhatsApp: '+(data.phone||'Not supplied'),
     'Cookies: '+(data.team||'Undecided'),
     ...(data.kind==='Demo'?['Preferred time: '+data.date+' at '+data.time+' IST (30 minutes)']:[]),

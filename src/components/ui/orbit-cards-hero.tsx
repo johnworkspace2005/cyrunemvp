@@ -29,7 +29,6 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
  const [paused,setPaused]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [selected,select]=useState<number|null>(null);
  const [front,setFront]=useState<number|null>(null);
- const [towerAgent,setTowerAgent]=useState(0);
  const [animatedPortraits, setAnimatedPortraits] = useState(0);
  const startPhase=useRef(paused?0:-.46);
  const stage=useRef<HTMLElement>(null);
@@ -80,7 +79,6 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
      if(next!==current){
        current=next;
        setFront(next);
-       if(next!==null)setTowerAgent(next);
      }
      buttons.forEach((btn,i)=>{
        const angle=(turn-i)*step,depth=Math.cos(angle);
@@ -116,7 +114,7 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
       <PageLink className="hero-book" href="#book-demo">Book a demo <span aria-hidden="true">↓</span></PageLink>
     </header>
   <section ref={stage} className="skyline" aria-label="CYRUNE headquarters and the five Cookies">
-    <LitTower paused={stopped} theme={agents[selected??towerAgent].name.toLowerCase()}/>
+    <LitTower paused={stopped}/>
     <div className="flight-path" aria-hidden="true"/>
     {agents.map((a,i)=><button key={a.name} className="bot" aria-label={'Meet '+a.name+', '+a.role} aria-haspopup="dialog"
       onClick={event=>openCookie(i,event.currentTarget)}>

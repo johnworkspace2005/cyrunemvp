@@ -14,10 +14,10 @@
 .office label{display:block;font-size:14px;margin:20px 0 10px}
 .office .office-primary{width:100%;padding:14px;background:#cdf22b;color:#081330;border-radius:11px;justify-content:center;font-weight:600;margin-top:12px}
 .office .office-primary:hover{background:#bfe021}
-.office-login{background:radial-gradient(ellipse at 50% 30%,#fff 9%,#e7f2ff 54%,#a0ccff)}
+.office-login{background:var(--paper);color:var(--ink);min-height:0}
 .office-login section{max-width:410px;margin:clamp(16px,6svh,90px) auto 0;text-align:center}
 .office-login h1{margin-top:8px;font-size:clamp(44px,5vw,68px)}
-.office-login em{color:#2159f5}
+.office-login em{color:var(--ink)}
 .office-login form{text-align:left;margin:30px auto}
 .office-login img,.office-empty img{height:160px;margin:-18px auto}
 .office [role=alert],.office .office-warning{color:#7e3915;background:#ffeddb;padding:12px 16px;border-radius:11px;font-size:14px}
@@ -69,3 +69,9 @@
   .office .office-brand{font-size:19px}
   .office .office-brand svg{width:30px}
 }
+.office.site-article{background:var(--paper);color:var(--ink);min-height:0;padding:var(--section-space) var(--site-edge)}
+.office.site-article .office-text{margin:0 auto;max-width:76ch}
+.office.site-article .office-text h1{margin-top:0}
+.office.site-article .office-text h2{color:var(--ink)}
+.office.site-article .office-text p,.office.office-login p{color:var(--muted)}
+.office.site-article :focus-visible,.office.office-login :focus-visible{outline-color:var(--ink)}

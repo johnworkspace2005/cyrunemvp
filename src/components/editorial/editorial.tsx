@@ -1,9 +1,9 @@
 import { PageLink } from '../site/page-link';
-import { SiteFooterLinks, SiteNav } from '../site/site-nav';
+import { SiteFooter, SiteNav } from '../site/site-nav';
+import { BookSection } from '../site/brand-content';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { articles, blogDescription } from '@/data/editorial';
-import { OrbitLogo } from '../ui/wordmark';
 import './editorial.css';
 
 const href=(slug:string)=>'/blog/'+slug;
@@ -12,7 +12,7 @@ const article=articles.find(post=>href(post.slug)===path);
 type Post=typeof articles[number];
 
 function Artwork({post}:{post:Post}){
-  return <div className="post-art" data-theme={post.theme} aria-hidden="true">
+  return <div className="post-art" aria-hidden="true">
     <div className="post-orbit"><i/><i/></div>
     <img src={agents.find(agent=>agent.name===post.agent)?.image} alt="" width="1024" height="1024" decoding="async"/>
   </div>;
@@ -61,9 +61,5 @@ export default function Editorial(){
   return <><SiteNav/><div className="editorial site-article">
     {article?<Story post={article}/>:path==='/blog'?<Blog/>:
       <main id="editorial-main" className="editorial-heading"><h1>Article not found.</h1><PageLink href="/blog">Browse the blog</PageLink></main>}
-    <footer className="editorial-footer">
-      <PageLink className="editorial-brand" href="/#home"><OrbitLogo/> CYRUNE Creative</PageLink>
-      <PageLink href="/contact">Contact</PageLink><SiteFooterLinks/>
-    </footer>
-  </div></>;
+  </div>{(article||path==='/blog')&&<BookSection/>}<SiteFooter/></>;
 }

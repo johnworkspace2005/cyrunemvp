@@ -93,7 +93,6 @@ export function setupTransitions(root:HTMLElement){
     reveal('#book-demo',18)
       .from(q('.book-ring'),{scale:1.72,rotation:-42,ease:'power1.inOut'},0)
       .from(q('.booking [data-reveal]'),{scale:.65,opacity:.32},.08);
-    reveal('.end',35).from(q('.end > svg'),{yPercent:65,scaleY:.4,transformOrigin:'bottom'});
     let frame=0;
     const observer=new ResizeObserver(()=>{
       cancelAnimationFrame(frame);

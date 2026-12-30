@@ -433,3 +433,27 @@
   }
   .home-chapters .book-ring div:is(:nth-child(1),:nth-child(2),:nth-child(5)){top:8px;width:min(23%,106px)}
 }
+
+.home-chapters :is(.industry,.about){background:var(--paper);color:var(--ink)}
+.home-chapters :is(.plans,.questions){background:var(--surface);color:var(--ink)}
+.home-chapters :is(.night,.booking){background:var(--ink);color:var(--paper)}
+.home-chapters .surface em{color:inherit}
+.home-chapters .ribbons{filter:grayscale(1);opacity:.22}
+.home-chapters .evening-sun{background:var(--surface);border:1px solid var(--line);box-shadow:0 0 30px #cdf22b42}
+.home-chapters .evening-stars{fill:var(--lime)}
+.home-chapters .scene figcaption{background:var(--paper);color:var(--ink)}
+.home-chapters .scene small{color:var(--muted)}
+.home-chapters .founders small{color:var(--muted)}
+.home-chapters .sectors button:is(:hover,[aria-pressed=true]),
+.home-chapters .picker button[aria-pressed=true] svg,.price-selector .picker button[aria-pressed=true] svg,
+.home-chapters .booking .action{background:var(--lime);color:var(--ink)}
+.home-chapters .picker.glare-hover,.price-selector .picker.glare-hover{
+  background:var(--surface);border-color:var(--line);box-shadow:0 18px 36px -25px #08090b30;
+}
+.home-chapters .questions summary{border-color:var(--line)}
+.home-chapters .questions summary svg{background:var(--paper)}
+.home-chapters .questions details[open] summary svg{background:var(--lime)}
+.home-chapters .book-ring img{filter:url("#cyrune-cookie-palette") drop-shadow(0 8px 6px #08090b33)}
+.home-chapters>.team-story{scroll-margin-top:var(--chapter-anchor);margin:var(--chapter-gap) var(--gutter);border-radius:18px}
+.home-chapters>.team-story .story-screen h3{font:600 14px/1.3 OrbitInter,Arial,sans-serif;letter-spacing:0}
+.home-chapters :is(.night,.booking,.team-story) :focus-visible{outline-color:var(--lime)}

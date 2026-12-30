@@ -38,12 +38,11 @@ void main(){
   float light = 0.23 + f * 0.72 + shine + 0.085 * lens;
   light *= exp(-z * 1.72) * (1.4 + power * 0.84);
   float bloom = smoothstep(0.64, 2.1, light);
-  vec3 c = mix(accent * vec3(0.58,0.32,0.9), accent, smoothstep(0.0,0.6,light));
-  c = mix(c, vec3(0.88,0.82,1.0), bloom);
+  vec3 c = mix(accent, vec3(0.98,0.97,0.95), bloom);
   float alpha = (1.0 - exp(-light * 1.35)) * (1.0 - smoothstep(0.18, 0.79, y));
   alpha *= 1.0 - 0.56 * smoothstep(0.055, 0.25, y);
   alpha += (grain(gl_FragCoord.xy)-0.5) * 0.12 * smoothstep(0.0,0.18,alpha);
-  fragColor = vec4(c, clamp(alpha,0.0,1.0));
+  fragColor = vec4(c, 0.24 * clamp(alpha,0.0,1.0));
 }`;
 export default function PromptBar({ inputRef, value, onChange, onSend, sparkBoost = 1.8 }) {
   const lightRef = useRef(null);
@@ -118,7 +117,7 @@ export default function PromptBar({ inputRef, value, onChange, onSend, sparkBoos
       time = gl.getUniformLocation(program, 'time');
       power = gl.getUniformLocation(program, 'power');
       const rgb = getComputedStyle(canvas).color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      const [r, g, b] = rgb ? rgb.slice(1).map(Number) : [144, 91, 255];
+      const [r, g, b] = rgb ? rgb.slice(1).map(Number) : [205, 242, 43];
       gl.uniform3f(gl.getUniformLocation(program, 'accent'), r / 255, g / 255, b / 255);
       sync();
     };

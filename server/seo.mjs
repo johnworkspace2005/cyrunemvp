@@ -159,7 +159,10 @@ export function seoResponse(req,readIndex){
  if(canonicalHost&&path!==url.pathname&&paths.includes(path))return result(301,'','text/plain; charset=utf-8',{Location:origin+path+url.search});
  const c=cookies.find(c=>cookiePath(c)===path);
  const legacy=cookies.find(c=>'/'+c[0]===path);
- if(legacy)return result(301,'','text/plain; charset=utf-8',{Location:origin+cookiePath(legacy)});
+ if(legacy){
+  const local=/^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(host);
+  return result(301,'','text/plain; charset=utf-8',{Location:(local?'':origin)+cookiePath(legacy)+url.search});
+ }
  const noindex=!canonicalHost || ['/owner','/cyrune','/home'].includes(path);
  if(c||pages[path]){
   const body=landing(path,c,pages[path],readIndex,noindex);

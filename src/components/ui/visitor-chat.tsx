@@ -91,7 +91,7 @@ function ChatOrb({inside,open,anchor}:{inside:boolean;open:boolean;anchor:RefObj
   </Dialog.Trigger>;
 }
 
-export function VisitorChat({inside}:{inside:boolean}) {
+export function VisitorChat({inside,hideLauncher=false}:{inside:boolean;hideLauncher?:boolean}) {
   const [open,setOpen]=useState(false);
   const sending=useRef<AbortController|null>(null);
   const [draft,setDraft]=useState('');
@@ -140,7 +140,9 @@ export function VisitorChat({inside}:{inside:boolean}) {
     setOpen(value);
     if(!value){sending.current?.abort();setReply({text:'',action:'none',id:0})}
   }}>
-    <ChatOrb inside={inside} open={open} anchor={anchor}/>
+    <div className="chat-launch-wrap" hidden={hideLauncher&&!open}>
+      <ChatOrb inside={inside} open={open} anchor={anchor}/>
+    </div>
     <Dialog.Portal>
       <Dialog.Overlay className="ask-shade"/>
       <Dialog.Content ref={setPanel} className="ask-panel" onOpenAutoFocus={e=>{e.preventDefault();input.current?.focus({preventScroll:true})}}>

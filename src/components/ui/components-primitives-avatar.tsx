@@ -52,9 +52,9 @@ const PRESETS: Record<
   }
 > = {
   eclipse: {
-    gradient: "radial-gradient(circle at 50% 43%, #19103f 8%, #402398 43%, #8761fa 68%, #dfd6ff 87%)",
-    boxShadow: "inset 0 1px 2px #fff9, inset 0 -2px 4px #bca3ff, 0 2px 12px #7250ef55",
-    iris: "linear-gradient(#faffdc, #cdf22b)",
+    gradient: "var(--ink)",
+    boxShadow: "inset 0 1px 2px #fff5, 0 3px 12px #08090b30",
+    iris: "var(--lime)",
     shine: "radial-gradient(ellipse 48% 37% at 33% 16%, #ffffffa3, transparent 84%)",
   },
   blue: {

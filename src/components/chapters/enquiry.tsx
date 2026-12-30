@@ -8,14 +8,14 @@ import { bookingWindowDays, checkRequest, contactEmail, dateOK, emailContent, em
 import './enquiry.css';
 
 export type EnquiryKind='Demo'|'Callback'|'Enquiry';
-type Props={initial:EnquiryKind;team:string[];industries:string[];close?:()=>void;inline?:boolean;trigger?:HTMLElement};
+type Props={initial:EnquiryKind;team:string[];industries:string[];close?:()=>void;inline?:boolean;trigger?:HTMLElement;modes?:EnquiryKind[]};
 const endpoint='/api/enquiries';
 const emptyDetails={name:'',business:'',industry:'',email:'',phone:'',message:''};
 type Detail=keyof typeof emptyDetails;
 type Field=Detail|'date'|'time'|'consent';
 const formatDay=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
 
-export function Enquiry({initial,team,industries,close,inline=false,trigger}:Props){
+export function Enquiry({initial,team,industries,close,inline=false,trigger,modes=requests as EnquiryKind[]}:Props){
   const id=useId();
   const [kind,choose]=useState(initial);
   const [details,setDetails]=useState(emptyDetails);
@@ -162,10 +162,10 @@ export function Enquiry({initial,team,industries,close,inline=false,trigger}:Pro
           {inline?<PageLink className="enquiry-submit" href="/#home">Done</PageLink>:<Dialog.Close className="enquiry-submit">Done</Dialog.Close>}</>:
         <form onSubmit={submit} onChange={edit}>
           <fieldset disabled={sending}>
-            <div className="enquiry-types">
-              {requests.map(mode=><button type="button" key={mode} aria-pressed={mode===kind}
-                onClick={()=>switchMode(mode as EnquiryKind)}>{mode}</button>)}
-            </div>
+            {modes.length>1&&<div className="enquiry-types" style={{gridTemplateColumns:'repeat('+modes.length+', minmax(0,1fr))'}}>
+              {modes.map(mode=><button type="button" key={mode} aria-pressed={mode===kind}
+                onClick={()=>switchMode(mode)}>{mode}</button>)}
+            </div>}
             {kind==='Demo'&&<><div className="enquiry-fields">
               <label>{labelText('date','Preferred date')}<input type="date" name="date" required min={firstDate} max={lastDate}
                 {...accessibility('date',id+'-date-range')} value={date} onChange={e=>{
@@ -184,14 +184,16 @@ export function Enquiry({initial,team,industries,close,inline=false,trigger}:Pro
             {times?.length===0&&<p role="status">No times left on this date. Choose another day or request a callback.</p>}</>}
             <div className="enquiry-fields">
               <label>{labelText('name','Your name')}<input required autoComplete="name" maxLength={80} {...detail('name')}/>{feedback('name')}</label>
-              <label>{labelText('business','Business name')}<input required autoComplete="organization" maxLength={100} {...detail('business')}/>{feedback('business')}</label>
-              <label>{labelText('industry','Industry')}<select required {...detail('industry')}>
-                <option value="" disabled>Select industry</option>
-                {[...industries,'Other'].map(item=><option key={item}>{item}</option>)}
-              </select>{feedback('industry')}</label>
-              <label>{labelText('phone',kind==='Enquiry'?'Phone (optional)':'Phone / WhatsApp')}<input type="tel" autoComplete="tel" required={kind!=='Enquiry'} maxLength={28} {...detail('phone')}/>{feedback('phone')}</label>
+              <label>{labelText('phone',kind==='Enquiry'?'Phone (optional)':'Phone')}<input type="tel" autoComplete="tel" required={kind!=='Enquiry'} maxLength={28} {...detail('phone')}/>{feedback('phone')}</label>
             </div>
             <label>{labelText('email','Email address')}<input type="email" autoComplete="email" required maxLength={180} {...detail('email')}/>{feedback('email')}</label>
+            <div className="enquiry-fields">
+              <label>{labelText('business',kind==='Enquiry'?'Business name':'Business name (optional)')}<input required={kind==='Enquiry'} autoComplete="organization" maxLength={100} {...detail('business')}/>{feedback('business')}</label>
+              <label>{labelText('industry',kind==='Enquiry'?'Industry':'Industry (optional)')}<select required={kind==='Enquiry'} {...detail('industry')}>
+                <option value="">Select industry</option>
+                {[...industries,'Other'].map(item=><option key={item}>{item}</option>)}
+              </select>{feedback('industry')}</label>
+            </div>
             <label>{labelText('message',kind==='Enquiry'?'Message':'Message (optional)')}<textarea rows={2} maxLength={600} required={kind==='Enquiry'} {...detail('message')}/>{feedback('message')}</label>
             <input name="website" autoComplete="off" tabIndex={-1} hidden/>
             {team.length>0&&<p>Selected Cookies — {team.join(', ')}</p>}

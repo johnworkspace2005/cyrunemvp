@@ -33,7 +33,9 @@ export const answers=[
  ['Can I start with one Cookie?','Yes. Start with one or two, then add or pause Cookies as your needs change.'],
  ['What happens if a customer complains?','Luma brings the conversation to you so you can review the draft, edit it or take over.'],
  ['How is CYRUNE priced?','Your monthly quote depends on the Cookies you choose and the number of messages you receive. Request a demo to discuss your needs.'],
- ['How do I book a CYRUNE demo?','Use the booking form to choose an available time for a 30-minute demo, or request a callback. You can also email info@cyrunecreative.com.']
+ ['How do I book a CYRUNE demo?','Use the booking form to choose an available time for a 30-minute demo, or request a callback. You can also email info@cyrunecreative.com.'],
+ ['Who controls my customer information?','Your business keeps control of customer conversations. For details about information you share through this site, read our Privacy Policy.'],
+ ['How long does setup take?','It depends on the channels, calendar and business rules you use. We’ll discuss timing on your demo call and walk you through the first week.']
 ];
 export const pages={
  '/cookies':['Meet the Cookies | CYRUNE’s Five AI Employees','Compare CYRUNE’s five AI employees. Nila handles enquiries, Ori books appointments, Milo follows up, Luma supports customers and Tavi reports on daily work.','Meet the Cookies',cookies.map(([,name,,summary])=>[name,summary])],

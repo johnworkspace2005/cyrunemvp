@@ -14,26 +14,26 @@
   }
 }
 @keyframes hero-arrive{from{transform:translateY(9svh) scale(1.035)}}
-.intro-film.playing { inset:clamp(8px,1.3vw,20px);border-radius:18px;background:#090a0b;contain:paint }
+.intro-film.playing { inset:clamp(8px,1.3vw,20px);border-radius:18px;background:var(--ink);contain:paint }
 .skip-intro {
   position:absolute;z-index:12;left:50%;bottom:max(8px,env(safe-area-inset-bottom));
   transform:translateX(-50%);min-width:70px;min-height:44px;padding:0 12px;
-  border-radius:22px;background:#fffdf3;color:#171915;cursor:pointer;
+  border-radius:22px;background:var(--paper);color:var(--ink);cursor:pointer;
   font:500 11px/1 OrbitInter,Arial,sans-serif;
 }
-.skip-intro:hover{background:#e0f785}
-.skip-intro:focus-visible{outline:2px solid #6b46d1;outline-offset:2px}
+.skip-intro:hover{background:var(--lime)}
+.skip-intro:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .title-reveal {
   position:absolute; inset:0; display:grid; place-items:center;
   color:var(--ink); animation:title-flight 3.15s both;
   z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse at center,#faf8f3 0%,#faf8f3f0 33%,transparent 70%);
+  background:radial-gradient(ellipse at center,var(--paper) 0%,color-mix(in srgb,var(--paper) 94%,transparent) 33%,transparent 70%);
 }
 .intro-film .intro-terminal {
   position:absolute;inset:0;z-index:1;pointer-events:none;
   opacity:.24;transition:opacity .55s ease;
   mix-blend-mode:screen;
-  background:radial-gradient(ellipse at center,transparent 40%,#a7ef9e0a);
+  background:radial-gradient(ellipse at center,transparent 40%,color-mix(in srgb,var(--lime) 4%,transparent));
 }
 .intro-film.playing .intro-terminal{
   opacity:.42;
@@ -122,15 +122,15 @@
   @keyframes pulse-signal{0%,65%,100%{opacity:.2}30%{opacity:1;box-shadow:0 0 10px var(--lime)}}
 }
 
-.intro-film:not(.playing) .intro-terminal{filter:invert(1) hue-rotate(10deg);mix-blend-mode:multiply}
+.intro-film:not(.playing) .intro-terminal{filter:grayscale(1) invert(1);mix-blend-mode:multiply}
 /* Composite a moving grid until the hardware terminal has drawn its first frame. */
 .intro-terminal:not([data-rendering])::before{
   content:"";position:absolute;inset:-24px -24px -48px;background:
-    repeating-linear-gradient(transparent 0 3px,#101710 3px 4px),
-    repeating-linear-gradient(90deg,transparent 0 4px,#101710 4px 5px),
-    repeating-linear-gradient(0deg,#101710 0 4px,transparent 4px 24px),
-    repeating-linear-gradient(90deg,#101710 0 4px,transparent 4px 24px),
-    repeating-conic-gradient(from 15deg at 50% 45%,#a7ef9e 0 3%,#406440 4% 9%,#101710 11% 18%);
+    repeating-linear-gradient(transparent 0 3px,var(--ink) 3px 4px),
+    repeating-linear-gradient(90deg,transparent 0 4px,var(--ink) 4px 5px),
+    repeating-linear-gradient(0deg,var(--ink) 0 4px,transparent 4px 24px),
+    repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 24px),
+    repeating-conic-gradient(from 15deg at 50% 45%,color-mix(in srgb,var(--ink) 48%,var(--lime)) 0 3%,color-mix(in srgb,var(--ink) 78%,var(--lime)) 4% 9%,var(--ink) 11% 18%);
   background-size:auto,auto,auto,auto,192px 240px;
   opacity:.8;animation:terminal-sweep 3s steps(28) infinite;
 }

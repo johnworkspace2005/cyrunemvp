@@ -1,22 +1,18 @@
 import { PageLink } from '../site/page-link';
-import { MainDock } from './main-dock';
 import { Industries, Pricing, industries } from './options';
 import { SlideLabel } from './slide-label';
 import { useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { companyGuidePath, companyGuideTitle } from '@/data/editorial.js';
-import { Wordmark } from '../ui/wordmark';
 import { EveningScene } from './evening-scene';
 import { useChapterMotion } from './motion';
-import { SiteFooterLinks } from '../site/site-nav';
 import { Walkthrough } from './cookie-workflow';
+import { SiteFooter } from '../site/site-nav';
+import { TeamStory } from '../site/team-story';
 import './chapters.css';
 
 import { Enquiry,type EnquiryKind } from './enquiry';
-import { contactEmail as email } from '@/data/enquiries';
-
-const phone='tel:+919908221370';
 const questions=[
   ['Reply time','How quickly do Cookies reply?','They aim to reply in about a minute, day or night. Important messages wait for your approval.'],
   ['Setup help','Do I need technical experience?','No. Our team connects your calendar and sets up your opening hours, business rules and preferred tone.'],
@@ -42,9 +38,9 @@ export default function Chapters(){
   const [selection,choose]=useState<string[]|null>(null);
   const [request,setRequest]=useState<{kind:EnquiryKind;trigger:HTMLButtonElement}|null>(null);
   useChapterMotion(root);
-  return <div ref={root} className="chapters home-chapters">
-    <MainDock/>
+  return <><div ref={root} className="chapters home-chapters">
     <Walkthrough/>
+    <TeamStory sectionId="team-walkthrough"/>
     <Industries/>
     <Pricing chosen={selection??['Nila','Ori']} setChosen={choose}
       onQuote={e=>setRequest({kind:'Demo',trigger:e.currentTarget})}/>
@@ -53,6 +49,7 @@ export default function Chapters(){
       <div data-reveal>
         <h2>Evenings<br/><em>are yours.</em></h2>
         <p>We started CYRUNE so local business owners could put down their phones after closing time. Our team sets up the Cookies around your hours, your calendar and the way you speak to customers.</p>
+        <PageLink className="chapter-more" href={companyGuidePath}>{companyGuideTitle} <ArrowUpRight size={18} aria-hidden="true"/></PageLink>
         <div className="founders"><span>John Kothapalli<small>Founder</small></span><span>Prudvini Naidu<small>Co-founder</small></span></div>
       </div>
   </div></section>
@@ -67,12 +64,9 @@ export default function Chapters(){
         <button className="callback" onClick={e=>setRequest({kind:'Callback',trigger:e.currentTarget})}>Request a callback instead</button>
       </div>
   </div></section>
-    <footer className="end" id="contact">
-      <div className="end-info"><a href={'mailto:'+email}>{email}</a><button type="button" onClick={e=>setRequest({kind:'Enquiry',trigger:e.currentTarget})}>Send an enquiry <ArrowUpRight size={16} aria-hidden="true"/></button><a href={phone}>+91 99082 21370</a><a href="#home">Back to top <ArrowUp size={16} aria-hidden="true"/></a></div>
-      <Wordmark/>
-      <div className="end-info"><span>© 2026 CYRUNE Creative</span><PageLink href={companyGuidePath}>{companyGuideTitle}</PageLink><SiteFooterLinks/></div>
-    </footer>
+    </div>
+    <SiteFooter onEnquiry={trigger=>setRequest({kind:'Enquiry',trigger})}/>
     {request&&<Enquiry initial={request.kind} trigger={request.trigger}
       team={selection??(request.kind==='Demo'?['Nila','Ori']:[])} industries={industries.map(([label])=>label)} close={()=>setRequest(null)}/>}
-  </div>
+  </>
 }

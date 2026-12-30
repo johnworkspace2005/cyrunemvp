@@ -2,7 +2,8 @@ import { PageLink } from '../site/page-link';
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { agents, cookieArt } from '@/data/agents';
 import { OrbitHero } from './orbit-cards-hero';
-import { VisitorChat } from './visitor-chat';
+import { SiteChat } from '../site/site-chat';
+import { SiteNav } from '../site/site-nav';
 import { bindDialSteps } from './dial-steps';
 // The hero and floating chat share the responsive navigation offsets.
 import '../site/site-nav.css';
@@ -246,7 +247,7 @@ export function CookieJourney({ready}:{ready:boolean}){
       const format=ratio>=.38&&ratio<=.57&&view.width<720?'tall'
         :ratio>=1.43&&ratio<=2.21&&view.width>960?'wide':null;
       const dataSaver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
-      filmSource=format&&!reduce.matches&&!dataSaver?cookieArt+'/entry-'+format+'-v2.mp4':null;
+      filmSource=format&&!reduce.matches&&!dataSaver?cookieArt+'/entry-'+format+'-v2.mp4?palette=cyrune':null;
       if(film.hasAttribute('src') && film.getAttribute('src')!==filmSource){
         film.removeAttribute('src');
         film.load();
@@ -315,24 +316,18 @@ export function CookieJourney({ready}:{ready:boolean}){
     };
   },[ready]);
 
-  return <><div id="home" ref={track} className="cookie-journey" data-ready={ready}>
-    {agents.map((a,i)=><span key={a.name} id={a.name.toLowerCase()} className="dial-anchor" style={{top:(150+i*100)+'svh'}} aria-hidden="true"/>)}
+  return <>{ready&&<SiteNav overlay/>}<div id="home" ref={track} className="cookie-journey" data-ready={ready}>
+    {agents.map((a,i)=><span key={a.name} id={a.name.toLowerCase()} className="dial-anchor" style={{top:'calc(var(--journey-step) * '+(1.5+i)+')'}} aria-hidden="true"/>)}
     <div className="journey-stage">
       <div className="exterior" inert={!ready||inside}>
         <OrbitHero hiddenByIntro={!ready} inside={inside}/>
         <div className="enter-hint" aria-hidden="true">Scroll to enter <span>↓</span></div>
       </div>
       <section className="cookie-interior" data-agent={agents[index].name.toLowerCase()} aria-label="Meet the Cookies" aria-hidden={!inside} inert={!inside}>
-        <div className="mobile-dial-colors" aria-hidden="true">
-          {agents.map((a,i)=><div key={a.name} className="dial-wash" data-agent={a.name.toLowerCase()} data-current={i===index}/>)}
-        </div>
         <div className="dial-depth"><div className="dial-room">
           <div className="gallery-count">The Cookies &nbsp; / &nbsp; {agents[index].symbol} — 05</div>
           <div className="orbital-dial" role="group" aria-label="Choose a Cookie">
             <div className="dial-center">
-              <div className="mobile-dial-colors" aria-hidden="true">
-                {agents.map((a,i)=><div key={a.name} className="dial-orb" data-agent={a.name.toLowerCase()} data-current={i===index}/>)}
-              </div>
               {agents.map((a,i)=><picture key={a.name}>
                 {inside&&i===index&&<source media="(prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-hd.webp')}/>}
                 <img className="dial-portrait" src={a.image} decoding="async" alt=""/>
@@ -363,5 +358,5 @@ export function CookieJourney({ready}:{ready:boolean}){
     </div>
   </div>
   {ready && <Suspense fallback={null}><Chapters/></Suspense>}
-  {ready && <div className="chat-dock"><VisitorChat inside={inside}/></div>}</>;
+  {ready && <SiteChat inside={inside}/>}</>;
 }

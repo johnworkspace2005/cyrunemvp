@@ -238,7 +238,7 @@ function ContinuousTabs({active,choose}:{active:number;choose:(i:number)=>void})
   </LayoutGroup></MotionConfig>
 }
 
-export function Walkthrough({initialBusiness='Real estate'}:{initialBusiness?:typeof examples[number]['business']}={}){
+export function Walkthrough({initialBusiness='Real estate',sectionId='how-it-works'}:{initialBusiness?:typeof examples[number]['business'];sectionId?:string}={}){
   const [runs,setRuns]=useState(()=>examples.map((_,i)=>start(i)));
   const [showOwner,setShowOwner]=useState(false);
   function ownerDialog(open:boolean){
@@ -268,20 +268,24 @@ export function Walkthrough({initialBusiness='Real estate'}:{initialBusiness?:ty
   },[index,s,playing]);
   useEffect(()=>{
     if(!playing)return;
+    const root=document.getElementById(sectionId);
+    if(!root)return;
     const observer=new IntersectionObserver(([e])=>{if(!e.isIntersecting)play(false)});
-    observer.observe(document.getElementById('how-it-works')!);
+    observer.observe(root);
     const pause=()=>{if(document.hidden)play(false)};
     document.addEventListener('visibilitychange',pause);
     return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',pause)};
-  },[playing]);
+  },[playing,sectionId]);
   function reset(){play(false);update(start(index))}
   const done=!nextStep(s);
   function togglePlay(){
-    if(document.querySelector('#how-it-works textarea')){document.querySelector<HTMLTextAreaElement>('#how-it-works textarea')?.focus();return}
+    const editor=document.getElementById(sectionId)?.querySelector<HTMLTextAreaElement>('textarea');
+    if(editor){editor.focus();return}
     if(done)reset();
     if(!playing&&matchMedia('(max-width:960px)').matches){
       // Do not race the ScrollTrigger layout refresh with a second smooth scroll.
-      const controls=document.querySelector<HTMLElement>('#how-it-works .demo-tools')!;
+      const controls=document.getElementById(sectionId)?.querySelector<HTMLElement>('.demo-tools');
+      if(!controls)return;
       const dockOffset=parseFloat(getComputedStyle(controls).scrollMarginTop)||74;
       if(Math.abs(controls.getBoundingClientRect().top-dockOffset)>10){
         controls.scrollIntoView({block:'start',behavior:'instant'});
@@ -289,8 +293,8 @@ export function Walkthrough({initialBusiness='Real estate'}:{initialBusiness?:ty
     }
     play(!playing);
   }
-  return <section id="how-it-works" className="leaf" aria-label="How the Cookies work"><div className="surface night cookie-demo">
-    <img className="ribbons" src={ribbonImage} alt="" aria-hidden="true" decoding="async"/>
+  return <section id={sectionId} className="leaf" aria-label="How the Cookies work"><div className="surface night cookie-demo">
+    {sectionId==='how-it-works'&&<img className="ribbons" src={ribbonImage} alt="" aria-hidden="true" decoding="async"/>}
     <div className="night-title">
       <h2>One enquiry.<br/><em>Five Cookies.</em></h2>
       <div className="demo-intro">

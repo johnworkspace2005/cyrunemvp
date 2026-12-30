@@ -75,14 +75,15 @@ test('private and preview pages are excluded',()=>{
 test('canonical host and old cookie paths redirect',()=>{
   assert.equal(get('/cookies/nila','www.cyrunecreative.com').status,301);
   assert.equal(get('/nila').headers.Location,'https://cyrunecreative.com/cookies/nila');
+  assert.equal(get('/nila?sample=1','127.0.0.1:4193').headers.Location,'/cookies/nila?sample=1');
   assert.equal(get('/unknown'),null);
 });
-test('FAQ markup matches the twelve answers people see',()=>{
+test('FAQ markup matches the fourteen answers people see',()=>{
   const {body}=get('/questions');
   const graph=JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   const faq=graph['@graph'].find(n=>n['@type']==='FAQPage');
   assert.ok(faq);
-  assert.equal(faq.mainEntity.length,12);
+  assert.equal(faq.mainEntity.length,14);
   for(const {name,acceptedAnswer} of faq.mainEntity){
     assert.ok(body.includes('<h2>'+name+'</h2><p>'+acceptedAnswer.text+'</p>'),name);
   }

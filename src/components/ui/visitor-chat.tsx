@@ -2,13 +2,13 @@ import { PageLink } from '../site/page-link';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 
-import Avatar from './components-primitives-avatar';
+import { MessageCircle } from 'lucide-react';
 import { requestSignal } from '@/lib/request-signal';
 import { orbitReply, orbitLinks, validOrbitReply } from '@/data/orbit';
 import PromptBar from './PromptBar';
 import './visitor-chat.css';
 
-function ChatOrb({inside,open,anchor}:{inside:boolean;open:boolean;anchor:RefObject<HTMLButtonElement|null>}) {
+function ChatOrb({inside,anchor}:{inside:boolean;anchor:RefObject<HTMLButtonElement|null>}) {
   const drag=useRef<{id:number;x:number;y:number;left:number;top:number}|null>(null);
   const moved=useRef(false);
   const glide=useRef<Animation|null>(null);
@@ -86,8 +86,8 @@ function ChatOrb({inside,open,anchor}:{inside:boolean;open:boolean;anchor:RefObj
       e.preventDefault();
       dock(e.currentTarget,dx,dy);
     }}>
-    <Avatar color="eclipse" blinking={!open}/>
-    <span className="ask-caption" aria-hidden="true">Ask CYRUNE</span>
+    <MessageCircle size={22} strokeWidth={1.75} aria-hidden="true"/>
+    <span className="ask-caption" aria-hidden="true">Ask</span>
   </Dialog.Trigger>;
 }
 
@@ -140,7 +140,7 @@ export function VisitorChat({inside}:{inside:boolean}) {
     setOpen(value);
     if(!value){sending.current?.abort();setReply({text:'',action:'none',id:0})}
   }}>
-    <ChatOrb inside={inside} open={open} anchor={anchor}/>
+    <ChatOrb inside={inside} anchor={anchor}/>
     <Dialog.Portal>
       <Dialog.Overlay className="ask-shade"/>
       <Dialog.Content ref={setPanel} className="ask-panel" onOpenAutoFocus={e=>{e.preventDefault();input.current?.focus({preventScroll:true})}}>

@@ -9,7 +9,7 @@ const {chromium,expect}=require('@playwright/test');
     const p=await browser.newPage({viewport,hasTouch:mobile,isMobile:mobile,recordVideo});
     const errors=[];
     p.on('pageerror',err=>errors.push(err.message));
-    await p.goto(url+'#how-it-works');
+    await p.goto(url+'#try-it');
     const watch=p.locator('.watch');
     await watch.waitFor();
     await p.evaluate(()=>document.fonts.ready);
@@ -34,8 +34,11 @@ const {chromium,expect}=require('@playwright/test');
         expect(y).toBeGreaterThanOrEqual(nav.y+nav.height-2);
         expect(y).toBeLessThan(nav.y+nav.height+54);
       }
-      const overflow=await p.locator('.demo-display').evaluate(e=>e.scrollHeight-e.clientHeight);
-      expect(overflow).toBeLessThanOrEqual(1);
+      // The newest message on the phone stays in view.
+      await expect.poll(()=>p.evaluate(()=>{
+        const box=document.querySelector('.handset-chat');
+        return [...box.children].at(-1).getBoundingClientRect().bottom<=box.getBoundingClientRect().bottom+1;
+      })).toBe(true);
       if(title==='Confirm the time.')await p.screenshot({path:'review/Approval-'+width+'.png'});
     }
     await expect(watch).toHaveText('Replay',{timeout:6600});

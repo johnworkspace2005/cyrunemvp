@@ -1,0 +1,207 @@
+/* Run the desk yourself: the customer's phone beside the owner's console. */
+#try-it{background:#fff}
+#try-it .night{padding-top:clamp(64px,7vw,112px)}
+.cookie-demo .sample-tabs{width:fit-content;margin:clamp(30px,3.4vw,52px) auto 0}
+.cookie-demo .sample-tabs button{gap:9px;padding:0 20px 0 9px}
+.sample-tabs img{width:34px;height:34px;border-radius:17px;background:var(--pale);object-fit:contain}
+.sample-tabs i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ice);color:#0f1113}
+
+.desk{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,3.4vw,56px);align-items:stretch;
+  margin-top:22px;padding:clamp(20px,3vw,48px);border-radius:36px;
+  background:radial-gradient(ellipse 48% 78% at 14% 62%,var(--ice),transparent 78%),var(--mist);
+}
+/* The phone */
+.handset{position:relative;width:344px;height:694px;padding:12px;border-radius:58px;background:#090a0d;box-shadow:inset 0 0 0 2px #33363d,0 2px 3px #0006,0 50px 70px -34px color-mix(in srgb,var(--deep) 60%,#000)}
+.handset-keys::before,.handset-keys::after{content:'';position:absolute;width:5px;border-radius:3px;background:#17191e}
+.handset-keys::before{left:-4px;top:134px;height:40px;box-shadow:0 60px 0 #17191e,0 82px 0 #17191e}
+.handset-keys::after{right:-4px;top:168px;height:88px}
+.handset-screen{
+  position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:46px;color:#fff;
+  background:radial-gradient(ellipse 120% 46% at 50% 0,color-mix(in srgb,var(--deep) 74%,#0b0c12),transparent),#0b0c12;transition:background .4s;
+}
+.handset-status{display:grid;grid-template-columns:1fr 106px 1fr;align-items:center;padding:13px 24px 0;font-size:15px;font-weight:600}
+.handset-status>i{height:30px;border-radius:15px;background:#000}
+.handset-status>span:last-child{display:flex;justify-content:flex-end;gap:5px}
+.handset-head{display:grid;justify-items:center;padding:16px 20px 14px;text-align:center}
+.handset-head>span{display:grid;place-items:center;width:84px;height:84px;margin-bottom:10px;border-radius:50%;background:#ffffff24;box-shadow:0 0 0 1px #ffffff40,0 0 0 8px #ffffff12}
+.handset-head img{width:78px;height:78px;object-fit:contain}
+.handset-head b{font-size:20px;font-weight:600;line-height:1.25}
+.handset-head small{font-size:14px;color:#ffffffb8}
+.handset-chat{flex:1;display:flex;flex-direction:column;gap:9px;min-height:0;padding:10px 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 22px)}
+.handset-chat::-webkit-scrollbar{display:none}
+.handset-chat>:first-child{margin-top:auto}
+.handset-chat>div{align-self:flex-start;max-width:86%}
+.handset-chat small{display:block;margin:0 0 3px 13px;font-size:12px;color:#ffffffa8}
+.handset-chat>div>p{padding:10px 14px;border-radius:18px 18px 18px 6px;background:#ffffff21;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.handset-chat>div>p.bubble{background:#ffffff36}
+.handset-chat [data-by=customer]{align-self:flex-end}
+.handset-chat [data-by=customer]>p{border-radius:18px 18px 6px 18px;background:#fff;color:#0f1113}
+.handset-chat [data-by=owner]>p{background:var(--lime);color:#0f1113}
+.handset-note{align-self:center;padding:3px 12px;font-size:13px;color:#ffffffa8;text-align:center}
+.handset-replies{padding:8px 14px 20px}
+.handset-replies small{display:block;margin:0 0 7px;font-size:13px;text-align:center;color:#ffffffb8}
+.handset-replies>div{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.handset-replies button{flex:1 1 auto;min-height:46px;padding:0 13px;border-radius:23px;background:var(--lime);color:#0f1113;font-size:15px;font-weight:600;white-space:nowrap;transition:background-color .16s}
+.handset-replies button:hover{background:#dcfb52}
+.handset-replies button[aria-pressed=false]{background:#ffffff26;color:#fff}
+.handset-replies button[aria-pressed=true]{background:#fff}
+.chapters .handset-replies button:focus-visible{outline-color:#fff}
+.handset-replies>p{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 16px 0 18px;border-radius:23px;background:#ffffff17;font-size:15px;color:#ffffff9c}
+
+/* The console */
+.console{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:26px;background:#fff;box-shadow:0 0 0 1px var(--line),0 40px 70px -50px #0f111380}
+.console-bar{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 24px;border-bottom:1px solid var(--line);font-size:16px;color:var(--ink-2)}
+.console-bar>span:first-child{display:flex;gap:7px;margin-right:12px}
+.console-bar i{width:12px;height:12px;border-radius:50%;background:#dfe2dd}
+.console-bar .orbit-logo{width:27px;height:27px;color:var(--ink)}
+.console-bar b{margin-left:-5px;font:600 18px/1 OrbitInter,Arial,sans-serif;letter-spacing:-.045em;color:var(--ink)}
+.console-bar em{color:#b9bdb6}
+.console-bar strong{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:15px;font-weight:500;white-space:nowrap}
+.console-bar strong::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--deep)}
+.console-main{flex:1;display:flex;flex-direction:column;padding:22px 26px 16px}
+.console-who{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--ink-2)}
+.console-who>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--pale);color:var(--deep);font-size:18px;font-weight:600}
+.console-who b{display:block;font-size:19px;font-weight:600;line-height:1.3;color:var(--ink)}
+.console-fields{display:grid;grid-template-columns:1fr 1fr;margin-top:18px!important;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.console-fields>div{min-width:0;padding:13px 18px 14px}
+.console-fields>div:nth-child(even){border-left:1px solid var(--line)}
+.console-fields>div:nth-child(n+3){border-top:1px solid var(--line)}
+.console-fields dt{font-size:14px;color:var(--ink-2)}
+.console-fields dd{display:flex;align-items:center;gap:9px;min-height:26px;font-size:17px;font-weight:500;line-height:1.3}
+.console-fields dd svg{flex:none;width:20px;height:20px;padding:4px;border-radius:50%;background:var(--pale);color:var(--deep)}
+.console-fields [data-known=false] dd{font-weight:400;color:#6d737a}
+.console-fields dd i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ice)}
+
+.cookie-demo .desk .approval{flex:1;width:100%;max-width:none;margin:0;padding:22px 0 20px}
+.desk .agent-signature{gap:9px;margin:0 0 4px;font-size:15px;color:var(--deep)}
+.desk .agent-signature img{width:34px;height:34px;margin:0;border-radius:11px;background:var(--pale)}
+.cookie-demo .desk .demo-step h3{font-size:clamp(28px,2.3vw,38px);line-height:1.08}
+.desk .demo-step>p{max-width:62ch;margin:8px 0 0;font-size:16px;line-height:1.48;color:#3c4147}
+.desk .demo-step>.your-turn{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;color:var(--ink)}
+.desk .your-turn::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #cdf22b52}
+.desk .review-draft{margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--pale)}
+.desk .review-draft p{margin-top:5px;font-size:16px}
+.desk .review-draft small{color:var(--deep)!important}
+.desk .choices{gap:8px;margin-top:14px}
+.desk .choices button{min-height:46px;padding:0 19px;border-radius:23px;font-size:15px;color:var(--ink);background:var(--mist)}
+.desk .review-draft .choices button:not(.primary){background:#fff}
+.desk .review-draft .choices button:not(.primary):hover{background:#fff;outline:2px solid var(--deep)}
+.desk .choices :is(.primary,[aria-pressed=true]){background:var(--ink);color:#fff}
+.desk .choices :is(.primary,[aria-pressed=true]):hover{background:#33373d}
+
+.console-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.console-tools>*{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px dashed #c4c8c1;border-radius:17px;text-align:left;font-size:14px;line-height:1.35;color:var(--ink-2);transition:border-color .3s,background-color .3s}
+.console-tools span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--mist);transition:background-color .3s,color .3s}
+.console-tools b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.console-tools [data-live=true]{border:1px solid var(--ice);background:#fff}
+.console-tools [data-live=true] span{background:var(--pale);color:var(--deep)}
+.console-tools .desk-telegram:hover{background:var(--pale)}
+.cookie-demo .desk .record-line{flex-wrap:nowrap;gap:14px;margin:0 0 0 auto;padding:0;font-size:13px}
+
+@media(prefers-reduced-motion:no-preference){
+  .handset-chat>*{animation:desk-in .4s var(--ease)}
+  .handset-head>*{animation:desk-in .45s var(--ease)}
+  .console-fields dd{animation:desk-in .35s var(--ease)}
+}
+@keyframes desk-in{from{opacity:0;transform:translateY(10px)}}
+
+/* On computers the whole demo fits in one view: dock, tabs, phone and console.
+   --tall follows the screen height, and the phone keeps its proportions. */
+@media(min-width:901px){
+  .cookie-demo .sample-tabs{margin-top:24px}
+  .cookie-demo .sample-tabs button{min-height:42px;font-size:15px}
+  .sample-tabs img{width:30px;height:30px}
+  .desk{--tall:clamp(440px,100svh - 216px,600px);max-width:1160px;margin:14px auto 0;padding:20px;gap:22px;border-radius:32px}
+  .handset{width:calc(var(--tall)*.5);height:var(--tall);padding:9px;border-radius:44px}
+  .handset-screen{border-radius:36px}
+  .handset-status{grid-template-columns:1fr 78px 1fr;padding:10px 18px 0;font-size:13px}.handset-status>i{height:23px}
+  .handset-status svg{width:14px}
+  .handset-head{padding:9px 14px 8px}
+  .handset-head>span{width:58px;height:58px;margin-bottom:6px;box-shadow:0 0 0 1px #ffffff40,0 0 0 5px #ffffff12}
+  .handset-head img{width:54px;height:54px}
+  .handset-head b{font-size:16px}.handset-head small{font-size:12px}
+  .handset-chat{gap:7px;padding:8px 12px}
+  .handset-chat>div>p{padding:8px 12px;border-radius:15px 15px 15px 5px;font-size:13.5px;line-height:1.36}
+  .handset-chat [data-by=customer]>p{border-radius:15px 15px 5px 15px}
+  .handset-note{font-size:12px}
+  .handset-replies{padding:6px 11px 14px}
+  .handset-replies small{margin-bottom:5px;font-size:12px}
+  .handset-replies>div{gap:5px}
+  .handset-replies button{min-height:38px;padding:0 9px;font-size:13px}
+  .handset-replies>p{min-height:38px;padding:0 13px 0 15px;font-size:13px}
+  .console{min-height:var(--tall);border-radius:22px}
+  .console-bar{min-height:46px;padding:0 20px;font-size:14px}
+  .console-bar i{width:10px;height:10px}.console-bar .orbit-logo{width:23px;height:23px}.console-bar b{font-size:16px}
+  .console-bar strong{font-size:14px}
+  .console-main{padding:14px 20px 16px}
+  .console-who{gap:11px;font-size:14px;line-height:1.35}
+  .console-who>span{width:38px;height:38px;font-size:15px}.console-who p>b{font-size:16px}
+  .console-fields{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px!important;border-radius:15px}
+  .console-fields>div,.console-fields>div:nth-child(n+3){padding:9px 13px 10px;border-top:0}
+  .console-fields>div+div{border-left:1px solid var(--line)}
+  .console-fields dt{font-size:13px}.console-fields dd{gap:7px;min-height:22px;font-size:14.5px;line-height:1.28}
+  .console-fields dd svg{width:17px;height:17px;padding:3px}.console-fields dd i{width:8px;height:8px}
+  .cookie-demo .desk .approval{padding:14px 0 12px}
+  .desk .agent-signature{margin-bottom:2px;font-size:14px}.desk .agent-signature img{width:28px;height:28px;border-radius:9px}
+  .cookie-demo .desk .demo-step h3{font-size:clamp(25px,1.9vw,30px)}
+  .desk .demo-step>p{margin-top:5px;font-size:15px;line-height:1.42}
+  .desk .demo-step>.your-turn{margin-top:11px}
+  .desk .review-draft{margin-top:10px;padding:12px 15px;border-radius:15px}
+  .desk .review-draft p{margin-top:3px;font-size:15px}
+  .desk .choices{margin-top:10px;gap:7px}
+  .desk .choices button{min-height:40px;padding:0 16px;font-size:14px}
+  .desk .text-choice{min-height:34px;font-size:14px}
+  .console-tools{gap:8px}
+  .console-tools>*{gap:10px;padding:8px;border-radius:14px;font-size:13px;line-height:1.3}
+  .console-tools span{width:36px;height:36px;border-radius:10px}.console-tools b{font-size:14px}
+}
+/* Three short replies share one row on the smaller phone. */
+@media(min-width:901px){
+  .handset-replies>div:has(button:nth-child(3)){flex-wrap:nowrap}
+  .handset-replies button:first-child:nth-last-child(3),.handset-replies button:first-child:nth-last-child(3)~button{flex:1 1 0;padding:0 2px;font-size:12.5px}
+}
+/* Short laptop screens: buttons sit beside the message they act on. */
+@media(min-width:1181px) and (max-height:820px){
+  .desk{padding:16px}
+  .console-bar{min-height:42px}
+  .console-main{padding:11px 18px 13px}
+  .cookie-demo .desk .approval{padding:11px 0 10px}
+  .desk .demo-step>p{max-width:84ch}
+  .desk .review-draft:not(:has(form)){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px}
+  .desk .review-draft:not(:has(form))>:is(small,p){grid-column:1}
+  .desk .review-draft:not(:has(form))>.choices{grid-column:2;grid-row:1/span 6;margin:0;flex-wrap:nowrap}
+}
+@media(min-width:901px) and (max-width:1180px){
+  .console-fields{grid-template-columns:1fr 1fr}
+  .console-fields>div:nth-child(3){border-left:0}
+  .console-fields>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .desk .record-line>span{display:none}
+}
+@media(max-width:1180px){
+  .console-tools{grid-template-columns:1fr 1fr}.console-tools>:last-child{display:none}
+}
+@media(max-width:900px){
+  .cookie-demo .sample-tabs{width:100%;margin-top:18px}
+  .cookie-demo .sample-tabs button{flex-direction:column;gap:1px;padding:4px 0 6px;border-radius:20px;font-size:13px}
+  .cookie-demo .sample-tabs .tab-surface{border-radius:20px}
+  .sample-tabs i{position:absolute;top:2px;right:8px;width:16px;height:16px}
+  .desk{grid-template-columns:minmax(0,1fr);gap:16px;margin-inline:-10px;padding:16px 10px;border-radius:28px;background:radial-gradient(ellipse 100% 36% at 50% 14%,var(--ice),transparent 84%),var(--mist)}
+  .handset{width:min(100%,318px);height:clamp(352px,44svh,440px);margin:auto;padding:9px;border-radius:44px}
+  .handset-screen{border-radius:36px}
+  .handset-status{grid-template-columns:1fr 88px 1fr;padding:9px 20px 0;font-size:14px}.handset-status>i{height:24px}
+  .handset-head{grid-template-columns:auto 1fr;justify-items:start;column-gap:12px;padding:10px 18px 8px;text-align:left}
+  .handset-head>span{grid-row:1/3;width:46px;height:46px;margin:0;box-shadow:0 0 0 1px #ffffff40}.handset-head img{width:44px;height:44px}
+  .handset-head b{align-self:end;font-size:17px}.handset-head small{font-size:13px}
+  .handset-replies{padding:6px 12px 14px}
+  .console{border-radius:22px}
+  .console-bar{min-height:50px;padding:0 16px}.console-bar>:is(span,em){display:none}
+  .console-main{padding:16px 16px 12px}
+  .cookie-demo .desk .record-line>span{display:none}
+  /* The current step comes first on a phone, then the record it changes. */
+  .cookie-demo .desk .approval{order:-1;padding:0 0 18px}
+  .console-fields>div{padding:11px 13px}.console-fields dd{font-size:15px}
+  .console-tools{grid-template-columns:minmax(0,1fr);margin-top:12px}
+}
+/* Links to the demo stop with its title clear of the dock. */
+@media(max-width:900px){#try-it{scroll-margin-top:30px}#try-it .night-title{gap:6px}}

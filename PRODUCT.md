@@ -4,4 +4,4 @@ CYRUNE Creative builds five AI assistants called Cookies for local businesses th
 
 Plans depend on the selected Cookies and message volume. Setup is free for founding customers. Source of product facts and contact details is the existing CYRUNE booking site. No hard-coded rates, availability or testimonials.
 
-The React and TypeScript site supports mobile, keyboard use and reduced motion. Preserve the intro, tower, dial and visitor assistant.
+The React and TypeScript site supports mobile, keyboard use and reduced motion. Preserve the original tower, the robot Cookies, the interactive demo and the visitor assistant.

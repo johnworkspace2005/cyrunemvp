@@ -26,7 +26,6 @@ const {mkdirSync,mkdtempSync,unlinkSync,rmdirSync,existsSync}=require('node:fs')
    const button=name=>p.getByRole('button',{name,exact:true});
    const fit=async()=>expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThan(2);
    await p.goto(url+'/#book-demo');
-   await expect(p.locator('.main-dock')).toHaveAttribute('data-section','book-demo');
    for(const [kind,selector] of [['Demo','.booking .action'],['Callback','.booking .callback'],['Enquiry',null]]){
      if(selector)await p.locator(selector).click();
      else await p.goto(url+'/contact');

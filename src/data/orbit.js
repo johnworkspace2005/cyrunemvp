@@ -30,10 +30,14 @@ export function orbitReply(question) {
     return {action:'book_demo',text:'Choose a preferred 30-minute time in India or request a callback. Our team will confirm the time by email.'};
   if (/integrat|whatsapp|crm|security|secure|privacy|gdpr|language|guarantee|how long/.test(q))
     return {action:'contact',text:'I don’t have verified details about that. Please check with our team.'};
+  if (/approv|take over|in control|voice note/.test(q))
+    return {action:'walkthrough',text:'You decide from Telegram. Approve, edit or take over any draft before it reaches a customer, or approve a type of reply once and let it go out on its own. You can also answer with a voice note.'};
+  if (/night|quiet hours|9 pm|unsubscribe|\bstop\b|spam|too many messages/.test(q))
+    return {action:'walkthrough',text:'Nila replies to new enquiries day and night. Follow-ups are not sent between 9 pm and 9 am. They end after three attempts without a reply, and a customer who says stop is not messaged again.'};
   if (/who are you|your name|what can you do|are you a/.test(q))
     return {action:'none',text:'I’m CYRUNE’s visitor assistant. I answer questions using this website’s information. I’m separate from the five Cookies that work for businesses.'};
   if (/how .*work|example|workflow|walk me through/.test(q) && !agents.some(a=>q.includes(a.name.toLowerCase())))
-    return {action:'walkthrough',text:'For example, Nila finds out what a new customer needs. Ori offers times and sends a booking reminder. If the lead goes quiet, Milo follows up. Luma handles questions and Tavi reports on the day.'};
+    return {action:'walkthrough',text:'For example, Nila replies to a new customer and finds out what they need. Ori offers three free slots and books the one you confirm. If the lead goes quiet, Milo follows up. Luma handles questions and Tavi sends your 8 pm summary.'};
   const matches = agents.filter((a,i)=>new RegExp('\\b'+a.name+'\\b','i').test(q) || topics[i].test(q));
   if (matches.length) return {action:'walkthrough',text:matches.map(a=>a.name+' '+a.description[0].toLowerCase()+a.description.slice(1)).join(' ')};
   if (/cookie|employees?|agents?|team|how many/.test(q))

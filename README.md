@@ -10,7 +10,7 @@ Use `main` for the current site. After installing dependencies, run `npm run bui
 
 ## Search and answer pages
 
-The Node server renders the [Cookie pages](https://cyrunecreative.com/cookies/nila), [questions and matching FAQ structured data](https://cyrunecreative.com/questions), sitemap, robots directives and [AI text index](https://cyrunecreative.com/llms.txt). Run `npm run test:seo` to check the public pages and indexing rules. The animated homepage includes the five themed Cookies and a 3D phone beside the laptop in [How it works](https://cyrunecreative.com/#how-it-works).
+The Node server renders the [Cookie pages](https://cyrunecreative.com/cookies/nila), [questions and matching FAQ structured data](https://cyrunecreative.com/questions), sitemap, robots directives and [AI text index](https://cyrunecreative.com/llms.txt). Run `npm run test:seo` to check the public pages and indexing rules. The homepage shows the five Cookies as automations, with a working demo in [How it works](https://cyrunecreative.com/#how-it-works).
 
 ## Development
 
@@ -19,15 +19,15 @@ Run `npm run build` and `npm start` to serve the full website and API at http://
 
 ## Browser checks
 
-Start `npm run preview -- --port 4173` after building. In another terminal run
-`npm run test:browser`, `node scripts/check-dial.cjs` and `node scripts/check-intro-fallback.cjs`.
-These checks use installed Chrome. Set PREVIEW_URL to override the preview address.
+Build, run `npm start`, set `PREVIEW_URL=http://127.0.0.1:4174/`, then run any of these in installed Chrome:
 
-The muted CRT film plays before the SVG title. Scroll through the glass tower to rotate the five Cookies on the Orbital Dial.
-Motion preferences are respected. The hero uses pre-rendered WebP animation sheets and glass lighting.
-The shared Web Components are included in src/shared. TechText and ScrambledText are adapted from React Bits.
+- `npm run test:browser` for the hero, building, orbit and five automation panels.
+- `node scripts/check-how.cjs` for every path of the How it works player.
+- `node scripts/check-navigation.cjs` for the dock, Cookies menu, page links, forms and footer from 320 to 1440 pixels.
+- `node scripts/check-chapters.cjs`, `check-cookie-play.cjs` and `check-qa-polish.cjs` for the demo and sections.
+- `node scripts/check-contact.cjs` and `check-enquiry-validation.cjs` for the forms.
 
-Run `node scripts/check-chapters.cjs` and `node scripts/check-dock.cjs` with PREVIEW_URL set to your preview URL for the interactive sections. The example conversations are local. Legal links open `/privacy` and `/terms` on this site. Test forward and reverse wheel and touch gestures with `node scripts/check-cookie-steps.cjs`.
+`check-dial`, `check-cookie-steps`, `check-intro-fallback`, `check-tunnel`, `check-scramble`, `check-motion`, `check-stalls`, `check-cookies`, `check-nav`, `check-dock`, `check-mobile` and `check-section-spacing` describe the earlier film intro and dial, which the homepage no longer uses.
 
 ## Client enquiries
 
@@ -35,18 +35,20 @@ Demo requests, callbacks and enquiries share a private owner inbox at `/owner`. 
 
 Use `npm run test:backend:offline` on Node 26.13 for in-memory tests with network access and file writes blocked. The optional `npm run test:integration` requires a build and Chrome. It starts an isolated local server and makes loopback requests.
 
-## Interactive Cookie demo
+## How it works
 
-Open /#how-it-works or /how-it-works. Choose Real estate, Clinic or Coaching and play the story or operate each Cookie. All three cases use separate in-memory records. Refresh clears them. Owner view displays the customer conversation, pending work and activity for the selected case. Approval changes a simulated event. Take over skips that event. Milo, Luma and Tavi are feature previews. The messages, voice note transcripts, FAQ excerpts, availability, timestamps and alerts are examples. The demo never contacts a messaging service, workflow server, knowledge base, spreadsheet or calendar.
+The player at `/how-it-works` shows each Cookie's automation as a map, beside what the customer sees and what reaches the owner. Visitors change what happens next and watch another path. Each `/cookies/` page uses the same player for its own Cookie. Edit the steps, the seven shared rules and the Telegram commands in `src/components/how/engine-data.ts`. Public text describes what the Cookies do and never names internal tools or suppliers. `/how-it-works?cookie=ori` opens on one Cookie.
+
+On the homepage, `/#try-it` is the hands-on demo for Real estate, Clinic or Coaching. All cases are invented and held in memory, so refreshing clears them. Neither one contacts a messaging service, workflow server, knowledge base, spreadsheet or calendar.
 
 ## Navigation and motion
 
-The dock links directly to #nila, #ori, #milo, #luma and #tavi. The section menu links to #home, #how-it-works, #industries, #pricing, #about, #questions and #book-demo. A direct link opens without playing the opening film. ScrollTrigger animates the inner surfaces while the scroll targets stay fixed in the document. Touch uses native scroll and reduced motion bypasses the camera and leaf animations.
+The dock and footer link to pages. Links such as `/#ori` open that Cookie's automation on the homepage. Lenis smooths mouse and trackpad scrolling, and touch uses native scroll. See [DESIGN.md](DESIGN.md).
 
 ## Components
 
 - [Watermelon Continuous Tabs](https://github.com/WatermelonCorp/watermelon-platform/blob/main/src/data/contents/animated-components/continuous-tabs/original.tsx) adapted to controlled examples and dock links.
-- [React Bits Glare Hover](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Animations/GlareHover) for the team selector.
+- The About sentence follows [Text Reveal](https://magicui.design/docs/components/text-reveal) from Magic UI, written for this site.
 - [Kokonut UI Slide Text Button](https://kokonutui.com/r/slide-text-button.json) adapted to Vite for booking.
 
 The license files for these components are in src/components/chapters.

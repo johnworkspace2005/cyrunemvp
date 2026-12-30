@@ -1,74 +1,39 @@
 import { useEffect, type RefObject } from 'react';
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
+import { glide } from '@/lib/smooth-scroll';
 
-export function useChapterMotion(ref:RefObject<HTMLDivElement|null>){
-  useEffect(()=>{
-    const root=ref.current!;
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-    const fine=matchMedia('(hover:hover) and (pointer:fine)');
-    let engine:Lenis|undefined;
-    let active=true;
-    let clearTransitions:(()=>void)|undefined;
-    // The intro and dial have their own motion. Load the chapter timelines as
-    // the reader approaches the walkthrough, independently of the fixed nav.
-    const transitionWatch=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting)return;
-      transitionWatch.disconnect();
-      void import('./transitions').then(({setupTransitions})=>{
-        if(active)clearTransitions=setupTransitions(root);
-      }).catch(()=>{});
-    },{rootMargin:'150% 0px'});
-    transitionWatch.observe(root);
-    function chapterEngine(){
-      return engine??=new Lenis({autoRaf:true,lerp:.145,allowNestedScroll:true,
-        virtualScroll:({event})=>event.type==='wheel' && !event.defaultPrevented &&
-          !document.body.hasAttribute('data-scroll-locked')});
-    }
-    const bounds=new IntersectionObserver(entries=>{
-      for(const e of entries)if(e.target===root){
-        if(e.isIntersecting && !reduce.matches && fine.matches){
-          chapterEngine();
-        }else{
-          engine?.destroy();
-          engine=undefined;
-        }
-      }
-    });
-    const watch=()=>{bounds.disconnect();bounds.observe(root)};
-    function navigate(event:MouseEvent){
-      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-      const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a[href^="#"]'):null;
-      if(!link)return;
-      const section=document.getElementById(link.hash.slice(1));
-      if(!section || (section.id!=='home'&&!root.contains(section)))return;
+export function useChapterMotion(ref: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const root = ref.current!;
+    let active = true, clear: (() => void) | undefined;
+    // Load the chapter timelines as the reader approaches them.
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watch.disconnect();
+      void import('./transitions').then(({ setupTransitions }) => { if (active) clear = setupTransitions(root); }).catch(() => {});
+    }, { rootMargin: '150% 0px' });
+    watch.observe(root);
+
+    function navigate(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+      const section = link && document.getElementById(link.hash.slice(1));
+      if (!section || (section.id !== 'home' && !root.contains(section))) return;
       event.preventDefault();
-      if(location.hash!==link.hash)history.pushState(null,'',link.hash);
-      if(link.hash==='#home'){
-        engine?.scrollTo(0,{immediate:true});
-        window.scrollTo(0,0);
-      }else if(fine.matches && !reduce.matches){
-        // Keep a single scroll driver for the entire trip from the dial to a chapter.
-        chapterEngine().scrollTo(section,{duration:.78,easing:t=>1-(1-t)**4});
-      }else section.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
-      section.tabIndex=-1;
-      section.focus({preventScroll:true});
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      glide(section.id === 'home' ? 0 : section);
     }
-    document.addEventListener('click',navigate);
-    watch();
-    reduce.addEventListener('change',watch);
-    fine.addEventListener('change',watch);
-
-    const route=location.hash.slice(1)||location.pathname.slice(1);
-    const target=document.getElementById(route);
-    if(target && root.contains(target))target.scrollIntoView();
-    return ()=>{
-      active=false;
-      transitionWatch.disconnect();
-      document.removeEventListener('click',navigate);
-      clearTransitions?.();bounds.disconnect();engine?.destroy();
-      reduce.removeEventListener('change',watch);
-      fine.removeEventListener('change',watch);
+    document.addEventListener('click', navigate);
+    const id = location.hash.slice(1) || location.pathname.slice(1);
+    // The demo used to be /#how-it-works, so older links still open it.
+    const target = document.getElementById(id === 'how-it-works' ? 'try-it' : id);
+    if (target && root.contains(target)) target.scrollIntoView();
+    return () => {
+      active = false;
+      watch.disconnect();
+      document.removeEventListener('click', navigate);
+      clear?.();
     };
-  },[ref]);
+  }, [ref]);
 }

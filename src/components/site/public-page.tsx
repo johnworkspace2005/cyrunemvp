@@ -1,17 +1,18 @@
 import { PageLink } from './page-link';
 import { lazy, Suspense, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Mail, Phone, Plus } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { companyGuidePath, companyGuideTitle } from '@/data/editorial.js';
 import { answers, cookies, pages, examples } from '@/data/pages.js';
 import { contactEmail } from '@/data/enquiries';
-import { EveningScene } from '../chapters/evening-scene';
+import { Evening, Founders } from '../home/evening';
+import { Engine, EngineRules, EngineTable } from '../how/engine';
 import { Action, Industries, Pricing, industries } from '../chapters/options';
 import { SiteFooter, SiteNav, bookingLink, path } from './site-nav';
 import '../chapters/chapters.css';
+import '../home/home.css';
 import './public-page.css';
 
-const Walkthrough=lazy(()=>import('../chapters/cookie-workflow').then(m=>({default:m.Walkthrough})));
 const Enquiry=lazy(()=>import('../chapters/enquiry').then(m=>({default:m.Enquiry})));
 const query=new URLSearchParams(location.search);
 const selected=query.get('team')?.split(',')??[];
@@ -23,7 +24,7 @@ const page=pages[path as keyof typeof pages];
 function Directory(){
   return <div className="leaf"><div className="surface chapter-pad agent-directory">
     <div className="directory-intro">
-      <h1>Meet the <em>Cookies.</em></h1>
+      <h1>Meet the Cookies</h1>
       <p>Cookies are CYRUNE’s five AI employees. Choose one to see how they handle a customer request.</p>
     </div>
     <div className="agent-shelf">
@@ -62,27 +63,23 @@ function Profile({index}:{index:number}){
 }
 
 function About(){
-  return <div className="leaf"><div className="surface about chapter-pad">
-    <EveningScene eager/>
-    <div>
-      <h1>About <em>CYRUNE Creative.</em></h1>
-      <p>CYRUNE (CYRUNE Creative) builds AI employees called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.</p>
-      <p>Our team connects your calendar and teaches the Cookies your hours, your rules and how you talk to customers. You choose which replies need your approval.</p>
-      <p><PageLink href={companyGuidePath}>{companyGuideTitle}</PageLink></p>
-      <div className="founders"><span>John Kothapalli<small>Founder</small></span><span>Prudvini Naidu<small>Co-founder</small></span></div>
-      <PageLink className="chapter-more" href="/cookies">Meet the five AI employees <ArrowUpRight size={18}/></PageLink>
-    </div>
-  </div></div>;
+  return <Evening>
+    <h1>About CYRUNE Creative</h1>
+    <p>CYRUNE (CYRUNE Creative) builds AI employees called Cookies for local businesses. We started CYRUNE so owners could put down their phones after closing time.</p>
+    <p>Our team connects your calendar and teaches the Cookies your hours, your rules and how you talk to customers. You choose which replies need your approval. <PageLink href={companyGuidePath}>{companyGuideTitle}</PageLink></p>
+    <PageLink className="more" href="/cookies">Meet the five AI employees <ArrowUpRight size={18}/></PageLink>
+    <Founders/>
+  </Evening>;
 }
 
 function Questions(){
   return <div className="leaf"><div className="surface questions chapter-pad">
-    <div><h1>Frequently asked <em>questions.</em></h1>
+    <div><h1>Frequently asked questions</h1>
       <p><PageLink href="/blog/what-is-an-ai-employee">See how the five Cookies handle one enquiry</PageLink></p>
       <PageLink className="chapter-more" href="/contact">Ask us a question <ArrowUpRight size={18}/></PageLink>
     </div>
     <div>{answers.map(([q,a])=><details key={q} name="faq">
-      <summary>{q}<ChevronDown aria-hidden="true"/></summary><p>{a}</p>
+      <summary>{q}<Plus aria-hidden="true"/></summary><p>{a}</p>
     </details>)}</div>
   </div></div>;
 }
@@ -91,7 +88,7 @@ function RequestPage(){
   const demo=path==='/book-demo';
   return <div className="leaf"><div className="surface request-page chapter-pad">
     <div className="request-intro">
-      <h1>{demo?<>Book a <em>demo.</em></>:<>Talk to <em>CYRUNE.</em></>}</h1>
+      <h1>{demo?'Book a demo':'Talk to CYRUNE'}</h1>
       <p>{demo?'Bring a question your customers often ask. In 30 minutes, we’ll show you how the Cookies reply and where you can step in.':'Ask about CYRUNE’s AI employees, request a callback or tell us which customer tasks you need help with.'}</p>
       <a href={'mailto:'+contactEmail}><Mail size={19}/>{contactEmail}</a>
       <a href="tel:+919908221370"><Phone size={19}/>+91 99082 21370</a>
@@ -110,13 +107,17 @@ export default function PublicPage(){
     <SiteNav team={team}/>
     <main className="chapters public-page">
       <Suspense fallback={<div className="site-loading" role="status">CYRUNE</div>}>
-        {profile>=0&&<Profile index={profile}/>}
+        {profile>=0&&<><Profile index={profile}/><Engine key={profile} only={profile} heading={'See exactly how '+cookies[profile][1]+' works'}/></>}
         {path==='/cookies'&&<Directory/>}
         {path==='/about'&&<About/>}
         {path==='/questions'&&<Questions/>}
         {['/how-it-works','/industries','/pricing'].includes(path)&&<h1 className="sr-only">{String(page[2])}</h1>}
         {path==='/industries'&&<Industries/>}
-        {path==='/how-it-works'&&<Walkthrough initialBusiness={query.get('scenario')==='clinic'?'Clinic':undefined}/>}
+        {path==='/how-it-works'&&<>
+          <Engine initial={Math.max(0,cookies.findIndex(([slug])=>slug===query.get('cookie')))}/>
+          <EngineTable/>
+          <EngineRules/>
+        </>}
         {path==='/pricing'&&<Pricing chosen={chosen} setChosen={setChosen}/>}
         {(path==='/contact'||path==='/book-demo')&&<RequestPage/>}
       </Suspense>

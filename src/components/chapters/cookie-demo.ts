@@ -72,7 +72,7 @@ export function nextAction(s:Case){
   if(s.ticket&&!s.resolved)return 'Owner review · Now';
   if(s.manual)return 'Owner to arrange a time';
   if(s.slot&&!s.confirmation)return 'Approve the appointment';
-  if(s.follow)return 'Milo · Tomorrow, 10 am IST';
+  if(s.follow)return 'Milo · In 3 days if there is no reply';
   if(s.confirmation)return s.reminded?'Attend the '+examples[s.id].meeting:'Ori · Send a reminder';
   return s.detail?'Ori · Offer appointment times':'Nila · Collect '+examples[s.id].missing.toLowerCase();
 }
@@ -104,7 +104,7 @@ export function advance(s:Case,step:Step):Case{
       if(s.agent===3&&s.ticket&&!s.resolved)return record('Owner','Replied to the support ticket. “'+text+'”',{resolved:text});
       return s;
     }
-    case 'remind':return s.reminded||!s.confirmation||s.manual?s:record('Ori','Sent the simulated reminder for '+s.slot+'.',{reminded:true});
+    case 'remind':return s.reminded||!s.confirmation||s.manual?s:record('Ori','Set the simulated reminders for 24 hours and 2 hours before '+s.slot+'.',{reminded:true});
     case 'voice':return s.voice||s.follow?s:record('Milo','Prepared a draft from the sample voice note.',{voice:true});
     case 'faq':return s.faq?s:record('Luma','Answered from the approved '+item.source+'. Closed the FAQ ticket.',{faq:true});
     case 'complaint':
@@ -136,5 +136,29 @@ export function nextStep(s:Case):Step|null{
       return tab(4);
     case 4:return s.checked?null:{type:'check'};
     default:return null;
+  }
+}
+
+// The one line the owner sees first.
+export function ownerUpdate(s:Case){
+  switch(s.agent){
+    case 0: return s.detail?'Qualified lead':'New enquiry';
+    case 1:
+      if(s.manual)return 'Owner replied';
+      if(s.reminded)return 'Reminder sent';
+      if(s.confirmation)return 'Booked · '+s.slot;
+      if(s.slot)return 'Approve '+s.slot;
+      return s.detail?'Times offered':'Waiting for details';
+    case 2: return s.follow?'Follow-up sent':s.voice?'Voice draft ready':'Review draft';
+    case 3:
+      if(s.resolved)return 'Ticket closed';
+      if(s.ticket)return s.ticket==='complaint'?'Urgent ticket':'Review request';
+      return s.faq?'FAQ answered':'Checking FAQ';
+    default: {
+      const count=pending(s).length;
+      if(s.alert)return 'Sync failed';
+      if(count)return count===1?'1 open alert':count+' open alerts';
+      return s.checked?'All clear':s.report==='daily'?'Daily report':'Monthly report';
+    }
   }
 }

@@ -349,8 +349,7 @@
   .scene{min-height:clamp(315px,87vw,400px)}
   .scene p{font-size:15px}
   .book-ring:before,.book-ring:after{display:none}
-  .book-ring div:nth-child(1),.book-ring div:nth-child(2),.book-ring div:nth-child(5){top:calc(var(--nav-height) + 2px)}
-  .book-ring div:nth-child(3),.book-ring div:nth-child(4){bottom:5%}
+  .book-ring div:nth-child(1),.book-ring div:nth-child(2),.book-ring div:nth-child(5){top:calc(var(--nav-height) + 2px);width:23%}
   .booking{padding-top:calc(var(--nav-height) + clamp(88px,24vw,125px))}
   .chapters .leaf>.booking{padding-bottom:clamp(90px,25vw,145px)}
   .booking p{margin-block:14px 18px}
@@ -371,10 +370,12 @@
 }
 
 @media(max-width:720px){
-  .chapters .book-ring div:nth-child(4){right:15%;bottom:6%}
-  .chapters .book-ring div:nth-child(3){left:15%;bottom:6%}
+  .chapters .book-ring div:nth-child(3),.chapters .book-ring div:nth-child(4){bottom:0;width:min(21%,96px)}
+  .chapters .book-ring div:nth-child(4){right:15%}
+  .chapters .book-ring div:nth-child(3){left:15%}
   .machine{width:113%;margin-left:-6.5%}
   .end{padding-block:24px 64px}
+  .end-info{padding-inline-end:34px}
   .end>svg{margin-block:23px}
 }
 

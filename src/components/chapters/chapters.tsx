@@ -42,7 +42,7 @@ export default function Chapters(){
   const [selection,choose]=useState<string[]|null>(null);
   const [request,setRequest]=useState<{kind:EnquiryKind;trigger:HTMLButtonElement}|null>(null);
   useChapterMotion(root);
-  return <div ref={root} className="chapters">
+  return <div ref={root} className="chapters home-chapters">
     <MainDock/>
     <Walkthrough/>
     <Industries/>

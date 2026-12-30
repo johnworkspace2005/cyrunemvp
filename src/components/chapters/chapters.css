@@ -398,3 +398,38 @@
 }
 
 .chapter-more{display:inline-flex;align-items:center;gap:10px;margin-top:24px;font-size:17px;text-decoration:underline;text-underline-offset:5px}
+
+.home-chapters{
+  --chapter-gap:clamp(4px,.5vw,8px);
+  --chapter-inset:clamp(24px,3.6vw,58px);
+  --chapter-anchor:calc(var(--nav-inset) + var(--nav-height) + 6px);
+}
+.home-chapters>.leaf{
+  padding-block:var(--chapter-gap);
+  scroll-margin-top:var(--chapter-anchor);
+}
+.home-chapters>.leaf>.surface{
+  min-height:0;
+  padding-block:var(--chapter-inset);
+}
+.home-chapters>.end{margin-block-start:var(--chapter-gap);scroll-margin-top:var(--chapter-anchor)}
+.home-chapters .industry h2{margin-bottom:clamp(18px,2.8vw,40px)}
+.home-chapters .night .workbench{min-height:0}
+.home-chapters>.leaf>.booking{padding-block:clamp(62px,8vw,120px)}
+
+@media(max-width:960px){
+  .home-chapters .plans,.home-chapters .questions{gap:clamp(16px,3.2vw,30px)}
+  .home-chapters .about{gap:clamp(12px,2.5vw,24px)}
+  .home-chapters .questions summary{padding-block:.7em}
+  .home-chapters .questions details p{margin-block:12px 16px}
+}
+@media(max-width:720px){
+  .home-chapters .night-title .demo-intro p{margin-top:12px}
+  .home-chapters .industry-body{gap:16px}
+  .home-chapters .about .evening-scene{width:min(82%,245px,38svh)}
+  .home-chapters .about .founders{margin-top:18px}
+  .home-chapters>.leaf>.booking{
+    padding-block:clamp(90px,27vw,136px) clamp(80px,23vw,110px);
+  }
+  .home-chapters .book-ring div:is(:nth-child(1),:nth-child(2),:nth-child(5)){top:8px;width:min(23%,106px)}
+}

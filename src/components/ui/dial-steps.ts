@@ -24,7 +24,10 @@ export function bindDialSteps(position:()=>number, stops:()=>number[], last:numb
     // next chapter and even override a subsequent tap on a dock link.
     if(direction<0)return 0;
     const next=document.getElementById('how-it-works');
-    if(next)return window.scrollY+next.getBoundingClientRect().top;
+    if(next){
+      const anchorInset=parseFloat(getComputedStyle(next).scrollMarginTop)||0;
+      return window.scrollY+next.getBoundingClientRect().top-anchorInset;
+    }
   }
   function move(top:number){
     if(position()<firstStop-stopTolerance && top===stops()[0] && entrance.play(top))return;

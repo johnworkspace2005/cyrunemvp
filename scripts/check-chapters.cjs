@@ -44,8 +44,10 @@ await heading('Owner replied.');await click('Reset example');
 async function goto(id){
  await p.locator('#'+id).evaluate(el=>el.scrollIntoView({behavior:'instant'}));
  await p.waitForTimeout(1050);
- const y=(await p.locator('#'+id).boundingBox()).y;
- console.log(id,y);expect(Math.abs(y)).toBeLessThan(3);
+ const chapter=p.locator('#'+id);
+ const y=(await chapter.boundingBox()).y;
+ const anchor=await chapter.evaluate(el=>parseFloat(getComputedStyle(el).scrollMarginTop));
+ console.log(id,y);expect(Math.abs(y-anchor)).toBeLessThan(3);
 }
 await goto('industries');
 for(const item of await p.locator('.sectors button').all()){

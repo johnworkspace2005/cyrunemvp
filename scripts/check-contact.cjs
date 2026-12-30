@@ -16,11 +16,10 @@ const {chromium,expect}=require('@playwright/test');
   });
   async function follow(page,link){
     const previous=page.url(),href=await link.getAttribute('href');
-    const [next]=await Promise.all([page.waitForEvent('popup'),link.click()]);
-    await next.waitForURL(new URL(href,previous).href,{waitUntil:'domcontentloaded'});
-    expect(page.url()).toBe(previous);
-    expect(await next.evaluate(()=>window.opener===null)).toBe(true);
-    return next;
+    await link.click();
+    await page.waitForURL(new URL(href,previous).href,{waitUntil:'domcontentloaded'});
+    expect(context.pages()).toHaveLength(1);
+    return page;
   }
   const posts=[];
   let delivery='draft';
@@ -35,7 +34,7 @@ const {chromium,expect}=require('@playwright/test');
   await p.goto(url+'#book-demo');
   await expect(p.locator('.main-dock')).toHaveAttribute('data-section','book-demo');
   await p.locator('.booking .action').click();
-  let enquiryPage,dialog=p.locator('.enquiry-sheet');
+  const dialog=p.locator('.enquiry-sheet');
   await expect(dialog.getByText('Open email app')).toBeVisible();
   await expect(dialog).toContainText('info@cyrunecreative.com');
   await p.screenshot({path:'review/contact-'+width+'.jpg',quality:92});
@@ -53,10 +52,7 @@ const {chromium,expect}=require('@playwright/test');
   for(const kind of ['Demo','Callback','Enquiry']){
     if(kind==='Demo')await p.locator('.booking .action').click();
     if(kind==='Callback')await p.locator('.booking .callback').click();
-    if(kind==='Enquiry'){
-      enquiryPage=await follow(p,p.locator('.end-info a[href="/contact"]'));
-      dialog=enquiryPage.locator('.inline-request');
-    }
+    if(kind==='Enquiry')await p.locator('.end-info button').click();
     await expect(dialog.getByRole('button',{name:kind,exact:true})).toHaveAttribute('aria-pressed','true');
     await fill();
     if(kind==='Demo'){
@@ -73,12 +69,7 @@ const {chromium,expect}=require('@playwright/test');
     await expect(dialog).toContainText('Request received');
     expect(posts.at(-1).data.kind).toBe(kind);
     expect(posts.at(-1).data.email).toBe('example@example.invalid');
-    if(kind==='Enquiry'){
-      const home=await follow(enquiryPage,dialog.getByRole('link',{name:'Done'}));
-      await home.close();
-      await enquiryPage.close();
-      await p.bringToFront();
-    }else await dialog.getByRole('button',{name:'Done'}).click();
+    await dialog.getByRole('button',{name:'Done'}).click();
   }
   await expect(p.locator('.end-info a').first()).toHaveAttribute('href','mailto:info@cyrunecreative.com');
   await context.route(origin+'/api/orbit',route=>route.fulfill({json:{text:'Contact info@cyrunecreative.com',action:'contact'}}));

@@ -33,6 +33,7 @@ export function OwnerPhone({s,open}:{s:Case;open:()=>void}){
   const agent=agents[s.agent];
   const name=examples[s.id].name;
   const message=updateFor(s);
+  const noticeDetail=s.agent===4?(s.report==='daily'?'Today':'This month'):name;
   useEffect(()=>{
     const device=shell.current!, panel=screen.current!;
     // The touch layout already uses the Blender render and moving HTML notification.
@@ -55,7 +56,8 @@ export function OwnerPhone({s,open}:{s:Case;open:()=>void}){
   },[]);
 
   return <button ref={shell} className="owner-phone" type="button" onClick={open}
-    aria-haspopup="dialog" aria-label={'Open sample owner updates for '+name+'. '+agent.name+' · '+message}>
+    aria-haspopup="dialog" aria-label={'CYRUNE '+agent.name+' '+message+' '+noticeDetail}
+    aria-description="Open sample owner updates">
     <span className="phone-body" aria-hidden="true">
       <img className="phone-frame" loading="lazy" src="/assets/cookie-phone.webp" alt=""/>
       <canvas/>
@@ -66,7 +68,7 @@ export function OwnerPhone({s,open}:{s:Case;open:()=>void}){
           <span className="phone-notice" key={[s.id,agent.name,message].join('-')}>
             <span><i/>{agent.name}</span>
             <strong>{message}</strong>
-            <span>{s.agent===4?(s.report==='daily'?'Today':'This month'):name}</span>
+            <span>{noticeDetail}</span>
           </span>
         </span>
       </span>

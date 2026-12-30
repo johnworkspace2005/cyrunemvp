@@ -1,5 +1,5 @@
 import { PageLink } from '../site/page-link';
-import { SiteNav } from '../site/site-nav';
+import { SiteFooterLinks, SiteNav } from '../site/site-nav';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { articles, blogDescription } from '@/data/editorial';
@@ -62,9 +62,8 @@ export default function Editorial(){
     {article?<Story post={article}/>:path==='/blog'?<Blog/>:
       <main id="editorial-main" className="editorial-heading"><h1>Article not found.</h1><PageLink href="/blog">Browse the blog</PageLink></main>}
     <footer className="editorial-footer">
-      <PageLink className="editorial-brand" href="/#home"><OrbitLogo/> CYRUNE</PageLink>
-      <PageLink href="/blog">Blog</PageLink><PageLink href="/privacy">Privacy Policy</PageLink><PageLink href="/terms">Terms of Service</PageLink>
-      <PageLink href="/contact">Contact</PageLink>
+      <PageLink className="editorial-brand" href="/#home"><OrbitLogo/> CYRUNE Creative</PageLink>
+      <PageLink href="/contact">Contact</PageLink><SiteFooterLinks/>
     </footer>
   </div></>;
 }

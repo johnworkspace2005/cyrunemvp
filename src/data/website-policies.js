@@ -13,8 +13,8 @@ export const websitePolicies={
         "Requests are stored in CYRUNE’s private inbox. Website notifications go to info@cyrunecreative.com. Our hosting, email and automation providers process information as needed to run these services. If you choose to open a draft, your own email app handles that message."
       ],
       [
-        "Orbit and the walkthrough",
-        "Orbit processes your questions to return information about CYRUNE. The walkthrough uses fictional examples. Neither creates a client record. Please keep passwords and sensitive information out of these tools."
+        "Ask CYRUNE and the walkthrough",
+        "Ask CYRUNE processes your questions to return information about CYRUNE. The walkthrough uses fictional examples. Neither creates a client record. Please keep passwords and sensitive information out of these tools."
       ],
       [
         "Access and choices",

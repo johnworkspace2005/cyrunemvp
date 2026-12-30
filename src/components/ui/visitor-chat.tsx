@@ -87,6 +87,7 @@ function ChatOrb({inside,open,anchor}:{inside:boolean;open:boolean;anchor:RefObj
       dock(e.currentTarget,dx,dy);
     }}>
     <Avatar color="eclipse" blinking={!open}/>
+    <span className="ask-caption" aria-hidden="true">Ask CYRUNE</span>
   </Dialog.Trigger>;
 }
 
@@ -146,6 +147,7 @@ export function VisitorChat({inside}:{inside:boolean}) {
         <Dialog.Title className="sr-only">Ask CYRUNE</Dialog.Title>
         <Dialog.Description className="sr-only">Use Send or press Enter to ask about CYRUNE. Press Escape to close.</Dialog.Description>
         <Dialog.Close className="sr-only focus:not-sr-only">Close chat</Dialog.Close>
+        {!reply.text && <p className="ask-welcome">Ask what the Cookies do, how setup works, or how to book a demo.</p>}
         <div role="status" aria-live="polite">
           {reply.text && <p className="ask-reply" key={reply.id}>{reply.text}
             {link&&<Dialog.Close asChild><PageLink className="block underline" href={link.href}>{link.label}</PageLink></Dialog.Close>}

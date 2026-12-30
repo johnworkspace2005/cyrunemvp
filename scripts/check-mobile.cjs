@@ -131,18 +131,18 @@ async function exercise(browser,mode,width,height) {
           await tap('touchEnd');
         };
         await swipe();
-        await expect(page.locator('.dock-agent[aria-current]')).toHaveAttribute('href','#nila');
+        await expect(page.locator('.dial-stop[aria-current]')).toHaveAttribute('href','#nila');
         await page.waitForTimeout(620);
         await swipe();
       }else {
-        await page.locator('.menu-toggle').click();
-        await page.locator('.dock-agent[href="#ori"]').click();
+        await page.locator('.site-primary [href="#nila"]').click();
+        await expect(page.locator('.dial-stop[aria-current]')).toHaveAttribute('href','#nila');
+        await page.locator('.dial-stop[href="#ori"]').click();
       }
       await expect(page.locator('.cookie-story[aria-hidden=false] h2')).toHaveText('Ori');
       await page.waitForTimeout(600);
       await snap('dial');
-      await page.getByRole('button',{name:'Menu',exact:true}).click();
-      await page.locator('.chapter-links a[href="#book-demo"]').click();
+      await page.locator('.nav-book').click();
       await expect(page.locator('#book-demo')).toBeInViewport({timeout:5000});
     }
     expect(errors).toEqual([]);

@@ -10,7 +10,7 @@ const {chromium,expect}=require('@playwright/test');
   const active=p.locator('.cookie-story[aria-hidden=false] h2');
   const expectCookie=async name=>{
     await expect(active).toHaveText(name,{timeout:2000});
-    await expect(p.locator('.dock-agent[aria-current]')).toHaveAttribute('href','#'+name.toLowerCase());
+    await expect(p.locator('.dial-stop[aria-current]')).toHaveAttribute('href','#'+name.toLowerCase());
     await expect(p.locator('.cookie-story[aria-hidden=false]')).toHaveCSS('opacity','1',{timeout:1500});
     const still=await p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
     const suffix=still?'.webp':'-motion-hd.webp';
@@ -87,8 +87,13 @@ const {chromium,expect}=require('@playwright/test');
   await expect.poll(()=>p.evaluate(()=>scrollY)).toBeGreaterThan(atEnd);
   await p.locator('.chapter-logo').click();
   await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
-  await p.locator('.menu-toggle').click();
-  await p.locator('.dock-agent[href="#tavi"]').click();
+  await expect.poll(()=>p.evaluate(()=>scrollY)).toBe(0);
+  await expect(p.locator('.exterior')).toBeVisible();
+  // Let the mobile chapter's smooth-scroll tail settle before the next click.
+  if(mobile)await p.waitForTimeout(300);
+  await p.locator('.site-primary [href="#nila"]').click();
+  await expectCookie('Nila');
+  await p.locator('.dial-stop[href="#tavi"]').click();
   await expectCookie('Tavi');
   for(const name of ['Luma','Milo','Ori','Nila']){
     await step(-1);await expectCookie(name);
@@ -98,8 +103,9 @@ const {chromium,expect}=require('@playwright/test');
   await expect.poll(()=>p.evaluate(()=>scrollY)).toBeLessThan(atStart);
   if(!mobile){
     await p.emulateMedia({reducedMotion:'reduce'});
-    await p.locator('.menu-toggle').click();
-    await p.locator('.dock-agent[href="#milo"]').click();
+    await p.locator('.site-primary [href="#nila"]').click();
+    await expectCookie('Nila');
+    await p.locator('.dial-stop[href="#milo"]').click();
     await expectCookie('Milo');
     await p.waitForTimeout(190);
     for(const n of [3,7,25,60,89,53,31,18,10,3,1])await p.mouse.wheel(0,n);

@@ -33,6 +33,11 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
  const [animatedPortraits, setAnimatedPortraits] = useState(0);
  const startPhase=useRef(paused?0:-.46);
  const stage=useRef<HTMLElement>(null);
+ const trigger=useRef<HTMLButtonElement|null>(null);
+ function openCookie(index:number,button:HTMLButtonElement){
+   trigger.current=button;
+   select(index);
+ }
  const elapsed=useRef(0);
  const stopped=hiddenByIntro||inside||paused||selected!==null;
  const running=useRef(!stopped);
@@ -108,12 +113,13 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
       <ScrambledText deferred={hiddenByIntro} effect="scramble" scrambleChars=".:" clickBurst>
         We build AI employees called Cookies. They answer enquiries, book appointments, follow up with leads and send you daily reports.
       </ScrambledText>
+      <PageLink className="hero-book" href="#book-demo">Book a demo <span aria-hidden="true">↓</span></PageLink>
     </header>
   <section ref={stage} className="skyline" aria-label="CYRUNE headquarters and the five Cookies">
     <LitTower paused={stopped} theme={agents[selected??towerAgent].name.toLowerCase()}/>
     <div className="flight-path" aria-hidden="true"/>
-    {agents.map((a,i)=><button key={a.name} className="bot" aria-label={'Meet '+a.name+', '+a.role}
-      onClick={()=>select(i)}>
+    {agents.map((a,i)=><button key={a.name} className="bot" aria-label={'Meet '+a.name+', '+a.role} aria-haspopup="dialog"
+      onClick={event=>openCookie(i,event.currentTarget)}>
       <picture>
         {!stopped&&i<animatedPortraits&&<>
           <source media="(max-width: 900px) and (prefers-reduced-motion: no-preference), (max-height: 1050px) and (max-resolution: 1.25dppx) and (prefers-reduced-motion: no-preference)" srcSet={a.image.replace('.webp','-motion-small.webp')}/>
@@ -122,7 +128,7 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
         <img src={a.image} width="1024" height="1024" decoding="async" alt=""/>
       </picture>
     </button>)}
-    {focus && <button className="telemetry" onClick={()=>select(front)} aria-label={'Explore '+focus.name}>
+    {focus && front!==null && <button className="telemetry" aria-haspopup="dialog" onClick={event=>openCookie(front,event.currentTarget)}>
       <span className="readout" key={front}>
         <span className="signal"><i/> COOKIE {focus.symbol} / 05 <span>{focus.role}</span></span>
         <strong>{focus.name}<span aria-hidden="true">↗</span></strong>
@@ -135,7 +141,11 @@ export function OrbitHero({ringSeconds=32,hiddenByIntro=false,inside=false}:{rin
   </cy-hero>
   <Dialog.Root open={selected!==null} onOpenChange={v=>{if(!v)select(null)}}><Dialog.Portal>
    <Dialog.Overlay className="dialog-overlay"/>
-   <Dialog.Content className="agent-dialog">
+   <Dialog.Content className="agent-dialog" onCloseAutoFocus={event=>{
+     event.preventDefault();
+     const button=trigger.current;
+     requestAnimationFrame(()=>button?.focus({preventScroll:true}));
+   }}>
     <Dialog.Close className="dialog-close" aria-label="Close"><X size={20}/></Dialog.Close>
     <div className="dialog-art"><span className="dialog-orbit"/><img src={agent.image} alt=""/></div>
     <div className="dialog-copy"><p className="eyebrow"><Sparkles size={14}/> COOKIE {agent.symbol} / {agent.role.toUpperCase()}</p>

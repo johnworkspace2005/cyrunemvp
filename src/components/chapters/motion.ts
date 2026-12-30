@@ -41,18 +41,12 @@ export function useChapterMotion(ref:RefObject<HTMLDivElement|null>){
       const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a[href^="#"]'):null;
       if(!link)return;
       const section=document.getElementById(link.hash.slice(1));
-      if(!section)return;
+      if(!section || (section.id!=='home'&&!root.contains(section)))return;
       event.preventDefault();
       if(location.hash!==link.hash)history.pushState(null,'',link.hash);
       if(link.hash==='#home'){
         engine?.scrollTo(0,{immediate:true});
         window.scrollTo(0,0);
-      }else if(section.classList.contains('dial-anchor')){
-        const y=section.getBoundingClientRect().top+scrollY;
-        if(engine)engine.scrollTo(y,{immediate:true});
-        // The dial eases the visual rotation itself. A second native scroll
-        // keeps the page moving and prevents the next swipe from being cancelled.
-        else window.scrollTo({top:y,behavior:'instant'});
       }else if(fine.matches && !reduce.matches){
         // Keep a single scroll driver for the entire trip from the dial to a chapter.
         chapterEngine().scrollTo(section,{duration:.78,easing:t=>1-(1-t)**4});
@@ -60,18 +54,18 @@ export function useChapterMotion(ref:RefObject<HTMLDivElement|null>){
       section.tabIndex=-1;
       section.focus({preventScroll:true});
     }
-    root.addEventListener('click',navigate);
+    document.addEventListener('click',navigate);
     watch();
     reduce.addEventListener('change',watch);
     fine.addEventListener('change',watch);
 
     const route=location.hash.slice(1)||location.pathname.slice(1);
     const target=document.getElementById(route);
-    if(target && (root.contains(target)||target.classList.contains('dial-anchor')))target.scrollIntoView();
+    if(target && root.contains(target))target.scrollIntoView();
     return ()=>{
       active=false;
       transitionWatch.disconnect();
-      root.removeEventListener('click',navigate);
+      document.removeEventListener('click',navigate);
       clearTransitions?.();bounds.disconnect();engine?.destroy();
       reduce.removeEventListener('change',watch);
       fine.removeEventListener('change',watch);

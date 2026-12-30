@@ -51,7 +51,7 @@
 }
 .phone-brand svg{width:14cqi;height:14cqi}
 .phone-agent{
-  position:absolute;width:148%;max-width:none;height:63%;left:-24%;top:5%;object-fit:contain;
+  position:absolute;width:132%;max-width:none;height:43%;left:-16%;top:17%;object-fit:contain;
   filter:drop-shadow(0 4cqi 4cqi #30306e42);
 }
 .phone-notice{
@@ -65,6 +65,9 @@
 .phone-notice>span:last-child{color:#4e5474}
 @media(max-width:960px){
   .chapters .night.cookie-demo .machine{width:min(108%,620px,66svh);margin-inline:0;justify-self:center}
+}
+@media(max-width:350px){
+  .chapters .night.cookie-demo .machine{width:min(calc(100% - 54px),40svh);justify-self:start}
 }
 @media(prefers-reduced-motion:no-preference){
   .phone-notice{animation:phone-notify .38s cubic-bezier(.2,.85,.32,1) both}

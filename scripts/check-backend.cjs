@@ -27,12 +27,14 @@ const {mkdirSync,mkdtempSync,unlinkSync,rmdirSync,existsSync}=require('node:fs')
    const fit=async()=>expect(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThan(2);
    await p.goto(url+'/#book-demo');
    await expect(p.locator('.main-dock')).toHaveAttribute('data-section','book-demo');
-   for(const [kind,selector] of [['Demo','.booking .action'],['Callback','.booking .callback'],['Enquiry','.end-info button']]){
-     await p.locator(selector).click();
-     const form=p.getByRole('dialog');
+   for(const [kind,selector] of [['Demo','.booking .action'],['Callback','.booking .callback'],['Enquiry',null]]){
+     if(selector)await p.locator(selector).click();
+     else await p.goto(url+'/contact');
+     const form=selector?p.getByRole('dialog'):p.locator('.inline-request');
      await expect(button(kind)).toHaveAttribute('aria-pressed','true');
      const field=name=>form.locator('[name='+name+']');
-     for(const [name,value] of Object.entries({name:'Client Example',business:'Studio '+width,email:'test@example.invalid',phone:'+91 90000 00000',message:'Example client message'}))
+     const phone={Demo:'+91 90000 00000',Callback:'+44 20 7946 0958',Enquiry:'+1 202 555 0144'}[kind];
+     for(const [name,value] of Object.entries({name:'Client Example',business:'Studio '+width,email:'test@example.invalid',phone,message:'Example client message'}))
        await field(name).fill(value);
      await field('industry').selectOption('Travel');
      if(kind==='Demo'){
@@ -45,8 +47,9 @@ const {mkdirSync,mkdtempSync,unlinkSync,rmdirSync,existsSync}=require('node:fs')
      await expect(form).toContainText('Request received');
      await expect(form).toContainText(/Reference [A-F0-9]{8}/);
      await expect(form).toContainText('info@cyrunecreative.com');
-     await button('Done').click();
+     if(selector)await button('Done').click();
    }
+   await p.goto(url+'/#home');
    await button('Ask CYRUNE').click();
    await p.getByLabel('Your question').fill('Contact email');
    await p.getByLabel('Your question').press('Enter');

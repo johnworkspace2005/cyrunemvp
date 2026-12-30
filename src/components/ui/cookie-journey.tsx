@@ -19,6 +19,12 @@ export function CookieJourney({ready}:{ready:boolean}){
   const track=useRef<HTMLDivElement>(null);
   const [inside,setInside]=useState(false);
   const [index,setIndex]=useState(0);
+  const [focusIndex,setFocusIndex]=useState<number|null>(null);
+  useLayoutEffect(()=>{
+    if(!inside||focusIndex!==index)return;
+    track.current?.querySelector<HTMLElement>('.cookie-story[aria-hidden=false] h2')?.focus({preventScroll:true});
+    setFocusIndex(null);
+  },[inside,index,focusIndex]);
 
   useLayoutEffect(()=>{
     if(!ready)return;
@@ -266,7 +272,35 @@ export function CookieJourney({ready}:{ready:boolean}){
     window.addEventListener('scroll',onScroll,{passive:true});
     reduce.addEventListener('change',resize);
     resize();
+    let destinationFrame=0;
+    function openCookie(name:string){
+      const index=agents.findIndex(agent=>agent.name.toLowerCase()===name);
+      setFocusIndex(index===-1?null:index);
+      if(index===-1)return;
+      window.scrollTo({top:stops[index],behavior:'instant'});
+      queue();
+    }
+    function restoreCookie(){
+      cancelAnimationFrame(destinationFrame);
+      destinationFrame=requestAnimationFrame(()=>openCookie(location.hash.slice(1)||location.pathname.slice(1)));
+    }
+    function followCookie(event:MouseEvent){
+      if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+      const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a[href^="#"]'):null;
+      if(!link)return;
+      const name=link.hash.slice(1);
+      if(!name||!agents.some(agent=>agent.name.toLowerCase()===name))return;
+      event.preventDefault();
+      if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+      openCookie(name);
+    }
+    document.addEventListener('click',followCookie);
+    window.addEventListener('hashchange',restoreCookie);
+    if(location.hash||location.pathname!=='/')restoreCookie();
     return()=>{
+      document.removeEventListener('click',followCookie);
+      window.removeEventListener('hashchange',restoreCookie);
+      cancelAnimationFrame(destinationFrame);
       gestures.dispose();
       clearTimeout(filmWatchdog);
       clearTimeout(preloadTimer);
@@ -282,7 +316,7 @@ export function CookieJourney({ready}:{ready:boolean}){
   },[ready]);
 
   return <><div id="home" ref={track} className="cookie-journey" data-ready={ready}>
-    {agents.map((a,i)=><span key={a.name} id={a.name.toLowerCase()} className="dial-anchor" style={{top:(150+i*100)+'svh'}} aria-label={a.name}/>)}
+    {agents.map((a,i)=><span key={a.name} id={a.name.toLowerCase()} className="dial-anchor" style={{top:(150+i*100)+'svh'}} aria-hidden="true"/>)}
     <div className="journey-stage">
       <div className="exterior" inert={!ready||inside}>
         <OrbitHero hiddenByIntro={!ready} inside={inside}/>
@@ -316,7 +350,7 @@ export function CookieJourney({ready}:{ready:boolean}){
           <div className="dial-copy">
             {agents.map((a,i)=><article key={a.name} className="cookie-story" aria-hidden={i!==index}>
               <p className="cookie-role-label">{a.role}</p>
-              <h2>{a.name}</h2>
+              <h2 tabIndex={-1}>{a.name}</h2>
               <p>{a.description}</p>
             </article>)}
             <PageLink className="dial-hint" href={'/cookies/'+agents[index].name.toLowerCase()}>Meet {agents[index].name} ↗</PageLink>
@@ -328,6 +362,6 @@ export function CookieJourney({ready}:{ready:boolean}){
       <video className="entry-film" preload="auto" muted playsInline disablePictureInPicture aria-hidden="true"/>
     </div>
   </div>
-  {ready && <Suspense fallback={null}><Chapters dialIndex={index}/></Suspense>}
+  {ready && <Suspense fallback={null}><Chapters/></Suspense>}
   {ready && <div className="chat-dock"><VisitorChat inside={inside}/></div>}</>;
 }

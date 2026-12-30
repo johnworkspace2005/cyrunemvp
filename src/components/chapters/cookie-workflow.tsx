@@ -5,7 +5,6 @@ import { ArrowRight, Check, ChevronDown, ClipboardList, Clock3, Pause, Play, Rot
 import { agents } from '@/data/agents';
 import { OrbitLogo } from '../ui/wordmark';
 import { OwnerPhone } from './owner-phone';
-import { DockContent, DockPicker } from './main-dock';
 import { advance, draft, examples, nextAction, nextStep, pending, slots, start, status, type Case, type Step } from './cookie-demo';
 import '../../shared/laptop.js';
 import './cookie-workflow.css';
@@ -103,9 +102,9 @@ function OwnerView({s,open,onOpenChange}:{s:Case;open:boolean;onOpenChange:(valu
           {s.ticket&&<p><b>{item.name}</b> {s.ticket==='complaint'?item.issue:unknown}</p>}
           {s.resolved&&<p><b>Owner</b> {s.resolved}</p>}
         </details>
-        <h4>Needs you</h4>
+        <h3>Needs you</h3>
         {needs.length?needs.map(msg=><p className="case-alert" key={msg}>{msg}</p>):<p>No open alerts.</p>}
-        <h4>Activity · newest first</h4>
+        <h3>Activity · newest first</h3>
         <ol>{s.log.map(({by,text},i)=><li key={s.log.length-i}><b>{by}</b><span>{text}</span></li>)}</ol>
       </Dialog.Content>
     </Dialog.Portal>
@@ -207,7 +206,7 @@ function Panel({s,act}:Interaction){
         </div>
         <div className="review-draft">
           <small>{s.report==='daily'?'Needs you':'Month to date'}</small>
-          {s.report==='monthly'&&<p>1 enquiry · 42s first reply · {Number(!!s.confirmation&&!s.manual)} booked · {Number(!!s.follow)} follow-ups</p>}
+          {s.report==='monthly'&&<p>1 enquiry · 42s first reply · {Number(!!s.confirmation&&!s.manual)} booked · {s.follow?'1 follow-up':'0 follow-ups'}</p>}
           {pending(s).length?pending(s).map(msg=><p key={msg}>{msg}</p>):<p>No open alerts.</p>}
           <div className="choices">
             {!s.checked&&<button onClick={()=>act({type:'check'})}>Run hourly check</button>}
@@ -291,20 +290,13 @@ export function Walkthrough({initialBusiness='Real estate'}:{initialBusiness?:ty
     play(!playing);
   }
   return <section id="how-it-works" className="leaf" aria-label="How the Cookies work"><div className="surface night cookie-demo">
-    <DockContent id="how-it-works" title="How it works">
-      <DockPicker label="demo Cookie" options={agents.map(a=>a.name)} index={s.agent} onSelect={index=>act({type:'tab',index})}/>
-      <span className="dock-note dock-wide">{agents[s.agent].role}</span>
-      <button className="dock-shortcut" onClick={togglePlay} aria-label={playing?'Pause walkthrough':done?'Replay walkthrough':'Play walkthrough'}>
-        {playing?<Pause/>:done?<RotateCcw/>:<Play/>}<span className="dock-wide">{playing?'Pause':done?'Replay':'Play'}</span>
-      </button>
-    </DockContent>
     <img className="ribbons" src={ribbonImage} alt="" aria-hidden="true" decoding="async"/>
     <div className="night-title">
       <h2>One enquiry.<br/><em>Five Cookies.</em></h2>
       <div className="demo-intro">
         <p>Follow {example.name}’s sample enquiry from the first reply to the owner’s report. Play the demo or try each step yourself.</p>
         <div className="demo-tools">
-          <label><select aria-label="Sample business" value={index} onChange={e=>{play(false);setIndex(Number(e.target.value))}}>{examples.map((x,i)=><option value={i} key={x.business}>{x.business}</option>)}</select><ChevronDown size={16}/></label>
+          <label><select name="scenario" aria-label="Sample business" value={index} onChange={e=>{play(false);setIndex(Number(e.target.value))}}>{examples.map((x,i)=><option value={i} key={x.business}>{x.business}</option>)}</select><ChevronDown size={16}/></label>
           <button className="watch" aria-pressed={playing} onClick={togglePlay}>{playing?<Pause size={16}/>:<Play size={16}/>}{playing?'Pause':done?'Replay':'Play demo'}</button>
           <button aria-label="Reset example" title="Reset example" onClick={reset}><RotateCcw size={17}/></button>
         </div>

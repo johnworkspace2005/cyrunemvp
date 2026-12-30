@@ -45,6 +45,11 @@
 .flight-path{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-2deg);width:calc(2 * var(--radius));height:30cqh;border:1px solid #333b252e;border-radius:50%}
 .bot{position:absolute;top:44%;left:50%;width:var(--size);aspect-ratio:1;will-change:transform;border-radius:50%;}
 .bot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hero-book{display:none}
+@media(min-width:1041px) and (min-height:650px){
+ .hero-book{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin-top:20px;padding:0 16px;border-radius:9px;background:#d9f65b;color:#19200f;font-weight:600}
+ .hero-book:hover{background:#c9ed35}
+}
 .bot:hover img{filter:brightness(1.12)}
 .telemetry{position:absolute;z-index:5;left:50%;top:72%;transform:translateX(-50%);width:min(390px,90vw);text-align:left;color:#1e2e18;background:radial-gradient(ellipse at 95% 4%,#e3fa8b,transparent 61%),linear-gradient(125deg,#ffffff,#f3f9e7);padding:20px 24px 18px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,15px 100%,0 calc(100% - 15px));border-top:2px solid #cdf22b}
 .telemetry{contain:layout;animation:profile-in .38s cubic-bezier(.2,.8,.25,1) both}

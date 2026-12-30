@@ -1,9 +1,8 @@
 import { PageLink } from '../site/page-link';
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { ArrowUpRight, Check, Plus } from 'lucide-react';
 import { agents } from '@/data/agents';
 import { bookingLink } from '../site/site-nav';
-import { DockContent, DockPicker } from './main-dock';
 import GlareHover from './GlareHover';
 import { SlideLabel } from './slide-label';
 
@@ -22,9 +21,6 @@ export function Industries(){
     remember(active);select(i);
   }
   return <section id="industries" className="leaf"><div className="surface industry chapter-pad">
-    <DockContent id="industries" title="Industries">
-      <DockPicker label="industry" options={industries.map(([label])=>label)} index={active} onSelect={choose} cycle/>
-    </DockContent>
     <h2 data-reveal>In your <em>line of work.</em></h2>
     <div className="industry-body">
       <div className="sectors" aria-label="Choose your industry" role="group">
@@ -42,18 +38,15 @@ export function Industries(){
   </div></section>
 }
 
-export function Pricing({chosen,setChosen}:{chosen:string[];setChosen:(selection:string[])=>void}){
+export function Pricing({chosen,setChosen,onQuote}:{chosen:string[];setChosen:(selection:string[])=>void;onQuote?:(event:MouseEvent<HTMLButtonElement>)=>void}){
   const selected=agents.filter(a=>chosen.includes(a.name));
   return <section id="pricing" className="leaf"><div className="surface plans chapter-pad">
-    <DockContent id="pricing" title="Pricing">
-      <span className="dock-note" title={chosen.join(', ')}>{selected.length} {selected.length===1?'Cookie':'Cookies'}<span className="dock-wide"> selected</span></span>
-      <PageLink href={bookingLink(chosen)} className="dock-shortcut">Get a quote<ArrowUpRight/></PageLink>
-    </DockContent>
     <div className="plan-copy" data-reveal>
       <h2>Start with<br/><em>one Cookie.</em></h2>
       <p>Your monthly quote depends on which CYRUNE AI employees you choose and how many messages you receive.</p>
       <p>We connect your calendar and set up your replies. Founding customers get free setup.</p>
-      <Action href={bookingLink(chosen)}>Get a quote on a demo</Action>
+      {onQuote?<button type="button" className="action" onClick={onQuote}><SlideLabel>Get a quote on a demo</SlideLabel><ArrowUpRight size={20} aria-hidden="true"/></button>
+        :<Action href={bookingLink(chosen)}>Get a quote on a demo</Action>}
     </div>
     <GlareHover className="picker" width="100%" height="auto" variant="twin" glareOpacity={0.24} glareAngle={-38} transitionDuration={890} rimGlint>
       <div className="lineup" aria-hidden="true">{selected.map(a=><img src={a.image} key={a.name} alt=""/>)}</div>

@@ -4,6 +4,8 @@
 .ask-launch{touch-action:none;user-select:none;cursor:grab;--orb-size:56px}
 .ask-launch:active{cursor:grabbing}
 .ask-launch .cy-avatar{pointer-events:none}
+.ask-caption{position:absolute;right:0;bottom:100%;padding:3px 5px;border-radius:9px;background:#fcfbff;color:#332954;font:600 10px/1.25 OrbitInter,Arial,sans-serif;white-space:nowrap;pointer-events:none}
+.ask-launch[data-placed] .ask-caption{visibility:hidden}
 .chat-dock{position:fixed;inset:calc(var(--nav-inset) + var(--nav-height)) 0 0;z-index:35;pointer-events:none}
 .chat-dock .ask-launch{pointer-events:auto}
 .chat-dock .ask-launch[data-placed]{
@@ -19,12 +21,13 @@
 }
 .ask-panel:not([data-reply]){visibility:hidden}
 .ask-launch[data-state=open]{opacity:0}
-.ask-reply{
+.ask-reply,.ask-welcome{
   position:absolute;bottom:calc(100% + 14px);width:100%;max-height:min(32dvh,var(--reply-room));
   overflow:auto;overscroll-behavior:contain;background:#fcfbff;color:#332954;box-shadow:0 18px 42px #634cc321;
   border-radius:22px;padding:18px 24px;font-size:16px;line-height:1.5;
 }
-.ask-panel[data-reply=below] .ask-reply{bottom:auto;top:calc(100% + 14px)}
+.ask-welcome{padding:10px 14px;font-size:14px}
+.ask-panel[data-reply=below] :is(.ask-reply,.ask-welcome){bottom:auto;top:calc(100% + 14px)}
 @media(prefers-reduced-motion:no-preference){
   .ask-panel[data-reply] form{animation:prompt-expand .48s cubic-bezier(.22,.8,.2,1) backwards}
   .ask-panel textarea{animation:prompt-in .25s .14s backwards}

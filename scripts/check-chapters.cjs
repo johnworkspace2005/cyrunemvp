@@ -42,8 +42,7 @@ await click('Online');await heading('Ready for Ori.');await click('Reset example
 await p.getByLabel('Sample business').selectOption({label:'Real estate'});
 await heading('Owner replied.');await click('Reset example');
 async function goto(id){
- await click('Menu');
- await p.locator('.chapter-links [href="#'+id+'"]').click();
+ await p.locator('#'+id).evaluate(el=>el.scrollIntoView({behavior:'instant'}));
  await p.waitForTimeout(1050);
  const y=(await p.locator('#'+id).boundingBox()).y;
  console.log(id,y);expect(Math.abs(y)).toBeLessThan(3);
@@ -62,7 +61,7 @@ await p.locator('.evening-nila').evaluate(image=>image.decode());
 await expect(p.locator('.evening-nila')).toBeVisible();
 await goto('questions');
 for(const item of await p.locator('summary').all()){await item.click();await expect(p.locator('details[open]')).toHaveCount(1)}
-await expect(p.locator('.nav-book')).toHaveAttribute('href','/book-demo?team=ori,tavi');
+await expect(p.locator('.nav-book')).toHaveAttribute('href','#book-demo');
 await goto('book-demo');
 await expect(p.locator('.agenda')).toContainText('Ori and Tavi');
 await p.locator('.booking .action').click();
@@ -70,12 +69,11 @@ await expect(p.getByRole('dialog')).toContainText('info@cyrunecreative.com');
 await p.getByLabel('Close form').click();
 await p.locator('.chapter-logo').click();
 await expect(p.locator('.main-dock')).toHaveAttribute('data-section','home');
-await click('Menu');
-await p.locator('.dock-agent[href="#milo"]').click();
+await p.locator('.site-primary [href="#nila"]').click();
+await expect(p.locator('.cookie-story[aria-hidden=false] h2')).toHaveText('Nila');
+await p.locator('.dial-stop[href="#milo"]').click();
 await expect(p.locator('.cookie-story[aria-hidden=false] h2')).toHaveText('Milo');
-await expect(p.locator('.dock-agent[aria-current]')).toHaveAttribute('href','#milo');
-await click('Menu');await p.keyboard.press('Escape');
-await expect(p.locator('.chapter-links')).toBeHidden();
+await expect(p.locator('.dial-stop[aria-current]')).toHaveAttribute('href','#milo');
 await p.locator('.end a[href="#home"]').click();
 await p.waitForTimeout(1900);console.log('home',await p.evaluate(()=>[scrollY,location.href]));
 expect(await p.evaluate(()=>scrollY)).toBe(0);

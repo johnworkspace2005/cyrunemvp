@@ -52,8 +52,7 @@ function Profile({index}:{index:number}){
       <h1>{name}</h1>
       <p>{detail}</p>
       <div className="profile-example"><strong>{question}</strong><p>{result}</p></div>
-      <div className="profile-actions"><Action href={bookingLink([name])}>Book a demo with {name}</Action>
-        <PageLink href={'/#'+slug}>View in the gallery ↗</PageLink></div>
+      <div className="profile-actions"><Action href={bookingLink([name])}>Book a demo with {name}</Action></div>
     </div>
     <nav aria-label="Explore other AI employees" className="profile-team">
       {agents.map(a=><PageLink key={a.name} href={'/cookies/'+a.name.toLowerCase()} aria-current={a.name===name?'page':undefined}>
@@ -96,9 +95,6 @@ function RequestPage(){
       <p>{demo?'Bring a question your customers often ask. In 30 minutes, we’ll show you how the Cookies reply and where you can step in.':'Ask about CYRUNE’s AI employees, request a callback or tell us which customer tasks you need help with.'}</p>
       <a href={'mailto:'+contactEmail}><Mail size={19}/>{contactEmail}</a>
       <a href="tel:+919908221370"><Phone size={19}/>+91 99082 21370</a>
-      {!demo&&<PageLink href="/contact?type=callback#request"><ArrowUpRight size={19}/>Request a callback</PageLink>}
-      <div className="request-team">{agents.map(a=><PageLink key={a.name} href={'/cookies/'+a.name.toLowerCase()}>
-        <img src={a.image} width="110" height="110" alt={'Meet '+a.name}/></PageLink>)}</div>
     </div>
     <Enquiry inline initial={query.get('type')==='callback'?'Callback':demo?'Demo':'Enquiry'}
       team={requested} industries={industries.map(([label])=>label)}/>
